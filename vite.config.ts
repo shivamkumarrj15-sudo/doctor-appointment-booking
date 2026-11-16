@@ -8,5 +8,5 @@ export default defineConfig({
     react(),
     tailwindcss(),
   ],
-  base: '/doctor-appointment-booking/',
+  base: '/',
 })
