@@ -1,86 +1,47 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { AgencyNavbar } from './components/agency/AgencyNavbar';
-import type { PageId } from './components/agency/AgencyNavbar';
-import { HomePage } from './components/agency/pages/HomePage';
-import { ServicesPage } from './components/agency/pages/ServicesPage';
-import { PortfolioPage } from './components/agency/pages/PortfolioPage';
-import { PricingPage } from './components/agency/pages/PricingPage';
-import { ContactPage } from './components/agency/pages/ContactPage';
+import type { SimplePageId } from './components/agency/AgencyNavbar';
+import { BookPlanPage } from './components/agency/pages/BookPlanPage';
+import { LocationPage } from './components/agency/pages/LocationPage';
 import { AgencyFooter } from './components/agency/AgencyFooter';
 import { FloatingWhatsAppCTA } from './components/agency/FloatingWhatsAppCTA';
-import { AuditModal } from './components/agency/AuditModal';
-import { recordEvent, getOrCreateSessionId } from './services/analytics';
 
 export function App() {
-  const [activePage, setActivePage] = useState<PageId>('home');
-  const [auditModalOpen, setAuditModalOpen] = useState<boolean>(false);
+  const [activePage, setActivePage] = useState<SimplePageId>('book');
+  const [selectedPlan, setSelectedPlan] = useState<'starter' | 'growth' | 'ecommerce'>('growth');
 
-  // Initialize analytics session once
-  useEffect(() => {
-    try {
-      getOrCreateSessionId();
-      recordEvent('page_view', {
-        source_page: activePage,
-      });
-    } catch {
-      // Graceful fallback
-    }
-  }, [activePage]);
-
-  const handleNavigate = (page: PageId) => {
+  const handleNavigate = (page: SimplePageId) => {
     setActivePage(page);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   return (
     <div className="min-h-screen flex flex-col bg-slate-50 text-slate-900 selection:bg-blue-600 selection:text-white">
-      {/* 1. Header & Navigation */}
+      {/* 1. Header & Navigation (2 Tabs + WhatsApp CTA) */}
       <AgencyNavbar
         activePage={activePage}
         onNavigate={handleNavigate}
-        onOpenAuditModal={() => setAuditModalOpen(true)}
       />
 
       {/* 2. Main Page Render */}
       <main className="flex-1">
-        {activePage === 'home' && (
-          <HomePage
-            onNavigate={handleNavigate}
-            onOpenAuditModal={() => setAuditModalOpen(true)}
+        {activePage === 'book' && (
+          <BookPlanPage
+            selectedPlan={selectedPlan}
+            onSelectPlan={setSelectedPlan}
+            onNavigateToLocation={() => handleNavigate('location')}
           />
         )}
-        {activePage === 'services' && (
-          <ServicesPage
-            onNavigate={handleNavigate}
-            onOpenAuditModal={() => setAuditModalOpen(true)}
-          />
+        {activePage === 'location' && (
+          <LocationPage onBackToBooking={() => handleNavigate('book')} />
         )}
-        {activePage === 'portfolio' && (
-          <PortfolioPage onNavigate={handleNavigate} />
-        )}
-        {activePage === 'pricing' && (
-          <PricingPage
-            onNavigate={handleNavigate}
-            onOpenAuditModal={() => setAuditModalOpen(true)}
-          />
-        )}
-        {activePage === 'contact' && <ContactPage />}
       </main>
 
       {/* 3. Footer */}
-      <AgencyFooter
-        onNavigate={handleNavigate}
-        onOpenAuditModal={() => setAuditModalOpen(true)}
-      />
+      <AgencyFooter onNavigate={handleNavigate} />
 
       {/* 4. Floating WhatsApp CTA Badge */}
       <FloatingWhatsAppCTA />
-
-      {/* 5. Free 10-Minute Audit Modal */}
-      <AuditModal
-        isOpen={auditModalOpen}
-        onClose={() => setAuditModalOpen(false)}
-      />
     </div>
   );
 }
