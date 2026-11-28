@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import type { FC, FormEvent } from 'react';
 import { Calendar, X, CheckCircle2, Video, Phone, MapPin, ArrowRight } from 'lucide-react';
 import { useAgencyData } from '../../../context/AgencyDataContext';
@@ -8,16 +8,23 @@ import { useThemeLanguage } from '../../../context/ThemeLanguageContext';
 interface AppointmentModalProps {
   isOpen: boolean;
   onClose: () => void;
+  defaultService?: string;
+  defaultPackage?: string;
 }
 
-export const AppointmentModal: FC<AppointmentModalProps> = ({ isOpen, onClose }) => {
+export const AppointmentModal: FC<AppointmentModalProps> = ({ 
+  isOpen, 
+  onClose,
+  defaultService,
+  defaultPackage
+}) => {
   const { createAppointment } = useAgencyData();
-  const { theme, language, t } = useThemeLanguage();
+  const { theme } = useThemeLanguage();
   const isDark = theme === 'dark';
 
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
-  const [service, setService] = useState(AGENCY_SERVICES[0].name);
+  const [service, setService] = useState(defaultService || AGENCY_SERVICES[0].name);
   const [preferredDate, setPreferredDate] = useState(() => {
     const d = new Date();
     d.setDate(d.getDate() + 1);
@@ -27,6 +34,10 @@ export const AppointmentModal: FC<AppointmentModalProps> = ({ isOpen, onClose })
   const [consultMode, setConsultMode] = useState<'whatsapp_call' | 'google_meet' | 'office_visit'>('whatsapp_call');
   const [isSubmitted, setIsSubmitted] = useState(false);
   const [bookingId, setBookingId] = useState('');
+
+  useEffect(() => {
+    if (defaultService) setService(defaultService);
+  }, [defaultService, isOpen]);
 
   if (!isOpen) return null;
 
@@ -39,11 +50,11 @@ export const AppointmentModal: FC<AppointmentModalProps> = ({ isOpen, onClose })
     const { appointmentId, whatsappUrl } = createAppointment({
       clientName: cleanName,
       phone: phone.trim(),
-      service,
+      service: defaultPackage ? `${service} (${defaultPackage})` : service,
       date: preferredDate,
       timeSlot,
       consultMode,
-      discussionNotes: `Scheduled 1-on-1 strategy session for ${service}.`,
+      discussionNotes: `Scheduled 1-on-1 strategy session for ${service}. Interested Plan: ${defaultPackage || 'General'}`,
     });
 
     setBookingId(appointmentId);
@@ -76,9 +87,9 @@ export const AppointmentModal: FC<AppointmentModalProps> = ({ isOpen, onClose })
               <Calendar className="w-5 h-5" />
             </div>
             <div>
-              <h3 className="text-lg font-black">{t('appt.title')}</h3>
+              <h3 className="text-lg font-black">Book 1-on-1 Strategy Consultation</h3>
               <p className={`text-xs ${isDark ? 'text-zinc-400' : 'text-slate-500'}`}>
-                {t('appt.subtitle')}
+                30-minute tailored growth roadmap with our Senior Director
               </p>
             </div>
           </div>
@@ -97,25 +108,28 @@ export const AppointmentModal: FC<AppointmentModalProps> = ({ isOpen, onClose })
             <div className="w-16 h-16 mx-auto rounded-full bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30 flex items-center justify-center">
               <CheckCircle2 className="w-9 h-9" />
             </div>
-            <h4 className="text-2xl font-black">
-              {language === 'hi' ? 'अपॉइंटमेंट स्लॉट बुक हो गया!' : 'Strategy Session Confirmed!'}
-            </h4>
+            <h4 className="text-2xl font-black">Strategy Session Confirmed!</h4>
             <p className={`text-xs sm:text-sm ${isDark ? 'text-zinc-300' : 'text-slate-600'}`}>
-              {language === 'hi' ? 'आपकी मीटिंग रेफरेंस आईडी है:' : 'Your strategic consultation ID is:'}{' '}
+              Your strategic consultation ID is:{' '}
               <span className="font-mono font-bold text-amber-500">{bookingId}</span>
             </p>
             <div className={`p-3.5 rounded-2xl border text-xs space-y-1 ${
               isDark ? 'bg-zinc-950 border-zinc-800' : 'bg-slate-50 border-slate-200'
             }`}>
               <div>
-                {language === 'hi' ? 'तारीख:' : 'Date:'} <strong className="text-amber-500">{preferredDate}</strong>
+                Date: <strong className="text-amber-500">{preferredDate}</strong>
               </div>
               <div>
-                {language === 'hi' ? 'समय:' : 'Time Slot:'} <strong>{timeSlot}</strong>
+                Time Slot: <strong>{timeSlot}</strong>
               </div>
               <div>
-                {language === 'hi' ? 'माध्यम:' : 'Mode:'} <strong>{consultMode.replace('_', ' ').toUpperCase()}</strong>
+                Mode: <strong>{consultMode.replace('_', ' ').toUpperCase()}</strong>
               </div>
+              {defaultPackage && (
+                <div>
+                  Selected Plan: <strong className="text-amber-500">{defaultPackage}</strong>
+                </div>
+              )}
             </div>
             <button
               onClick={handleResetAndClose}
@@ -123,7 +137,7 @@ export const AppointmentModal: FC<AppointmentModalProps> = ({ isOpen, onClose })
                 isDark ? 'bg-zinc-800 hover:bg-zinc-700 text-white' : 'bg-slate-900 hover:bg-slate-800 text-white'
               }`}
             >
-              {language === 'hi' ? 'वेबसाइट पर लौटें' : 'Return to Website'}
+              Return to Website
             </button>
           </div>
         ) : (
@@ -132,12 +146,12 @@ export const AppointmentModal: FC<AppointmentModalProps> = ({ isOpen, onClose })
             {/* Name & Phone */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label className="block text-xs font-semibold mb-1 opacity-80">{t('appt.name')}</label>
+                <label className="block text-xs font-semibold mb-1 opacity-80">Your Name</label>
                 <input
                   type="text"
                   value={name}
                   onChange={(e) => setName(e.target.value)}
-                  placeholder={language === 'hi' ? 'उदा. अमित शेखावत' : 'e.g. Rahul Sharma'}
+                  placeholder="e.g. Rahul Sharma"
                   className={`w-full px-3.5 py-2.5 rounded-xl text-xs border focus:outline-none transition-colors ${
                     isDark 
                       ? 'bg-zinc-950 border-zinc-700 text-white focus:border-amber-500' 
@@ -147,13 +161,15 @@ export const AppointmentModal: FC<AppointmentModalProps> = ({ isOpen, onClose })
               </div>
 
               <div>
-                <label className="block text-xs font-semibold mb-1 opacity-80">{t('appt.phone')}</label>
+                <label className="block text-xs font-semibold mb-1 opacity-80">
+                  Mobile / WhatsApp <span className="text-amber-500">*</span>
+                </label>
                 <input
                   type="tel"
                   required
                   value={phone}
                   onChange={(e) => setPhone(e.target.value)}
-                  placeholder="98290 12345"
+                  placeholder="+91 98290 12345"
                   className={`w-full px-3.5 py-2.5 rounded-xl text-xs border focus:outline-none transition-colors ${
                     isDark 
                       ? 'bg-zinc-950 border-zinc-700 text-white focus:border-amber-500' 
@@ -163,9 +179,16 @@ export const AppointmentModal: FC<AppointmentModalProps> = ({ isOpen, onClose })
               </div>
             </div>
 
-            {/* Service Selection */}
+            {/* Service Selection (Auto-filled) */}
             <div>
-              <label className="block text-xs font-semibold mb-1 opacity-80">{t('appt.service')}</label>
+              <div className="flex items-center justify-between mb-1">
+                <label className="text-xs font-semibold opacity-80">Primary Growth Requirement</label>
+                {defaultPackage && (
+                  <span className="text-[10px] text-amber-500 font-bold">
+                    Plan: {defaultPackage}
+                  </span>
+                )}
+              </div>
               <select
                 value={service}
                 onChange={(e) => setService(e.target.value)}
@@ -186,7 +209,7 @@ export const AppointmentModal: FC<AppointmentModalProps> = ({ isOpen, onClose })
             {/* Date & Time Slot */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label className="block text-xs font-semibold mb-1 opacity-80">{t('appt.date')}</label>
+                <label className="block text-xs font-semibold mb-1 opacity-80">Preferred Consultation Date</label>
                 <input
                   type="date"
                   value={preferredDate}
@@ -200,7 +223,7 @@ export const AppointmentModal: FC<AppointmentModalProps> = ({ isOpen, onClose })
               </div>
 
               <div>
-                <label className="block text-xs font-semibold mb-1 opacity-80">{t('appt.time')}</label>
+                <label className="block text-xs font-semibold mb-1 opacity-80">Time Slot</label>
                 <select
                   value={timeSlot}
                   onChange={(e) => setTimeSlot(e.target.value)}
@@ -211,72 +234,79 @@ export const AppointmentModal: FC<AppointmentModalProps> = ({ isOpen, onClose })
                   }`}
                 >
                   <option value="11:00 AM - 01:00 PM (Morning)">11:00 AM - 01:00 PM (Morning)</option>
-                  <option value="02:30 PM - 04:30 PM (Afternoon)">02:30 PM - 04:30 PM (Afternoon)</option>
-                  <option value="05:30 PM - 07:30 PM (Evening)">05:30 PM - 07:30 PM (Evening)</option>
+                  <option value="02:00 PM - 04:00 PM (Afternoon)">02:00 PM - 04:00 PM (Afternoon)</option>
+                  <option value="05:00 PM - 07:00 PM (Evening)">05:00 PM - 07:00 PM (Evening)</option>
+                  <option value="08:00 PM - 09:30 PM (Late Slot)">08:00 PM - 09:30 PM (Late Slot)</option>
                 </select>
               </div>
             </div>
 
-            {/* Consultation Mode Buttons */}
+            {/* Mode of Consultation */}
             <div>
-              <label className="block text-xs font-semibold mb-1.5 opacity-80">{t('appt.mode')}</label>
+              <label className="block text-xs font-semibold mb-1.5 opacity-80">
+                Mode of Strategy Consultation
+              </label>
               <div className="grid grid-cols-3 gap-2">
                 <button
                   type="button"
                   onClick={() => setConsultMode('whatsapp_call')}
-                  className={`p-2.5 rounded-xl border text-xs font-semibold flex flex-col items-center justify-center space-y-1 transition-all cursor-pointer ${
+                  className={`p-2.5 rounded-xl border text-center transition-all flex flex-col items-center space-y-1 cursor-pointer ${
                     consultMode === 'whatsapp_call'
                       ? 'border-amber-500 bg-amber-500/15 text-amber-500 font-bold'
-                      : isDark ? 'border-zinc-800 bg-zinc-950 text-zinc-400' : 'border-slate-200 bg-slate-50 text-slate-600'
+                      : isDark
+                      ? 'border-zinc-800 bg-zinc-900 text-zinc-400 hover:border-zinc-700'
+                      : 'border-slate-200 bg-slate-50 text-slate-600 hover:border-slate-300'
                   }`}
                 >
                   <Phone className="w-4 h-4 text-emerald-500" />
-                  <span>WhatsApp Call</span>
+                  <span className="text-[11px] leading-tight">WhatsApp Audio/Video</span>
                 </button>
 
                 <button
                   type="button"
                   onClick={() => setConsultMode('google_meet')}
-                  className={`p-2.5 rounded-xl border text-xs font-semibold flex flex-col items-center justify-center space-y-1 transition-all cursor-pointer ${
+                  className={`p-2.5 rounded-xl border text-center transition-all flex flex-col items-center space-y-1 cursor-pointer ${
                     consultMode === 'google_meet'
                       ? 'border-amber-500 bg-amber-500/15 text-amber-500 font-bold'
-                      : isDark ? 'border-zinc-800 bg-zinc-950 text-zinc-400' : 'border-slate-200 bg-slate-50 text-slate-600'
+                      : isDark
+                      ? 'border-zinc-800 bg-zinc-900 text-zinc-400 hover:border-zinc-700'
+                      : 'border-slate-200 bg-slate-50 text-slate-600 hover:border-slate-300'
                   }`}
                 >
-                  <Video className="w-4 h-4 text-indigo-500" />
-                  <span>Google Meet</span>
+                  <Video className="w-4 h-4 text-blue-500" />
+                  <span className="text-[11px] leading-tight">Google Meet Deck</span>
                 </button>
 
                 <button
                   type="button"
                   onClick={() => setConsultMode('office_visit')}
-                  className={`p-2.5 rounded-xl border text-xs font-semibold flex flex-col items-center justify-center space-y-1 transition-all cursor-pointer ${
+                  className={`p-2.5 rounded-xl border text-center transition-all flex flex-col items-center space-y-1 cursor-pointer ${
                     consultMode === 'office_visit'
                       ? 'border-amber-500 bg-amber-500/15 text-amber-500 font-bold'
-                      : isDark ? 'border-zinc-800 bg-zinc-950 text-zinc-400' : 'border-slate-200 bg-slate-50 text-slate-600'
+                      : isDark
+                      ? 'border-zinc-800 bg-zinc-900 text-zinc-400 hover:border-zinc-700'
+                      : 'border-slate-200 bg-slate-50 text-slate-600 hover:border-slate-300'
                   }`}
                 >
                   <MapPin className="w-4 h-4 text-amber-500" />
-                  <span>Office Visit</span>
+                  <span className="text-[11px] leading-tight">Office In-Person</span>
                 </button>
               </div>
             </div>
 
+            {/* Submit Button */}
             <div className="pt-2">
               <button
                 type="submit"
-                className="w-full py-3.5 px-4 rounded-xl bg-gradient-to-r from-amber-500 via-orange-500 to-amber-600 hover:from-amber-600 hover:to-orange-700 text-slate-950 font-black text-sm shadow-lg shadow-amber-500/20 flex items-center justify-center space-x-2 transition-transform hover:scale-[1.01] cursor-pointer"
+                className="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-black font-black text-sm shadow-lg shadow-amber-500/20 flex items-center justify-center space-x-2 transition-transform hover:scale-[1.01] active:scale-[0.99] cursor-pointer"
               >
-                <span>{t('appt.btn')}</span>
-                <ArrowRight className="w-4 h-4 stroke-[2.5]" />
+                <span>Confirm Consultation & Sync to WhatsApp</span>
+                <ArrowRight className="w-4 h-4" />
               </button>
-              <p className={`text-[10px] text-center mt-2 ${isDark ? 'text-zinc-500' : 'text-slate-400'}`}>
-                {language === 'hi' 
-                  ? 'बिना किसी बिक्री दबाव के। सीधा स्पष्ट रोडमैप और तकनीकी सुझाव।' 
-                  : 'Zero sales pressure. Direct actionable roadmap with a growth engineer.'}
+              <p className="text-[10px] text-zinc-500 text-center mt-2">
+                Automatically routes pre-filled agenda directly to our calendar desk.
               </p>
             </div>
-
           </form>
         )}
       </div>

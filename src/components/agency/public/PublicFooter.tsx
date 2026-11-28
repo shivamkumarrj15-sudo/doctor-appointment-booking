@@ -1,5 +1,5 @@
 import type { FC } from 'react';
-import { Phone, Mail, MapPin, Shield } from 'lucide-react';
+import { Mail, MapPin, Shield, MessageSquare } from 'lucide-react';
 import { AGENCY_CONFIG } from '../../../config/agencyData';
 import type { PortalType } from '../../../utils/portalRouting';
 import { useThemeLanguage } from '../../../context/ThemeLanguageContext';
@@ -13,7 +13,7 @@ export const PublicFooter: FC<PublicFooterProps> = ({
   onNavigatePortal,
   onNavigateSection,
 }) => {
-  const { theme, language, t } = useThemeLanguage();
+  const { theme } = useThemeLanguage();
   const isDark = theme === 'dark';
 
   return (
@@ -34,22 +34,22 @@ export const PublicFooter: FC<PublicFooterProps> = ({
               </div>
               <div>
                 <span className="text-base font-black text-white tracking-tight block">
-                  Shivam Agency
+                  Apex Growth Digital
                 </span>
                 <span className="text-[11px] text-amber-500 font-medium">
-                  {language === 'hi' ? 'श्रीगंगानगर, राजस्थान' : 'Sri Ganganagar, Rajasthan'}
+                  Sri Ganganagar, Rajasthan
                 </span>
               </div>
             </div>
             <p className="text-xs leading-relaxed text-slate-400">
-              {t('footer.brand_desc')}
+              High-intent digital marketing agency engineering custom websites, AI SEO search dominance, verified Google/Meta lead generation, and operations CRM.
             </p>
           </div>
 
           {/* Col 2: Services Quick Links */}
           <div className="space-y-3">
             <h4 className="text-xs font-bold text-white uppercase tracking-widest">
-              {t('footer.capabilities')}
+              Core Capabilities
             </h4>
             <ul className="space-y-2">
               <li>
@@ -94,16 +94,16 @@ export const PublicFooter: FC<PublicFooterProps> = ({
                   onClick={() => onNavigateSection('packages')}
                   className="hover:text-amber-400 transition-colors text-left cursor-pointer"
                 >
-                  {language === 'hi' ? 'पारदर्शी प्राइसिंग व प्लान्स' : 'Transparent Retainers'}
+                  Transparent Retainers & Pricing
                 </button>
               </li>
             </ul>
           </div>
 
-          {/* Col 3: Dedicated Office Contacts */}
+          {/* Col 3: Dedicated Office Contacts (Phone number hidden, direct WhatsApp preserved) */}
           <div className="space-y-3">
             <h4 className="text-xs font-bold text-white uppercase tracking-widest">
-              {t('footer.office_contacts')}
+              Office & Support Desk
             </h4>
             <div className="space-y-2 text-slate-400">
               <div className="flex items-start space-x-2">
@@ -111,63 +111,71 @@ export const PublicFooter: FC<PublicFooterProps> = ({
                 <span className="leading-snug">{AGENCY_CONFIG.address}</span>
               </div>
               <div className="flex items-center space-x-2">
-                <Phone className="w-4 h-4 text-emerald-400 shrink-0" />
-                <span className="font-mono text-white font-semibold">{AGENCY_CONFIG.phoneFormatted}</span>
+                <MessageSquare className="w-4 h-4 text-emerald-400 shrink-0" />
+                <a
+                  href={`https://wa.me/918005844014`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-amber-400 font-semibold hover:underline"
+                >
+                  Direct WhatsApp Helpdesk (Click to Chat)
+                </a>
               </div>
               <div className="flex items-center space-x-2">
                 <Mail className="w-4 h-4 text-amber-400 shrink-0" />
-                <span className="font-mono text-white truncate">{AGENCY_CONFIG.supportEmail}</span>
+                <span className="font-mono text-white truncate">{AGENCY_CONFIG.salesEmail}</span>
+              </div>
+              <div className="text-[11px] text-slate-500 pt-1">
+                GST Registered Agency • Sri Ganganagar, RJ
               </div>
             </div>
           </div>
 
-          {/* Col 4: Subdomain Portals */}
+          {/* Col 4: Operations & Portals */}
           <div className="space-y-3">
             <h4 className="text-xs font-bold text-white uppercase tracking-widest">
-              {t('footer.portals')}
+              Portals & Operations
             </h4>
-            <div className="space-y-2">
+            <p className="text-xs text-slate-400">
+              Dedicated isolated workspaces for active clients and internal operations.
+            </p>
+            <div className="space-y-2 pt-1">
               <button
                 type="button"
                 onClick={() => onNavigatePortal('support')}
-                className="w-full text-left p-3 rounded-xl bg-slate-950/70 border border-slate-800 hover:border-slate-700 transition-all block group cursor-pointer"
+                className="w-full text-left px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 transition-colors flex items-center justify-between cursor-pointer"
               >
-                <div className="font-bold text-white text-xs group-hover:text-amber-400">
-                  🎧 {t('footer.support_portal')}
-                </div>
-                <div className="text-[10px] text-slate-500 font-mono">support.shivamweb.agency</div>
+                <span>Client Support Subdomain</span>
+                <span className="text-[10px] font-mono text-emerald-400 font-bold">24/7 SLA</span>
               </button>
 
               <button
                 type="button"
                 onClick={() => onNavigatePortal('admin')}
-                className="w-full text-left p-3 rounded-xl bg-slate-950/70 border border-slate-800 hover:border-slate-700 transition-all block group cursor-pointer"
+                className="w-full text-left px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 hover:border-amber-500/50 text-slate-300 transition-colors flex items-center justify-between cursor-pointer group"
               >
-                <div className="font-bold text-white text-xs group-hover:text-amber-400 flex items-center space-x-1">
-                  <Shield className="w-3 h-3 text-amber-400" />
-                  <span>{t('footer.admin_portal')}</span>
+                <div className="flex items-center space-x-2">
+                  <Shield className="w-3.5 h-3.5 text-amber-500 group-hover:scale-110 transition-transform" />
+                  <span className="text-[11px] font-mono">Operations CRM Desk</span>
                 </div>
-                <div className="text-[10px] text-slate-500 font-mono">admin.shivamweb.agency (PIN: 5014)</div>
+                <span className="text-[9px] px-1.5 py-0.5 rounded bg-amber-500/10 text-amber-400 border border-amber-500/20 font-bold">
+                  PIN 5014
+                </span>
               </button>
             </div>
           </div>
 
         </div>
 
-        {/* Massive Bold Brand Watermark Banner */}
-        <div className="pt-8 border-t border-slate-800/80 select-none overflow-hidden">
-          <div className="text-[52px] sm:text-[90px] lg:text-[130px] font-black tracking-tighter text-slate-800/40 leading-none uppercase">
-            Shivam Agency
+        {/* Bottom Bar */}
+        <div className="pt-8 border-t border-slate-800 flex flex-col sm:flex-row items-center justify-between text-[11px] text-slate-500 space-y-4 sm:space-y-0">
+          <div>
+            © {new Date().getFullYear()} Apex Growth Digital / Shivam Web Agency. All rights reserved.
           </div>
-        </div>
-
-        {/* Legal Copyright Line */}
-        <div className="pt-6 border-t border-slate-800/80 flex flex-col sm:flex-row items-center justify-between text-[11px] text-slate-500 gap-4">
-          <p>© {new Date().getFullYear()} {AGENCY_CONFIG.legalName}. {t('footer.copyright')}</p>
-          <div className="flex items-center space-x-4">
-            <span>Sri Ganganagar, Rajasthan</span>
+          <div className="flex items-center space-x-6">
+            <span>Kedar Chowk, Sri Ganganagar, Rajasthan</span>
             <span>•</span>
-            <span className="text-emerald-400 font-bold">100% Inbound Lead Ready</span>
+            <span className="text-slate-400">Built for Real Business ROI</span>
           </div>
         </div>
 

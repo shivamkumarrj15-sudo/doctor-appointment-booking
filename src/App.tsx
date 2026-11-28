@@ -64,9 +64,9 @@ const AgencyAppContent: FC = () => {
   const [commercialLead, setCommercialLead] = useState<Lead | null>(null);
   const [paymentClient, setPaymentClient] = useState<Client | null>(null);
 
-  // Pre-selected Service / Package for Modals
-  const [modalService, setModalService] = useState<string | undefined>(undefined);
-  const [modalPackage, setModalPackage] = useState<string | undefined>(undefined);
+  // Auto-captured Service / Package for Modals & Funnels
+  const [modalService, setModalService] = useState<string>('Local SEO & Google Business Profile');
+  const [modalPackage, setModalPackage] = useState<string>('Growth Performance Pro (₹19,999/mo)');
 
   // Sync portal changes to URL
   const handleSwitchPortal = (portal: PortalType) => {
@@ -84,14 +84,14 @@ const AgencyAppContent: FC = () => {
   }, []);
 
   const handleOpenWhatsApp = (service?: string, pkg?: string) => {
-    setModalService(service);
-    setModalPackage(pkg);
+    if (service) setModalService(service);
+    if (pkg) setModalPackage(pkg);
     setIsWhatsAppModalOpen(true);
   };
 
   const handleOpenEmail = (service?: string, pkg?: string) => {
-    setModalService(service);
-    setModalPackage(pkg);
+    if (service) setModalService(service);
+    if (pkg) setModalPackage(pkg);
     setIsEmailModalOpen(true);
   };
 
@@ -110,7 +110,7 @@ const AgencyAppContent: FC = () => {
   };
 
   return (
-    <div className={`min-h-screen flex flex-col font-sans selection:bg-orange-500 selection:text-white transition-colors ${
+    <div className={`min-h-screen flex flex-col font-sans selection:bg-amber-500 selection:text-black transition-colors ${
       theme === 'dark' ? 'bg-[#0A0B0E] text-white' : 'bg-slate-50 text-slate-900'
     }`}>
       {/* 1. PUBLIC WEBSITE PORTAL (Clean Client Experience, No Admin Links Exposed) */}
@@ -123,6 +123,7 @@ const AgencyAppContent: FC = () => {
           />
 
           <main className="flex-1">
+            {/* Section 1: Hero & Value Proposition */}
             <div id="hero">
               <PublicHero
                 onOpenWhatsAppModal={handleOpenWhatsApp}
@@ -133,39 +134,64 @@ const AgencyAppContent: FC = () => {
             {/* Continuous Horizontal Marquee Bar */}
             <MarqueeTicker />
 
-            {/* Interactive Live AI SEO & Keyword Audit Scanner */}
-            <AiSeoScanner
-              onOpenWhatsAppModal={handleOpenWhatsApp}
-            />
+            {/* Section 2: Services Overview */}
+            <div id="services">
+              <PublicServices
+                onOpenWhatsApp={(serviceName) => {
+                  setModalService(serviceName);
+                  handleOpenWhatsApp(serviceName);
+                }}
+                onOpenEmail={(serviceName) => {
+                  setModalService(serviceName);
+                  handleOpenEmail(serviceName);
+                }}
+              />
+            </div>
 
-            <PublicServices
-              onOpenWhatsApp={(serviceName) => handleOpenWhatsApp(serviceName)}
-              onOpenEmail={(serviceName) => handleOpenEmail(serviceName)}
-            />
+            {/* Section 3: Pricing Plans & Retainers (Placed at 3rd section as requested) */}
+            <div id="packages">
+              <PublicPricing
+                onOpenWhatsApp={(pkgName) => handleOpenWhatsApp(undefined, pkgName)}
+                onOpenEmail={(pkgName) => handleOpenEmail(undefined, pkgName)}
+                onSelectPlan={(pkgName) => setModalPackage(pkgName)}
+                selectedPackageName={modalPackage}
+              />
+            </div>
 
-            {/* Bento Grid Infrastructure & Real Client Case Studies */}
-            <BentoShowcase
-              onOpenWhatsApp={() => handleOpenWhatsApp()}
-            />
+            {/* Section 4: Interactive Live AI SEO & Keyword Audit Scanner */}
+            <div id="ai-seo-scanner">
+              <AiSeoScanner
+                onOpenWhatsAppModal={handleOpenWhatsApp}
+              />
+            </div>
 
-            <PublicPricing
-              onOpenWhatsApp={(pkgName) => handleOpenWhatsApp(undefined, pkgName)}
-              onOpenEmail={(pkgName) => handleOpenEmail(undefined, pkgName)}
-            />
+            {/* Section 5: Bento Grid Infrastructure & Real Client Case Studies */}
+            <div id="bento-showcase">
+              <BentoShowcase
+                onOpenWhatsApp={() => handleOpenWhatsApp()}
+              />
+            </div>
 
-            {/* 4-Way Instant Action Hub (Top 2: Order WhatsApp & Email | Bottom 2: Customer Support WhatsApp & Email) */}
-            <CommunicationHub
-              onOpenWhatsAppOrder={handleOpenWhatsApp}
-              onOpenEmailOrder={handleOpenEmail}
-              onNavigateToSupportPortal={() => handleSwitchPortal('support')}
-            />
+            {/* Section 6: Verified Client Reviews & Trust */}
+            <div id="reviews">
+              <PublicReviews
+                onOpenSubmitReview={() => setIsSubmitReviewOpen(true)}
+              />
+            </div>
 
-            {/* Agency Builder Mindset & Collapsible FAQ Accordion */}
-            <PublicFaq />
+            {/* Section 7: 4-Way Instant Action Hub (Top 2: Consultations | Bottom 2: Support) */}
+            <div id="communication-hub">
+              <CommunicationHub
+                onOpenWhatsAppOrder={handleOpenWhatsApp}
+                onOpenEmailOrder={handleOpenEmail}
+                onNavigateToSupportPortal={() => handleSwitchPortal('support')}
+              />
+            </div>
 
-            <PublicReviews
-              onOpenSubmitReview={() => setIsSubmitReviewOpen(true)}
-            />
+            {/* Section 8: Agency Builder Mindset & Collapsible FAQ Accordion */}
+            <div id="faq">
+              <PublicFaq />
+            </div>
           </main>
 
           <PublicFooter
@@ -173,25 +199,26 @@ const AgencyAppContent: FC = () => {
             onNavigateSection={handleScrollToSection}
           />
 
-          {/* 7-Second Automatic Free Website & AI SEO Audit Popup (Lenoretech style) */}
+          {/* 8-Second Automatic Free Website & AI SEO Audit Popup */}
           <FreeAuditPopup />
 
-          {/* Right-Hand Vertical Sticky Dock (Lenoretech style: Appointment, Request Call Back, WhatsApp) */}
+          {/* Right-Hand Vertical Sticky Dock (Animated Style for WhatsApp, Callback, Appointment) */}
           <VerticalStickyDock
             onOpenAppointment={() => setIsAppointmentOpen(true)}
             onOpenCallBack={() => setIsCallBackOpen(true)}
             onOpenWhatsApp={() => handleOpenWhatsApp()}
           />
 
-          {/* Simple Floating WhatsApp Action Trigger for Visitors */}
-          <div className="fixed bottom-6 right-6 z-40">
+          {/* Floating WhatsApp Action Trigger for Visitors */}
+          <div className="fixed bottom-6 right-6 z-40 hidden sm:block">
             <button
               onClick={() => handleOpenWhatsApp()}
-              className="p-3.5 sm:px-5 sm:py-3.5 rounded-full bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-600 hover:to-amber-600 text-white font-black text-xs sm:text-sm shadow-xl shadow-orange-500/30 flex items-center space-x-2 transition-transform hover:scale-105 cursor-pointer"
-              title="WhatsApp पर बात करें"
+              className="p-3.5 sm:px-5 sm:py-3.5 rounded-full bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-black font-black text-xs sm:text-sm shadow-xl shadow-amber-500/30 flex items-center space-x-2 transition-transform hover:scale-105 cursor-pointer relative"
+              title="Consult on WhatsApp"
             >
-              <MessageSquare className="w-5 h-5 fill-white" />
-              <span className="hidden sm:inline">WhatsApp इन्क्वायरी</span>
+              <span className="w-2 h-2 rounded-full bg-emerald-400 animate-ping inline-block" />
+              <MessageSquare className="w-5 h-5 fill-black" />
+              <span className="hidden sm:inline">WhatsApp Consult</span>
             </button>
           </div>
         </>
@@ -226,10 +253,6 @@ const AgencyAppContent: FC = () => {
                 />
               )}
 
-              {activeAdminTab === 'appointments' && (
-                <CRMAppointments />
-              )}
-
               {activeAdminTab === 'crm2_clients' && (
                 <CRM2Clients
                   onOpenPaymentModal={(client) => setPaymentClient(client)}
@@ -237,6 +260,8 @@ const AgencyAppContent: FC = () => {
               )}
 
               {activeAdminTab === 'crm3_team' && <CRM3Team />}
+
+              {activeAdminTab === 'appointments' && <CRMAppointments />}
 
               {activeAdminTab === 'support' && <SupportDesk />}
 
@@ -250,7 +275,7 @@ const AgencyAppContent: FC = () => {
         </AdminAuthGate>
       )}
 
-      {/* Modals Accessible in all contexts */}
+      {/* Modals Accessible in all contexts with Auto-Captured Service & Package */}
       <WhatsAppLeadModal
         isOpen={isWhatsAppModalOpen}
         onClose={() => setIsWhatsAppModalOpen(false)}
@@ -285,11 +310,15 @@ const AgencyAppContent: FC = () => {
       <AppointmentModal
         isOpen={isAppointmentOpen}
         onClose={() => setIsAppointmentOpen(false)}
+        defaultService={modalService}
+        defaultPackage={modalPackage}
       />
 
       <CallBackModal
         isOpen={isCallBackOpen}
         onClose={() => setIsCallBackOpen(false)}
+        defaultService={modalService}
+        defaultPackage={modalPackage}
       />
     </div>
   );

@@ -1,8 +1,9 @@
 import { useState, useEffect } from 'react';
 import type { FC, FormEvent } from 'react';
-import { Mail, CheckCircle, X, ShieldAlert, Phone } from 'lucide-react';
+import { Mail, CheckCircle, X, ShieldAlert } from 'lucide-react';
 import { useAgencyData } from '../../../context/AgencyDataContext';
-import { AGENCY_SERVICES, AGENCY_PACKAGES } from '../../../config/agencyData';
+import { AGENCY_SERVICES, AGENCY_PACKAGES, AGENCY_CONFIG } from '../../../config/agencyData';
+import { useThemeLanguage } from '../../../context/ThemeLanguageContext';
 
 interface EmailLeadModalProps {
   isOpen: boolean;
@@ -18,6 +19,9 @@ export const EmailLeadModal: FC<EmailLeadModalProps> = ({
   defaultPackage,
 }) => {
   const { createEmailLead } = useAgencyData();
+  const { theme } = useThemeLanguage();
+  const isDark = theme === 'dark';
+
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [phone, setPhone] = useState('');
@@ -38,13 +42,13 @@ export const EmailLeadModal: FC<EmailLeadModalProps> = ({
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
     if (!email.trim() || !phone.trim()) {
-      setError('ईमेल पर विस्तृत कोटेशन व संपर्क के लिए ईमेल और मोबाइल नंबर दोनों आवश्यक हैं।');
+      setError('Both email and phone number are required for sending formal proposals.');
       return;
     }
     setError('');
 
     const res = createEmailLead({
-      name: name.trim() || 'Unknown',
+      name: name.trim() || 'Client',
       email: email.trim(),
       phone: phone.trim(),
       service,
@@ -60,22 +64,22 @@ export const EmailLeadModal: FC<EmailLeadModalProps> = ({
       minute: '2-digit',
     });
 
-    const subject = encodeURIComponent(`[NEW PROPOSAL ORDER] ${service} - Ref: ${res.enquiryId}`);
+    const subject = encodeURIComponent(`[PROPOSAL REQUEST] ${service} - Ref: ${res.enquiryId}`);
     const body = encodeURIComponent(
-      `👋 Namaste Shivam Web Agency / Apex Growth,\n\n` +
-      `I want to order and request a customized marketing proposal:\n\n` +
-      `👤 Client Name: ${name.trim() || 'Unknown'}\n` +
+      `Hello Apex Growth Digital Team,\n\n` +
+      `I would like to request a detailed digital marketing proposal:\n\n` +
+      `👤 Client: ${name.trim() || 'Client'}\n` +
       `🆔 Smart Reference Code: ${res.enquiryId}\n` +
-      `📅 Date & Time: ${nowFormatted}\n` +
-      `📱 Mobile / WhatsApp: ${phone.trim()}\n` +
-      `✉️ Client Email: ${email.trim()}\n` +
-      `🎯 Selected Service: ${service}\n` +
+      `📅 Timestamp: ${nowFormatted}\n` +
+      `📱 Contact Phone: ${phone.trim()}\n` +
+      `✉️ Email: ${email.trim()}\n` +
+      `🎯 Service: ${service}\n` +
       `📦 Package Plan: ${pkg || 'Custom Plan'}\n` +
       `📝 Requirements / Brief:\n${message.trim() || 'Please share detailed scope, pricing proposal, and onboarding timeline.'}\n\n` +
-      `Please connect with me as soon as possible.`
+      `Please connect with me at your earliest convenience.`
     );
 
-    const generatedMailto = `mailto:shivamkumarrj15@gmail.com?subject=${subject}&body=${body}`;
+    const generatedMailto = `mailto:${AGENCY_CONFIG.salesEmail}?subject=${subject}&body=${body}`;
     setSubmittedMailto(generatedMailto);
     setSubmittedEnquiryId(res.enquiryId);
 
@@ -97,198 +101,201 @@ export const EmailLeadModal: FC<EmailLeadModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-stone-900/75 backdrop-blur-sm animate-fadeIn">
-      <div className="relative w-full max-w-lg bg-white rounded-3xl shadow-2xl border border-stone-200 overflow-hidden">
-        {/* Header Banner */}
-        <div className="bg-gradient-to-r from-stone-900 via-blue-950 to-indigo-950 px-6 py-5 text-white flex items-center justify-between">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md animate-fadeIn">
+      <div
+        className={`relative w-full max-w-lg rounded-3xl shadow-2xl border overflow-hidden transition-colors ${
+          isDark
+            ? 'bg-[#0B0F17] text-white border-zinc-800'
+            : 'bg-white text-zinc-900 border-zinc-200'
+        }`}
+      >
+        {/* Header */}
+        <div className={`p-6 border-b flex items-center justify-between ${isDark ? 'border-zinc-800' : 'border-zinc-200'}`}>
           <div className="flex items-center space-x-3">
-            <div className="w-10 h-10 rounded-2xl bg-white/15 flex items-center justify-center backdrop-blur-md">
-              <Mail className="w-5 h-5 text-white" />
+            <div className="w-10 h-10 rounded-2xl bg-amber-500/20 text-amber-500 border border-amber-500/30 flex items-center justify-center">
+              <Mail className="w-5 h-5" />
             </div>
             <div>
-              <h3 className="text-lg font-bold">ईमेल पर प्रपोजल व ऑडिट मंगाएं</h3>
-              <p className="text-xs text-blue-200">विस्तृत कोटेशन और काम की पूरी लिस्ट</p>
+              <h3 className={`text-lg font-black ${isDark ? 'text-white' : 'text-zinc-950'}`}>
+                Request Formal Scope Proposal
+              </h3>
+              <p className={`text-xs ${isDark ? 'text-zinc-400' : 'text-zinc-500'}`}>
+                Delivered directly to your email inbox within 2 hours
+              </p>
             </div>
           </div>
           <button
             onClick={handleResetAndClose}
-            className="p-1.5 rounded-xl text-stone-300 hover:text-white hover:bg-white/10 transition-colors"
-            title="बंद करें"
+            className={`p-1.5 rounded-xl transition-colors cursor-pointer ${
+              isDark ? 'text-zinc-400 hover:text-white hover:bg-zinc-800' : 'text-zinc-600 hover:text-black hover:bg-zinc-100'
+            }`}
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
-        {/* Content Body */}
+        {/* Content */}
         <div className="p-6">
           {submittedEnquiryId ? (
             <div className="py-6 text-center space-y-4">
-              <div className="w-14 h-14 mx-auto rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center">
-                <CheckCircle className="w-8 h-8" />
+              <div className="w-16 h-16 mx-auto rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 flex items-center justify-center">
+                <CheckCircle className="w-9 h-9" />
               </div>
-              <h4 className="text-xl font-bold text-stone-900">प्रपोजल रिक्वेस्ट प्राप्त हुई!</h4>
-              <p className="text-xs sm:text-sm text-stone-600">
-                आपकी इन्क्वायरी सफलतापूर्वक दर्ज हो चुकी है। आपकी Enquiry ID है:
+              <h4 className={`text-xl font-black ${isDark ? 'text-white' : 'text-zinc-950'}`}>
+                Proposal Request Ingested!
+              </h4>
+              <p className={`text-xs sm:text-sm ${isDark ? 'text-zinc-300' : 'text-zinc-600'}`}>
+                Reference ID: <span className="font-mono font-bold text-amber-500">{submittedEnquiryId}</span>
               </p>
-              <div className="inline-block px-4 py-2 bg-blue-50 border border-blue-200 rounded-2xl font-mono font-bold text-blue-700 text-base">
-                {submittedEnquiryId}
-              </div>
-              <p className="text-xs text-stone-500 max-w-xs mx-auto">
-                आपकी इन्क्वायरी का ईमेल <strong className="text-stone-700">shivamkumarrj15@gmail.com</strong> पर ऑटो-फॉरवर्ड हो चुका है।
+              <p className="text-xs text-zinc-500">
+                Your email client is opening with pre-formatted details. If it didn't open automatically, click below:
               </p>
-              
               {submittedMailto && (
-                <div className="pt-2 flex flex-col sm:flex-row gap-2">
-                  <a
-                    href={submittedMailto}
-                    className="flex-1 py-3 px-4 rounded-2xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs flex items-center justify-center space-x-1.5 shadow-md transition-colors"
-                  >
-                    <Mail className="w-4 h-4" />
-                    <span>Gmail / ईमेल ऐप में दोबारा खोलें</span>
-                  </a>
-                  <button
-                    type="button"
-                    onClick={handleResetAndClose}
-                    className="py-3 px-4 rounded-2xl border border-stone-200 hover:bg-stone-50 text-stone-700 text-xs font-semibold transition-colors"
-                  >
-                    वेबसाइट पर लौटें
-                  </button>
-                </div>
+                <a
+                  href={submittedMailto}
+                  className="inline-block px-5 py-2.5 rounded-xl bg-amber-500 text-black font-black text-xs shadow-md hover:bg-amber-600 transition-colors"
+                >
+                  Click Here to Dispatch Email
+                </a>
               )}
+              <div className="pt-2">
+                <button
+                  type="button"
+                  onClick={handleResetAndClose}
+                  className={`px-5 py-2 text-xs font-semibold rounded-xl border transition-colors cursor-pointer ${
+                    isDark ? 'border-zinc-800 text-zinc-400 hover:text-white' : 'border-zinc-300 text-zinc-600 hover:text-black'
+                  }`}
+                >
+                  Return to Website
+                </button>
+              </div>
             </div>
           ) : (
             <form onSubmit={handleSubmit} className="space-y-4">
               {error && (
-                <div className="p-3 bg-rose-50 border border-rose-200 rounded-2xl text-xs text-rose-700 flex items-center space-x-2">
+                <div className="p-3 bg-red-500/10 border border-red-500/30 rounded-xl text-red-400 text-xs flex items-center space-x-2">
                   <ShieldAlert className="w-4 h-4 shrink-0" />
                   <span>{error}</span>
                 </div>
               )}
 
-              {/* Notice */}
-              <div className="bg-stone-50 border border-stone-200 rounded-2xl p-3 text-xs text-stone-600">
-                नाम भरना वैकल्पिक है, लेकिन <strong>ईमेल</strong> और <strong>मोबाइल नंबर</strong> अनिवार्य हैं ताकि हम आपको कोटेशन भेज सकें।
-              </div>
-
-              {/* Name (Optional) */}
               <div>
-                <label className="block text-xs font-semibold text-stone-700 mb-1">
-                  आपका नाम (ऐच्छिक / Optional)
+                <label className={`block text-xs font-semibold mb-1 ${isDark ? 'text-zinc-300' : 'text-zinc-700'}`}>
+                  Your Name / Business Name
                 </label>
                 <input
                   type="text"
                   value={name}
                   onChange={(e) => setName(e.target.value)}
-                  placeholder="उदा. डॉ. वर्मा / शेखावत (खाली भी छोड़ सकते हैं)"
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-stone-200 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  placeholder="e.g. Vikram Shekhawat (Shekhawat Stone)"
+                  className={`w-full px-3.5 py-2.5 rounded-xl border text-sm transition-colors focus:outline-none focus:border-amber-500 ${
+                    isDark
+                      ? 'bg-zinc-950 border-zinc-800 text-white placeholder-zinc-500'
+                      : 'bg-zinc-50 border-zinc-300 text-zinc-900 placeholder-zinc-400'
+                  }`}
                 />
               </div>
 
-              {/* Live Smart Name ID & Auto-Date Preview */}
-              <div className="bg-slate-900 text-white rounded-2xl p-3 border border-slate-800 text-xs flex items-center justify-between">
-                <div>
-                  <span className="text-[10px] text-blue-400 font-bold block uppercase tracking-wider">
-                    स्मार्ट यूजर रेफरेंस कोड
-                  </span>
-                  <span className="font-mono font-bold text-xs sm:text-sm text-white">
-                    {name.trim() 
-                      ? `${name.trim().split(' ')[0].replace(/[^a-zA-Z0-9]/g, '').toUpperCase() || 'GUEST'}-${new Date().getDate()}${['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'][new Date().getMonth()]}-XX`
-                      : `GUEST-${new Date().getDate()}${['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'][new Date().getMonth()]}-XX`}
-                  </span>
-                </div>
-                <div className="text-right">
-                  <span className="text-[10px] text-slate-400 block">तारीख व समय</span>
-                  <span className="font-semibold text-slate-200 text-xs">
-                    {new Date().toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
-                  </span>
-                </div>
-              </div>
-
-              {/* Email & Phone */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-semibold text-stone-700 mb-1">
-                    ईमेल आईडी <span className="text-rose-500">*</span>
+                  <label className={`block text-xs font-semibold mb-1 ${isDark ? 'text-zinc-300' : 'text-zinc-700'}`}>
+                    Email Address <span className="text-amber-500">*</span>
                   </label>
                   <input
                     type="email"
                     required
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    placeholder="contact@business.com"
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-stone-200 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    placeholder="you@company.com"
+                    className={`w-full px-3.5 py-2.5 rounded-xl border text-sm transition-colors focus:outline-none focus:border-amber-500 ${
+                      isDark
+                        ? 'bg-zinc-950 border-zinc-800 text-white placeholder-zinc-500'
+                        : 'bg-zinc-50 border-zinc-300 text-zinc-900 placeholder-zinc-400'
+                    }`}
                   />
                 </div>
+
                 <div>
-                  <label className="block text-xs font-semibold text-stone-700 mb-1">
-                    WhatsApp / फोन नंबर <span className="text-rose-500">*</span>
+                  <label className={`block text-xs font-semibold mb-1 ${isDark ? 'text-zinc-300' : 'text-zinc-700'}`}>
+                    Mobile / WhatsApp <span className="text-amber-500">*</span>
                   </label>
-                  <div className="relative">
-                    <Phone className="w-4 h-4 text-stone-400 absolute left-3 top-3" />
-                    <input
-                      type="tel"
-                      required
-                      value={phone}
-                      onChange={(e) => setPhone(e.target.value)}
-                      placeholder="98290 12345"
-                      className="w-full pl-9 pr-3 py-2.5 rounded-xl border border-stone-200 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
-                    />
-                  </div>
+                  <input
+                    type="tel"
+                    required
+                    value={phone}
+                    onChange={(e) => setPhone(e.target.value)}
+                    placeholder="+91 98765 43210"
+                    className={`w-full px-3.5 py-2.5 rounded-xl border text-sm transition-colors focus:outline-none focus:border-amber-500 ${
+                      isDark
+                        ? 'bg-zinc-950 border-zinc-800 text-white placeholder-zinc-500'
+                        : 'bg-zinc-50 border-zinc-300 text-zinc-900 placeholder-zinc-400'
+                    }`}
+                  />
                 </div>
               </div>
 
-              {/* Service & Package Selection */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-semibold text-stone-700 mb-1">चयनित सेवा</label>
+                  <label className={`block text-xs font-semibold mb-1 ${isDark ? 'text-zinc-300' : 'text-zinc-700'}`}>
+                    Selected Service
+                  </label>
                   <select
                     value={service}
                     onChange={(e) => setService(e.target.value)}
-                    className="w-full px-3 py-2 rounded-xl border border-stone-200 text-xs bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    className={`w-full px-3.5 py-2.5 rounded-xl border text-xs transition-colors focus:outline-none focus:border-amber-500 ${
+                      isDark ? 'bg-zinc-950 border-zinc-800 text-white' : 'bg-zinc-50 border-zinc-300 text-zinc-900'
+                    }`}
                   >
                     {AGENCY_SERVICES.map((s) => (
-                      <option key={s.id} value={s.name}>
+                      <option key={s.id} value={s.name} className={isDark ? 'bg-zinc-900' : 'bg-white'}>
                         {s.name}
                       </option>
                     ))}
                   </select>
                 </div>
+
                 <div>
-                  <label className="block text-xs font-semibold text-stone-700 mb-1">चयनित पैकेज</label>
+                  <label className={`block text-xs font-semibold mb-1 ${isDark ? 'text-zinc-300' : 'text-zinc-700'}`}>
+                    Selected Package
+                  </label>
                   <select
                     value={pkg}
                     onChange={(e) => setPkg(e.target.value)}
-                    className="w-full px-3 py-2 rounded-xl border border-stone-200 text-xs bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    className={`w-full px-3.5 py-2.5 rounded-xl border text-xs transition-colors focus:outline-none focus:border-amber-500 ${
+                      isDark ? 'bg-zinc-950 border-zinc-800 text-white' : 'bg-zinc-50 border-zinc-300 text-zinc-900'
+                    }`}
                   >
                     {AGENCY_PACKAGES.map((p) => (
-                      <option key={p.id} value={p.name}>
-                        {p.name} ({p.priceMonthly > 0 ? `₹${p.priceMonthly}/माह` : 'कस्टम'})
+                      <option key={p.id} value={p.name} className={isDark ? 'bg-zinc-900' : 'bg-white'}>
+                        {p.name}
                       </option>
                     ))}
                   </select>
                 </div>
               </div>
 
-              {/* Message */}
               <div>
-                <label className="block text-xs font-semibold text-stone-700 mb-1">
-                  अपने काम या लक्ष्य के बारे में संक्षिप्त में बताएं
+                <label className={`block text-xs font-semibold mb-1 ${isDark ? 'text-zinc-300' : 'text-zinc-700'}`}>
+                  Project Goals or Key Challenges
                 </label>
                 <textarea
                   rows={2}
                   value={message}
                   onChange={(e) => setMessage(e.target.value)}
-                  placeholder="उदा. हम श्रीगंगानगर में नए डेंटल क्लिनिक के लिए गूगल सर्च ऐड्स और मैप्स पर रैंकिंग चाहते हैं..."
-                  className="w-full px-3.5 py-2 rounded-xl border border-stone-200 text-xs focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  placeholder="Share your current challenges, target audience, or timeline..."
+                  className={`w-full px-3.5 py-2.5 rounded-xl border text-sm transition-colors focus:outline-none focus:border-amber-500 ${
+                    isDark
+                      ? 'bg-zinc-950 border-zinc-800 text-white placeholder-zinc-500'
+                      : 'bg-zinc-50 border-zinc-300 text-zinc-900 placeholder-zinc-400'
+                  }`}
                 />
               </div>
 
-              {/* Submit */}
               <button
                 type="submit"
-                className="w-full py-3.5 rounded-2xl bg-stone-900 hover:bg-stone-800 text-white font-bold text-sm shadow-md transition-all"
+                className="w-full py-3 px-4 rounded-xl bg-amber-500 hover:bg-amber-600 text-black font-black text-sm shadow-md transition-transform hover:scale-[1.01] active:scale-[0.99] cursor-pointer"
               >
-                ईमेल प्रपोजल सबमिट करें
+                Request Proposal (Auto Forward Email)
               </button>
             </form>
           )}

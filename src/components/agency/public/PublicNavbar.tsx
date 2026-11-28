@@ -1,15 +1,13 @@
 import { useState } from 'react';
 import type { FC } from 'react';
 import { 
-  Phone, 
   MessageSquare, 
   Mail, 
   MapPin, 
   Menu, 
   X, 
   Sun, 
-  Moon, 
-  Globe 
+  Moon
 } from 'lucide-react';
 import { AGENCY_CONFIG } from '../../../config/agencyData';
 import { useThemeLanguage } from '../../../context/ThemeLanguageContext';
@@ -25,16 +23,17 @@ export const PublicNavbar: FC<PublicNavbarProps> = ({
   onOpenEmailModal,
   onNavigateSection,
 }) => {
-  const { theme, toggleTheme, language, toggleLanguage, t } = useThemeLanguage();
+  const { theme, toggleTheme } = useThemeLanguage();
   const isDark = theme === 'dark';
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   const navLinks = [
-    { id: 'services', label: t('nav.services') },
+    { id: 'services', label: 'Services' },
+    { id: 'packages', label: 'Pricing & Retainers' },
     { id: 'ai-seo-scanner', label: 'AI SEO Scanner' },
-    { id: 'packages', label: t('nav.pricing') },
-    { id: 'communication-hub', label: language === 'hi' ? 'संपर्क केंद्र' : 'Contact Hub' },
-    { id: 'faq', label: t('nav.faq') },
+    { id: 'bento-showcase', label: 'Case Studies' },
+    { id: 'communication-hub', label: 'Contact Hub' },
+    { id: 'faq', label: 'FAQ' },
   ];
 
   const handleNavClick = (id: string) => {
@@ -48,38 +47,40 @@ export const PublicNavbar: FC<PublicNavbarProps> = ({
         ? 'bg-[#0A0B0E]/95 border-zinc-800/80 text-white' 
         : 'bg-white/95 border-slate-200/80 text-slate-900 shadow-xs'
     }`}>
-      {/* Top Reassurance Micro-Bar (Lenoretech Style) */}
+      {/* Top Reassurance Micro-Bar (Phone Number Hidden, Address Preserved) */}
       <div className={`text-[11px] py-1.5 px-4 hidden md:block border-b transition-colors ${
         isDark ? 'bg-zinc-950 text-zinc-400 border-zinc-900' : 'bg-slate-50 text-slate-500 border-slate-200'
       }`}>
         <div className="max-w-7xl mx-auto flex items-center justify-between">
           <div className="flex items-center space-x-4">
             <span className="flex items-center space-x-1.5 font-medium">
-              <MapPin className="w-3.5 h-3.5 text-orange-500" />
-              <span>श्रीगंगानगर लोकल ऑफिस: {AGENCY_CONFIG.address}</span>
+              <MapPin className="w-3.5 h-3.5 text-amber-500" />
+              <span>Office: {AGENCY_CONFIG.address}</span>
             </span>
-            <span className="text-slate-300 dark:text-zinc-700">•</span>
-            <span>{t('nav.mon_sat')}</span>
-            <span className="text-slate-300 dark:text-zinc-700">•</span>
-            <span className="font-semibold text-orange-600 dark:text-orange-400">{t('nav.currency')}</span>
+            <span className="text-zinc-600 dark:text-zinc-700">•</span>
+            <span>Mon - Sat (9:30 AM - 8:00 PM IST)</span>
+            <span className="text-zinc-600 dark:text-zinc-700">•</span>
+            <span className="font-semibold text-amber-500">INR (India)</span>
           </div>
 
           <div className="flex items-center space-x-4">
             <a
               href={`mailto:${AGENCY_CONFIG.salesEmail}`}
-              className="hover:underline flex items-center space-x-1"
+              className="hover:underline flex items-center space-x-1 text-zinc-300"
             >
-              <Mail className="w-3 h-3 text-orange-500" />
+              <Mail className="w-3 h-3 text-amber-500" />
               <span>{AGENCY_CONFIG.salesEmail}</span>
             </a>
-            <span className="text-slate-300 dark:text-zinc-700">•</span>
-            <a
-              href={`tel:${AGENCY_CONFIG.phone}`}
-              className="flex items-center space-x-1.5 font-bold hover:text-orange-500 transition-colors"
+            <span className="text-zinc-600 dark:text-zinc-700">•</span>
+            {/* Phone Number Hidden - Direct WhatsApp Action */}
+            <button
+              type="button"
+              onClick={() => onOpenWhatsAppModal()}
+              className="flex items-center space-x-1.5 font-bold text-amber-500 hover:text-amber-400 transition-colors cursor-pointer"
             >
-              <Phone className="w-3 h-3 text-emerald-500" />
-              <span className="font-mono">{AGENCY_CONFIG.phoneFormatted}</span>
-            </a>
+              <span className="w-2 h-2 rounded-full bg-emerald-500 animate-ping inline-block" />
+              <span>Live WhatsApp Strategist (Click to Chat)</span>
+            </button>
           </div>
         </div>
       </div>
@@ -93,22 +94,22 @@ export const PublicNavbar: FC<PublicNavbarProps> = ({
             onClick={() => handleNavClick('hero')}
             className="cursor-pointer flex items-center space-x-3 group"
           >
-            <div className="w-10 h-10 rounded-2xl bg-gradient-to-tr from-orange-500 to-amber-500 flex items-center justify-center text-white font-black text-lg shadow-md group-hover:scale-105 transition-transform">
+            <div className="w-10 h-10 rounded-2xl bg-gradient-to-tr from-amber-500 to-orange-500 flex items-center justify-center text-black font-black text-lg shadow-md group-hover:scale-105 transition-transform">
               S
             </div>
             <div>
               <div className="flex items-center space-x-2">
-                <span className={`text-xl font-black tracking-tight group-hover:text-orange-500 transition-colors ${
+                <span className={`text-xl font-black tracking-tight group-hover:text-amber-500 transition-colors ${
                   isDark ? 'text-white' : 'text-slate-900'
                 }`}>
-                  Shivam Agency
+                  Apex Growth Digital
                 </span>
-                <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-orange-500/10 text-orange-500 border border-orange-500/20 font-bold">
+                <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-amber-500/10 text-amber-500 border border-amber-500/20 font-bold">
                   AI SEO
                 </span>
               </div>
               <p className={`text-[11px] font-medium ${isDark ? 'text-zinc-400' : 'text-slate-500'}`}>
-                Digital Growth & Performance Ads • Sri Ganganagar
+                High-Converting Websites, Ads & CRM • Sri Ganganagar
               </p>
             </div>
           </div>
@@ -130,24 +131,8 @@ export const PublicNavbar: FC<PublicNavbarProps> = ({
             ))}
           </nav>
 
-          {/* Controls: Language, Theme Toggle, and Actions */}
+          {/* Controls: Theme Toggle and Actions */}
           <div className="hidden sm:flex items-center space-x-2.5">
-            
-            {/* Language Switcher Pill */}
-            <button
-              type="button"
-              onClick={toggleLanguage}
-              className={`px-2.5 py-1.5 rounded-xl border text-xs font-bold flex items-center space-x-1.5 transition-colors cursor-pointer ${
-                isDark 
-                  ? 'border-zinc-800 bg-zinc-900 text-zinc-300 hover:border-zinc-700' 
-                  : 'border-slate-200 bg-slate-100 text-slate-700 hover:bg-slate-200'
-              }`}
-              title="Switch Language (English / हिन्दी)"
-            >
-              <Globe className="w-3.5 h-3.5 text-orange-500" />
-              <span>{language === 'en' ? 'EN' : 'हिन्दी'}</span>
-            </button>
-
             {/* Theme Toggle Button (Light / Dark) */}
             <button
               type="button"
@@ -171,28 +156,22 @@ export const PublicNavbar: FC<PublicNavbarProps> = ({
                   : 'border-slate-200 hover:border-slate-400 text-slate-700 hover:text-slate-900 bg-white'
               }`}
             >
-              <Mail className="w-3.5 h-3.5 text-orange-500" />
-              <span>{language === 'hi' ? 'ईमेल प्रपोजल' : 'Email Proposal'}</span>
+              <Mail className="w-3.5 h-3.5 text-amber-500" />
+              <span>Email Proposal</span>
             </button>
 
             {/* WhatsApp Consultation */}
             <button
               onClick={() => onOpenWhatsAppModal()}
-              className="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-gradient-to-r from-orange-500 to-amber-500 hover:from-orange-600 hover:to-amber-600 text-white shadow-md shadow-orange-500/20 hover:shadow-lg transition-all flex items-center space-x-2 cursor-pointer"
+              className="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-amber-500 hover:bg-amber-600 text-black shadow-md shadow-amber-500/20 hover:shadow-lg transition-all flex items-center space-x-2 cursor-pointer"
             >
-              <MessageSquare className="w-4 h-4 fill-white" />
-              <span>{t('nav.book_consult')}</span>
+              <MessageSquare className="w-4 h-4 fill-black" />
+              <span>Consult on WhatsApp</span>
             </button>
           </div>
 
           {/* Mobile Actions */}
-          <div className="flex sm:hidden items-center space-x-1.5">
-            <button
-              onClick={toggleLanguage}
-              className="px-2 py-1.5 rounded-lg text-xs font-bold bg-slate-100 dark:bg-zinc-900 text-slate-700 dark:text-zinc-300"
-            >
-              {language === 'en' ? 'EN' : 'हिन्दी'}
-            </button>
+          <div className="flex sm:hidden items-center space-x-2">
             <button
               onClick={toggleTheme}
               className="p-1.5 rounded-lg text-xs bg-slate-100 dark:bg-zinc-900 text-slate-700 dark:text-amber-400"
@@ -234,16 +213,16 @@ export const PublicNavbar: FC<PublicNavbarProps> = ({
               }}
               className="w-full py-2.5 rounded-xl border border-slate-300 dark:border-zinc-800 text-xs font-bold"
             >
-              Email प्रपोजल
+              Email Proposal
             </button>
             <button
               onClick={() => {
                 setMobileMenuOpen(false);
                 onOpenWhatsAppModal();
               }}
-              className="w-full py-2.5 rounded-xl bg-orange-500 text-white font-bold text-xs"
+              className="w-full py-2.5 rounded-xl bg-amber-500 text-black font-bold text-xs"
             >
-              WhatsApp पर बात करें
+              Consult on WhatsApp
             </button>
           </div>
         </div>

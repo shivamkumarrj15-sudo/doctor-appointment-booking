@@ -617,15 +617,15 @@ export const AgencyDataProvider: FC<{ children: ReactNode }> = ({ children }) =>
     setLeads((prev) => [newLead, ...prev]);
     syncToGoogleSheets('lead', { ...newLead });
 
-    // Build Auto-Generated WhatsApp Order Message
-    let msg = `👋 Namaste Apex Growth Agency!\n\n`;
-    msg += `I want to order / enquire about digital marketing services:\n\n`;
+    // Build Auto-Generated WhatsApp Consultation Message (100% Clean English)
+    let msg = `Hello Apex Growth Digital Team,\n\n`;
+    msg += `I would like to consult regarding digital marketing services for my business:\n\n`;
     msg += `👤 Client Name: ${cleanName}\n`;
     msg += `🆔 Reference Code: ${smartId}\n`;
-    msg += `📅 Date & Time: ${nowFormatted}\n`;
+    msg += `📅 Timestamp: ${nowFormatted}\n`;
     if (service) msg += `🎯 Service: ${service}\n`;
-    if (pkg) msg += `📦 Package: ${pkg}\n`;
-    msg += `\nPlease connect me with your strategist for consultation and quotation!`;
+    if (pkg) msg += `📦 Selected Plan: ${pkg}\n`;
+    msg += `\nPlease connect me with a senior strategist to discuss deliverables and next steps.`;
 
     const encoded = encodeURIComponent(msg);
     const whatsappUrl = `https://wa.me/918005844014?text=${encoded}`;
@@ -726,7 +726,7 @@ export const AgencyDataProvider: FC<{ children: ReactNode }> = ({ children }) =>
         : data.consultMode === 'google_meet'
         ? 'Google Meet Video'
         : 'In-Person Office Visit';
-    const text = `*New 1-on-1 Consultation Booking*\nRef ID: ${appointmentId}\nName: ${cleanName}\nPhone: ${data.phone}\nService: ${data.service}\nDate: ${data.date}\nTime: ${data.timeSlot}\nMode: ${modeLabel}\n\nPlease confirm our meeting slot.`;
+    const text = `Hello Apex Growth Digital Team,\n\nI would like to confirm my 1-on-1 Consultation Booking:\n\n🆔 Booking ID: ${appointmentId}\n👤 Name: ${cleanName}\n📱 Phone: ${data.phone}\n🎯 Service: ${data.service}\n📅 Date: ${data.date}\n⏰ Time Slot: ${data.timeSlot}\n💼 Mode: ${modeLabel}\n\nPlease confirm our meeting schedule.`;
     const whatsappUrl = `https://wa.me/918005844014?text=${encodeURIComponent(text)}`;
 
     syncToGoogleSheets('lead', { ...newAppointment, type: 'appointment' });

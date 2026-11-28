@@ -35,43 +35,43 @@ export const PublicHero: FC<PublicHeroProps> = ({
   const industries: IndustryRequirement[] = [
     {
       id: 'clinic',
-      label: language === 'hi' ? 'डॉक्टर व क्लीनिक (Clinic)' : 'Doctors & Clinics',
+      label: 'Doctors & Clinics',
       emoji: '🏥',
       service: 'Local SEO & Google Business Profile',
       package: 'Local Growth Starter',
-      headline: language === 'hi' ? 'श्रीगंगानगर में नए मरीज़ों और OPD अप्वाइंटमेंट्स की संख्या बढ़ाएं' : 'Scale Patient Consultations & Local GMB 3-Pack Rankings',
-      recommendation: language === 'hi' ? 'गूगल मैप्स पर टॉप 3 में आना, AI SEO सिटेशन और 1-क्लिक वॉट्सऐप अपॉइंटमेंट बुकिंग।' : 'Google Maps 3-Pack dominance, AI search citations, and instant WhatsApp booking.',
-      expectedResult: language === 'hi' ? 'प्रतिदिन 8-15 नए मरीजों की सीधी कॉल्स व वॉट्सऐप इन्क्वायरी' : '8-15 qualified patient enquiries daily',
+      headline: 'Scale Patient Consultations & Local GMB 3-Pack Rankings',
+      recommendation: 'Google Maps 3-Pack dominance, AI search citations, and instant WhatsApp booking.',
+      expectedResult: '8-15 qualified patient enquiries daily',
     },
     {
       id: 'retail',
-      label: language === 'hi' ? 'दुकान व शोरूम (Retail)' : 'Retail Showrooms & Stores',
+      label: 'Retail Showrooms & Stores',
       emoji: '🏬',
       service: 'Meta Ads (Facebook & Instagram Lead Gen)',
       package: 'Performance Lead Pro',
-      headline: language === 'hi' ? 'दुकान पर लोकल वॉक-इन और त्योहारी सेल को दोगुना करें' : 'Drive Footfalls & In-Store Purchases with Local Hyper-Ads',
-      recommendation: language === 'hi' ? 'श्रीगंगानगर और 25 किमी में इंस्टाग्राम रील्स व फोटो ऐड्स चलाकर खरीदारों को स्टोर पर लाएं।' : 'Geotargeted Meta reels & catalog carousels within 25km radius.',
-      expectedResult: language === 'hi' ? 'स्थानीय ग्राहकों के फुटफॉल और फेस्टिव ऑर्डर्स में भारी वृद्धि' : '2.4x surge in weekend retail footfall',
+      headline: 'Drive Footfalls & In-Store Purchases with Local Hyper-Ads',
+      recommendation: 'Geotargeted Meta reels & catalog carousels within 25km radius.',
+      expectedResult: '2.4x surge in weekend retail footfall',
     },
     {
       id: 'realestate',
-      label: language === 'hi' ? 'प्रॉपर्टी व बिल्डर्स (Real Estate)' : 'Real Estate Developers',
+      label: 'Real Estate Developers',
       emoji: '🏢',
       service: 'Google Ads & Search Campaigns (PPC)',
       package: 'Full-Stack Authority',
-      headline: language === 'hi' ? 'गंभीर प्रॉपर्टी खरीदार और साइट विज़िट्स बुक करें' : 'Capture High-Intent Property Buyers & Pre-Book Site Visits',
-      recommendation: language === 'hi' ? 'Google Search पर हाई-बजट खरीदारों को सीधे कैप्चर करें और 1-टैप में साइट विज़िट शेड्यूल करें।' : 'High-CPC Google PPC search ads capturing commercial & residential buyers.',
-      expectedResult: language === 'hi' ? 'हर महीने 20-30 वेरिफाइड हाई-टिकट इन्वेस्टर लीड्स' : '20-30 verified investor site visits monthly',
+      headline: 'Capture High-Intent Property Buyers & Pre-Book Site Visits',
+      recommendation: 'High-CPC Google PPC search ads capturing commercial & residential buyers.',
+      expectedResult: '20-30 verified investor site visits monthly',
     },
     {
       id: 'manufacturing',
-      label: language === 'hi' ? 'फैक्ट्री व B2B व्यापारी (B2B)' : 'Manufacturers & Agro B2B',
+      label: 'Manufacturers & Agro B2B',
       emoji: '🏭',
       service: 'High-Converting Website Development',
       package: 'Performance Lead Pro',
-      headline: language === 'hi' ? 'पूरे भारत से थोक खरीदार और एक्सपोर्ट ऑर्डर्स पाएं' : 'Connect with Pan-India Distributors & Wholesale Wholesalers',
-      recommendation: language === 'hi' ? 'प्रोफेशनल डिजिटल कैटलॉग वेबसाइट, AI SEO और B2B गूगल सर्च कैंपेन।' : 'Digital product catalog, B2B SEO, and pan-India dealer inquiry funnels.',
-      expectedResult: language === 'hi' ? 'पैन-इंडिया डिस्ट्रीब्यूटर्स और होलसेल डीलर्स के सीधे ऑर्डर्स' : 'Direct bulk distributor requests across India',
+      headline: 'Connect with Pan-India Distributors & Wholesale Wholesalers',
+      recommendation: 'Digital product catalog, B2B SEO, and pan-India dealer inquiry funnels.',
+      expectedResult: 'Direct bulk distributor requests across India',
     },
   ];
 
@@ -161,15 +161,15 @@ export const PublicHero: FC<PublicHeroProps> = ({
             }`}>
               <div className="flex items-center space-x-2">
                 <CheckCircle2 className="w-4 h-4 text-emerald-500" />
-                <span>ज़ीरो बाइंडिंग कॉन्ट्रैक्ट (Month-to-Month)</span>
+                <span>Zero Binding Lock-In (Month-to-Month)</span>
               </div>
               <div className="flex items-center space-x-2">
                 <CheckCircle2 className="w-4 h-4 text-emerald-500" />
-                <span>पारदर्शी रिपोर्टिंग व डेली लीड्स</span>
+                <span>Transparent Weekly Reporting & Live Leads</span>
               </div>
               <div className="flex items-center space-x-2">
-                <ShieldCheck className="w-4 h-4 text-orange-500" />
-                <span>100% भारतीय GST बिलिंग</span>
+                <ShieldCheck className="w-4 h-4 text-amber-500" />
+                <span>100% Verified Indian GST Billing</span>
               </div>
             </div>
 
