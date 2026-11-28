@@ -59,7 +59,7 @@ export const agencyConfig = {
     phoneFormatted: '+91 80058 44014',
     whatsapp: '8005844014',
     whatsappInternational: '918005844014',
-    email: 'contact@shivamwebagency.com',
+    email: 'shivamkumarrj15@gmail.com',
     location: {
       address: 'Kedar Chowk, Purani Abadi',
       city: 'Sri Ganganagar',
