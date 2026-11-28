@@ -73,9 +73,9 @@ export const CallBackModal: FC<CallBackModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md animate-fadeIn">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/80 backdrop-blur-md animate-fadeIn">
       <div
-        className={`relative w-full max-w-lg rounded-3xl p-6 sm:p-8 border shadow-2xl overflow-hidden transition-colors ${
+        className={`relative w-full max-w-lg max-h-[92vh] overflow-y-auto rounded-3xl p-5 sm:p-8 border shadow-2xl transition-colors ${
           isDark
             ? 'bg-[#0B0F17] text-white border-zinc-800'
             : 'bg-white text-zinc-900 border-zinc-200'

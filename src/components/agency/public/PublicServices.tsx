@@ -214,28 +214,28 @@ export const PublicServices: FC<PublicServicesProps> = ({ onOpenWhatsApp, onOpen
                 <button
                   type="button"
                   onClick={() => setExpandedIndex(isExpanded ? null : idx)}
-                  className="w-full p-5 sm:p-6 flex items-center justify-between text-left cursor-pointer transition-colors"
+                  className="w-full p-4 sm:p-6 flex items-start sm:items-center justify-between text-left cursor-pointer transition-colors"
                 >
-                  <div className="flex items-center space-x-4 sm:space-x-6">
-                    <span className={`text-lg sm:text-2xl font-black font-mono tracking-tight ${
+                  <div className="flex items-start sm:items-center space-x-3 sm:space-x-6">
+                    <span className={`text-base sm:text-2xl font-black font-mono tracking-tight shrink-0 mt-0.5 sm:mt-0 ${
                       isExpanded ? 'text-amber-500' : isDark ? 'text-zinc-500' : 'text-slate-400'
                     }`}>
                       {service.num}
                     </span>
 
                     <div>
-                      <div className="flex flex-wrap items-center gap-2">
-                        <h3 className="text-base sm:text-xl font-bold">
+                      <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
+                        <h3 className="text-sm sm:text-xl font-bold">
                           {service.title}
                         </h3>
-                        <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full uppercase tracking-wider ${
+                        <span className={`text-[9px] sm:text-[10px] font-bold px-2 py-0.5 rounded-full uppercase tracking-wider ${
                           isDark ? 'bg-zinc-800 text-amber-400' : 'bg-amber-100 text-amber-800'
                         }`}>
                           {service.category}
                         </span>
                       </div>
                       <span className={`text-xs block mt-1 ${isDark ? 'text-zinc-400' : 'text-slate-500'}`}>
-                        {language === 'hi' ? 'शुरुआती फीस:' : 'Starting at:'} <strong className="text-amber-600 dark:text-amber-400 font-mono">{service.price}</strong> • {service.timeline}
+                        Starting at: <strong className="text-amber-500 font-mono">{service.price}</strong> • {service.timeline}
                       </span>
                     </div>
                   </div>
@@ -271,30 +271,30 @@ export const PublicServices: FC<PublicServicesProps> = ({ onOpenWhatsApp, onOpen
 
                     <div className="flex flex-col sm:flex-row items-center justify-between gap-3 pt-4 border-t border-slate-200 dark:border-zinc-800">
                       <div className="text-xs font-semibold text-slate-500 dark:text-zinc-400">
-                        {language === 'hi' ? 'डिलीवरी टाइमलाइन:' : 'Delivery Timeline:'} <strong className="text-slate-800 dark:text-white">{service.timeline}</strong>
+                        Delivery Timeline: <strong className="text-slate-800 dark:text-white">{service.timeline}</strong>
                       </div>
 
-                      <div className="flex items-center space-x-2.5 w-full sm:w-auto">
+                      <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 w-full sm:w-auto">
                         <button
                           type="button"
                           onClick={() => onOpenWhatsApp(service.title)}
-                          className="flex-1 sm:flex-initial px-4 py-2.5 rounded-xl bg-gradient-to-r from-amber-500 via-orange-500 to-amber-600 hover:from-amber-600 hover:to-orange-700 text-slate-950 font-bold text-xs shadow-md shadow-amber-500/20 flex items-center justify-center space-x-2 cursor-pointer"
+                          className="w-full sm:w-auto px-4 py-2.5 rounded-xl bg-gradient-to-r from-amber-500 via-orange-500 to-amber-600 hover:from-amber-600 hover:to-orange-700 text-slate-950 font-bold text-xs shadow-md shadow-amber-500/20 flex items-center justify-center space-x-2 cursor-pointer"
                         >
                           <MessageSquare className="w-3.5 h-3.5 fill-slate-950" />
-                          <span>{t('services.get_quote')}</span>
+                          <span>Consult on WhatsApp</span>
                         </button>
 
                         <button
                           type="button"
                           onClick={() => onOpenEmail(service.title)}
-                          className={`flex-1 sm:flex-initial px-4 py-2.5 rounded-xl border text-xs font-semibold transition-colors flex items-center justify-center space-x-1.5 cursor-pointer ${
+                          className={`w-full sm:w-auto px-4 py-2.5 rounded-xl border text-xs font-semibold transition-colors flex items-center justify-center space-x-1.5 cursor-pointer ${
                             isDark 
                               ? 'border-zinc-700 text-zinc-300 hover:bg-zinc-800' 
                               : 'border-slate-300 text-slate-700 hover:bg-slate-100 bg-white'
                           }`}
                         >
                           <Mail className="w-3.5 h-3.5" />
-                          <span>{t('services.email_quote')}</span>
+                          <span>Email Scope</span>
                         </button>
                       </div>
                     </div>

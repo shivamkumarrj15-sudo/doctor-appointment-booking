@@ -158,13 +158,13 @@ export const PublicPricing: FC<PublicPricingProps> = ({
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4 lg:gap-5 items-stretch">
           {displayPackages.map((pkg) => {
             const isSelected = internalSelectedPkgId === pkg.id;
-            const isPopular = pkg.id === 'growth-performance-pro';
+            const isPopular = pkg.id === 'growth-pro-plan';
 
             return (
               <div
                 key={pkg.id}
                 onClick={() => handleCardClick(pkg)}
-                className={`relative rounded-3xl p-5 sm:p-6 flex flex-col justify-between transition-all duration-300 cursor-pointer group ${
+                className={`relative rounded-3xl p-4 sm:p-6 flex flex-col justify-between transition-all duration-300 cursor-pointer group ${
                   isSelected
                     ? isDark
                       ? 'bg-gradient-to-b from-amber-500/15 via-[#0F1420] to-[#0B0F17] border-2 border-amber-500 shadow-2xl shadow-amber-500/20 scale-[1.02] z-20'

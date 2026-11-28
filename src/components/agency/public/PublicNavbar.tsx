@@ -173,16 +173,24 @@ export const PublicNavbar: FC<PublicNavbarProps> = ({
           {/* Mobile Actions */}
           <div className="flex sm:hidden items-center space-x-2">
             <button
+              type="button"
               onClick={toggleTheme}
-              className="p-1.5 rounded-lg text-xs bg-slate-100 dark:bg-zinc-900 text-slate-700 dark:text-amber-400"
+              className={`p-2 rounded-xl border text-xs cursor-pointer ${
+                isDark ? 'bg-zinc-900 border-zinc-800 text-amber-400' : 'bg-slate-100 border-slate-200 text-slate-700'
+              }`}
+              title="Toggle Theme"
             >
               {isDark ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
             </button>
             <button
+              type="button"
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="p-2 rounded-xl text-slate-600 dark:text-zinc-400 hover:bg-slate-100 dark:hover:bg-zinc-900"
+              className={`p-2 rounded-xl border cursor-pointer ${
+                isDark ? 'bg-zinc-900 border-zinc-800 text-zinc-300' : 'bg-slate-100 border-slate-200 text-slate-700'
+              }`}
+              title="Menu"
             >
-              {mobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
+              {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
             </button>
           </div>
 
@@ -191,27 +199,29 @@ export const PublicNavbar: FC<PublicNavbarProps> = ({
 
       {/* Mobile Menu Dropdown */}
       {mobileMenuOpen && (
-        <div className={`sm:hidden border-b p-4 space-y-3 animate-fadeIn ${
-          isDark ? 'bg-zinc-950 border-zinc-800' : 'bg-white border-slate-200'
+        <div className={`sm:hidden border-b p-4 space-y-2 animate-fadeIn ${
+          isDark ? 'bg-[#0B0F17] border-zinc-800' : 'bg-white border-slate-200'
         }`}>
           {navLinks.map((link) => (
             <button
               key={link.id}
               onClick={() => handleNavClick(link.id)}
-              className={`w-full text-left py-2 px-3 rounded-lg text-sm font-semibold block ${
+              className={`w-full text-left py-3 px-3.5 rounded-xl text-sm font-bold block transition-colors ${
                 isDark ? 'text-zinc-300 hover:bg-zinc-900 hover:text-white' : 'text-slate-700 hover:bg-slate-100'
               }`}
             >
               {link.label}
             </button>
           ))}
-          <div className="pt-2 border-t border-slate-200 dark:border-zinc-800 flex flex-col gap-2">
+          <div className="pt-3 border-t border-slate-200 dark:border-zinc-800 flex flex-col gap-2.5">
             <button
               onClick={() => {
                 setMobileMenuOpen(false);
                 onOpenEmailModal();
               }}
-              className="w-full py-2.5 rounded-xl border border-slate-300 dark:border-zinc-800 text-xs font-bold"
+              className={`w-full py-3 rounded-xl border text-xs font-bold transition-colors ${
+                isDark ? 'border-zinc-800 text-zinc-300' : 'border-slate-300 text-slate-700'
+              }`}
             >
               Email Proposal
             </button>
@@ -220,7 +230,7 @@ export const PublicNavbar: FC<PublicNavbarProps> = ({
                 setMobileMenuOpen(false);
                 onOpenWhatsAppModal();
               }}
-              className="w-full py-2.5 rounded-xl bg-amber-500 text-black font-bold text-xs"
+              className="w-full py-3 rounded-xl bg-amber-500 text-black font-black text-xs shadow-md shadow-amber-500/20"
             >
               Consult on WhatsApp
             </button>

@@ -108,7 +108,7 @@ export const PublicHero: FC<PublicHeroProps> = ({
             </div>
 
             {/* Main Headline */}
-            <h1 className="text-3xl sm:text-5xl lg:text-6xl font-black tracking-tight leading-[1.1]">
+            <h1 className="text-2xl sm:text-4xl lg:text-6xl font-black tracking-tight leading-[1.15]">
               <span>{t('hero.title_part1')} </span>
               <span className="text-transparent bg-clip-text bg-gradient-to-r from-orange-500 via-amber-500 to-orange-600">
                 {t('hero.title_highlight')}
@@ -156,7 +156,7 @@ export const PublicHero: FC<PublicHeroProps> = ({
             </div>
 
             {/* Trust Proof Points */}
-            <div className={`pt-4 border-t flex flex-wrap items-center gap-6 text-xs ${
+            <div className={`pt-4 border-t flex flex-col sm:flex-row flex-wrap items-start sm:items-center gap-2.5 sm:gap-6 text-xs ${
               isDark ? 'border-zinc-800/80 text-zinc-400' : 'border-slate-200 text-slate-500'
             }`}>
               <div className="flex items-center space-x-2">
@@ -179,7 +179,7 @@ export const PublicHero: FC<PublicHeroProps> = ({
           <div className="lg:col-span-5 space-y-4">
             
             {/* Floating Metric Card (Lenoretech Style: Organic Traffic +189%) */}
-            <div className={`p-6 rounded-3xl border shadow-xl relative overflow-hidden transition-all ${
+            <div className={`p-4 sm:p-6 rounded-3xl border shadow-xl relative overflow-hidden transition-all ${
               isDark 
                 ? 'bg-gradient-to-b from-zinc-900 via-zinc-900 to-zinc-950 border-zinc-800 text-white' 
                 : 'bg-white border-slate-200 text-slate-900'

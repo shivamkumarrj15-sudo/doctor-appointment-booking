@@ -122,7 +122,7 @@ const AgencyAppContent: FC = () => {
             onNavigateSection={handleScrollToSection}
           />
 
-          <main className="flex-1">
+          <main className="flex-1 pb-20 sm:pb-0">
             {/* Section 1: Hero & Value Proposition */}
             <div id="hero">
               <PublicHero

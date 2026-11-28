@@ -155,9 +155,9 @@ export const PublicFaq: FC = () => {
                   <button
                     type="button"
                     onClick={() => setOpenIndex(isOpen ? null : index)}
-                    className="w-full p-5 sm:p-6 flex items-center justify-between text-left cursor-pointer transition-colors"
+                    className="w-full p-4 sm:p-6 flex items-center justify-between text-left cursor-pointer transition-colors"
                   >
-                    <span className="text-sm sm:text-base font-bold pr-4">
+                    <span className="text-xs sm:text-base font-bold pr-2 sm:pr-4">
                       {faq.q}
                     </span>
                     <div className={`p-1.5 rounded-lg shrink-0 ${
@@ -170,7 +170,7 @@ export const PublicFaq: FC = () => {
                   </button>
 
                   {isOpen && (
-                    <div className={`px-5 pb-6 sm:px-6 pt-1 text-xs sm:text-sm leading-relaxed border-t ${
+                    <div className={`px-4 pb-5 sm:px-6 sm:pb-6 pt-1 text-xs sm:text-sm leading-relaxed border-t ${
                       isDark ? 'border-zinc-800 text-zinc-300' : 'border-slate-100 text-slate-600'
                     }`}>
                       {faq.a}

@@ -75,31 +75,41 @@ export const VerticalStickyDock: FC<VerticalStickyDockProps> = ({
 
       </aside>
 
-      {/* Mobile Floating Action Bar (Bottom Right Compact Dock) */}
-      <div className="fixed bottom-4 right-4 z-40 sm:hidden flex items-center gap-2 bg-[#0B0F17]/95 backdrop-blur-xl border border-amber-500/30 rounded-full px-3 py-2 shadow-2xl">
+      {/* Ergonomic Mobile Sticky Bottom Bar (Fixed at Bottom with 3 Large Thumb Touch Targets) */}
+      <nav aria-label="Mobile Quick Actions" className="fixed bottom-0 left-0 right-0 z-40 sm:hidden bg-[#0A0B0E]/95 backdrop-blur-xl border-t border-amber-500/30 px-3 py-2 shadow-2xl flex items-center justify-between gap-2">
+        {/* 1. 1-on-1 Appointment */}
         <button
           onClick={onOpenAppointment}
-          className="p-2 rounded-full bg-amber-500/20 text-amber-400 hover:bg-amber-500/30 transition-colors relative"
-          title="Appointment"
+          className="flex-1 py-2 px-1.5 rounded-xl bg-zinc-900 border border-zinc-800 text-zinc-300 active:scale-95 transition-all flex flex-col items-center justify-center relative cursor-pointer"
         >
-          <Calendar className="w-4 h-4 animate-pulse" />
+          <span className="relative">
+            <Calendar className="w-4 h-4 text-amber-400" />
+            <span className="absolute -top-1 -right-1 w-2 h-2 rounded-full bg-amber-500 animate-ping" />
+          </span>
+          <span className="text-[10px] font-bold text-zinc-300 mt-0.5">Appointment</span>
         </button>
+
+        {/* 2. Request Call Back */}
         <button
           onClick={onOpenCallBack}
-          className="p-2 rounded-full bg-orange-500/20 text-orange-400 hover:bg-orange-500/30 transition-colors relative"
-          title="Request Call"
+          className="flex-1 py-2 px-1.5 rounded-xl bg-zinc-900 border border-zinc-800 text-zinc-300 active:scale-95 transition-all flex flex-col items-center justify-center relative cursor-pointer"
         >
-          <PhoneCall className="w-4 h-4" />
+          <PhoneCall className="w-4 h-4 text-orange-400" />
+          <span className="text-[10px] font-bold text-zinc-300 mt-0.5">Callback</span>
         </button>
+
+        {/* 3. WhatsApp Direct (High Prominence) */}
         <button
           onClick={onOpenWhatsApp}
-          className="p-2 rounded-full bg-emerald-500 text-black hover:bg-emerald-400 transition-colors shadow-lg relative flex items-center justify-center"
-          title="WhatsApp"
+          className="flex-[1.4] py-2.5 px-3 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 active:scale-95 text-black font-black text-xs shadow-lg shadow-amber-500/30 transition-all flex items-center justify-center space-x-1.5 cursor-pointer relative overflow-hidden"
         >
-          <span className="absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full bg-emerald-300 animate-ping" />
-          <MessageSquare className="w-4 h-4 fill-black" />
+          <span className="relative flex items-center justify-center">
+            <span className="absolute w-2 h-2 rounded-full bg-emerald-400 animate-ping -top-0.5 -right-0.5" />
+            <MessageSquare className="w-4 h-4 fill-black text-black" />
+          </span>
+          <span className="font-extrabold tracking-tight">WhatsApp</span>
         </button>
-      </div>
+      </nav>
     </>
   );
 };

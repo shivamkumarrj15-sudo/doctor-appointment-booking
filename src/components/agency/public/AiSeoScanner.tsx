@@ -19,7 +19,7 @@ interface AiSeoScannerProps {
 
 export const AiSeoScanner: FC<AiSeoScannerProps> = () => {
   const { createWhatsAppLead } = useAgencyData();
-  const { theme, language, t } = useThemeLanguage();
+  const { theme, t } = useThemeLanguage();
   const isDark = theme === 'dark';
 
   const [websiteUrl, setWebsiteUrl] = useState('');
@@ -35,19 +35,12 @@ export const AiSeoScanner: FC<AiSeoScannerProps> = () => {
     topRecommendation: string;
   } | null>(null);
 
-  const scanSteps = language === 'hi'
-    ? [
-        '🔍 ऑन-पेज तकनीकी सिग्नल्स और कोर वेब वाइटल्स की जांच...',
-        '🤖 ChatGPT, Perplexity और Gemini में AI सर्च विजिबिलिटी का विश्लेषण...',
-        '📍 Google Business Profile (GBP) 3-Pack लोकल जियो-रैंक ऑडिट...',
-        '⚡ Schema JSON-LD ग्राफ और प्रतिस्पर्धी कीवर्ड गैप्स का संश्लेषण...',
-      ]
-    : [
-        '🔍 Crawling on-page technical signals & Core Web Vitals...',
-        '🤖 Auditing AI search visibility across ChatGPT, Perplexity & Gemini...',
-        '📍 Auditing Google Business Profile (GBP) 3-Pack local geo-rank...',
-        '⚡ Synthesizing Schema JSON-LD graph & competitor keyword gaps...',
-      ];
+  const scanSteps = [
+    '🔍 Crawling on-page technical signals & Core Web Vitals...',
+    '🤖 Auditing AI search visibility across ChatGPT, Perplexity & Gemini...',
+    '📍 Auditing Google Business Profile (GBP) 3-Pack local geo-rank...',
+    '⚡ Synthesizing Schema JSON-LD graph & competitor keyword gaps...',
+  ];
 
   const handleStartScan = (e: FormEvent) => {
     e.preventDefault();
@@ -67,14 +60,10 @@ export const AiSeoScanner: FC<AiSeoScannerProps> = () => {
       setScanResult({
         score: randomScore,
         speedScore: 98,
-        aiVisibility: language === 'hi' ? 'उच्च (ChatGPT व Gemini साइटेशन तैयार)' : 'High (ChatGPT & Gemini Citations Ready)',
-        gmbStatus: language === 'hi' ? 'टॉप 3-Pack ऑप्टिमाइज़ करने योग्य' : 'Top 3-Pack Optimizable',
-        keywordsFound: language === 'hi'
-          ? ['लोकल सर्च कीवर्ड्स', 'OPD / अपॉइंटमेंट क्वेरीज़', 'होलसेल B2B बायर्स']
-          : ['High-Intent Buyer Keywords', 'Local 25km Geo-Queries', 'Direct Conversion Signals'],
-        topRecommendation: language === 'hi'
-          ? 'अपनी वेबसाइट में लोकल एंटिटी स्कीमा और 1-क्लिक WhatsApp ऑर्डर फनल जोड़ने से लीड्स 2.8x बढ़ सकती हैं।'
-          : 'Integrating local JSON-LD entity schema and 1-click WhatsApp booking will boost conversions by 2.8x.',
+        aiVisibility: 'High (ChatGPT & Gemini Citations Ready)',
+        gmbStatus: 'Top 3-Pack Optimizable',
+        keywordsFound: ['High-Intent Buyer Keywords', 'Local 25km Geo-Queries', 'Direct Conversion Signals'],
+        topRecommendation: 'Integrating local JSON-LD entity schema and 1-click WhatsApp booking will boost conversions by 2.8x.',
       });
     }, 2400);
   };
@@ -124,7 +113,7 @@ export const AiSeoScanner: FC<AiSeoScannerProps> = () => {
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
                 <label className="block text-xs font-bold mb-1.5 opacity-80">
-                  {language === 'hi' ? 'वेबसाइट URL (यदि है):' : 'Website URL (Optional):'}
+                  Website URL (Optional):
                 </label>
                 <div className="relative">
                   <Globe className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 opacity-40" />
@@ -132,7 +121,7 @@ export const AiSeoScanner: FC<AiSeoScannerProps> = () => {
                     type="text"
                     value={websiteUrl}
                     onChange={(e) => setWebsiteUrl(e.target.value)}
-                    placeholder={t('scanner.placeholder_web')}
+                    placeholder="e.g. https://yourbusiness.com"
                     className={`w-full pl-10 pr-4 py-3 rounded-xl text-xs sm:text-sm border transition-colors focus:outline-none ${
                       isDark
                         ? 'bg-zinc-950 border-zinc-700 text-white placeholder-zinc-500 focus:border-amber-500'
@@ -144,7 +133,7 @@ export const AiSeoScanner: FC<AiSeoScannerProps> = () => {
 
               <div>
                 <label className="block text-xs font-bold mb-1.5 opacity-80">
-                  {language === 'hi' ? 'ब्रांड या बिज़नेस का नाम:' : 'Brand or Business Name:'}
+                  Brand or Business Name:
                 </label>
                 <div className="relative">
                   <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 opacity-40" />
@@ -152,7 +141,7 @@ export const AiSeoScanner: FC<AiSeoScannerProps> = () => {
                     type="text"
                     value={businessName}
                     onChange={(e) => setBusinessName(e.target.value)}
-                    placeholder={t('scanner.placeholder_brand')}
+                    placeholder="e.g. Marwar Agro or Dr. Clinic"
                     className={`w-full pl-10 pr-4 py-3 rounded-xl text-xs sm:text-sm border transition-colors focus:outline-none ${
                       isDark
                         ? 'bg-zinc-950 border-zinc-700 text-white placeholder-zinc-500 focus:border-amber-500'
@@ -194,17 +183,17 @@ export const AiSeoScanner: FC<AiSeoScannerProps> = () => {
             <div className={`mt-8 pt-6 border-t space-y-6 animate-fadeIn ${
               isDark ? 'border-zinc-800' : 'border-slate-200'
             }`}>
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-5 rounded-2xl bg-amber-50/50 dark:bg-amber-500/10 border border-amber-200 dark:border-amber-500/30">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 sm:p-5 rounded-2xl bg-amber-500/10 border border-amber-500/30">
                 <div className="flex items-center space-x-4">
-                  <div className="w-16 h-16 rounded-2xl bg-amber-500 text-slate-950 font-black text-2xl flex items-center justify-center font-mono shadow-md">
+                  <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-amber-500 text-black font-black text-xl sm:text-2xl flex items-center justify-center font-mono shadow-md shrink-0">
                     {scanResult.score}
                   </div>
                   <div>
-                    <span className="text-xs font-bold text-amber-700 dark:text-amber-400 uppercase tracking-wider block">
-                      {language === 'hi' ? 'AI SEO हेल्थ स्कोर' : 'Overall AI Search Score'}
+                    <span className="text-[10px] sm:text-xs font-bold text-amber-500 uppercase tracking-wider block">
+                      Overall AI Search Score
                     </span>
-                    <h4 className="text-lg font-black">
-                      {businessName.trim() || websiteUrl.trim()} • {language === 'hi' ? 'उच्च क्षमता' : 'High Potential'}
+                    <h4 className="text-base sm:text-lg font-black">
+                      {businessName.trim() || websiteUrl.trim()} • High Potential
                     </h4>
                   </div>
                 </div>
@@ -212,38 +201,38 @@ export const AiSeoScanner: FC<AiSeoScannerProps> = () => {
                 <button
                   type="button"
                   onClick={handleClaimReport}
-                  className="px-5 py-3 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-slate-950 font-bold text-xs shadow-md flex items-center justify-center space-x-2 cursor-pointer shrink-0"
+                  className="w-full sm:w-auto px-5 py-3 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-black font-black text-xs shadow-md flex items-center justify-center space-x-2 cursor-pointer shrink-0"
                 >
-                  <MessageSquare className="w-4 h-4 fill-slate-950" />
-                  <span>{language === 'hi' ? 'पूरी रिपोर्ट WhatsApp पर प्राप्त करें' : 'Get Full Report on WhatsApp'}</span>
+                  <MessageSquare className="w-4 h-4 fill-black" />
+                  <span>Get Full Report on WhatsApp</span>
                 </button>
               </div>
 
               {/* Metrics Breakdown */}
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
-                <div className={`p-4 rounded-xl border ${isDark ? 'bg-zinc-950 border-zinc-800' : 'bg-white border-slate-200'}`}>
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 sm:gap-3 text-xs">
+                <div className={`p-3.5 sm:p-4 rounded-xl border ${isDark ? 'bg-zinc-950 border-zinc-800' : 'bg-white border-slate-200'}`}>
                   <span className="text-slate-400 block font-semibold mb-1">
-                    {language === 'hi' ? 'AI इंजन दृश्यता' : 'AI Engine Visibility'}
+                    AI Engine Visibility
                   </span>
-                  <div className="font-bold text-emerald-600 flex items-center space-x-1">
+                  <div className="font-bold text-emerald-500 flex items-center space-x-1">
                     <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
                     <span>{scanResult.aiVisibility}</span>
                   </div>
                 </div>
-                <div className={`p-4 rounded-xl border ${isDark ? 'bg-zinc-950 border-zinc-800' : 'bg-white border-slate-200'}`}>
+                <div className={`p-3.5 sm:p-4 rounded-xl border ${isDark ? 'bg-zinc-950 border-zinc-800' : 'bg-white border-slate-200'}`}>
                   <span className="text-slate-400 block font-semibold mb-1">
-                    {language === 'hi' ? 'Google 3-Pack स्थिति' : 'Google 3-Pack Status'}
+                    Google 3-Pack Status
                   </span>
-                  <div className="font-bold text-amber-600 dark:text-amber-400 flex items-center space-x-1">
+                  <div className="font-bold text-amber-500 flex items-center space-x-1">
                     <Bot className="w-3.5 h-3.5 shrink-0" />
                     <span>{scanResult.gmbStatus}</span>
                   </div>
                 </div>
-                <div className={`p-4 rounded-xl border ${isDark ? 'bg-zinc-950 border-zinc-800' : 'bg-white border-slate-200'}`}>
+                <div className={`p-3.5 sm:p-4 rounded-xl border ${isDark ? 'bg-zinc-950 border-zinc-800' : 'bg-white border-slate-200'}`}>
                   <span className="text-slate-400 block font-semibold mb-1">
-                    {language === 'hi' ? 'पेज स्पीड इंडेक्स' : 'Speed Index'}
+                    Speed Index
                   </span>
-                  <div className="font-bold text-indigo-600 flex items-center space-x-1">
+                  <div className="font-bold text-indigo-400 flex items-center space-x-1">
                     <Zap className="w-3.5 h-3.5 shrink-0" />
                     <span>{scanResult.speedScore}/100 Core Web Vitals</span>
                   </div>
@@ -251,10 +240,10 @@ export const AiSeoScanner: FC<AiSeoScannerProps> = () => {
               </div>
 
               {/* Top Recommendation */}
-              <div className={`p-4 rounded-xl border text-xs leading-relaxed ${
+              <div className={`p-3.5 sm:p-4 rounded-xl border text-xs leading-relaxed ${
                 isDark ? 'bg-zinc-950 border-zinc-800 text-zinc-300' : 'bg-white border-slate-200 text-slate-700'
               }`}>
-                <strong>{language === 'hi' ? 'स्ट्रैटेजिस्ट की सलाह:' : 'Senior Strategist Note:'}</strong> {scanResult.topRecommendation}
+                <strong className="text-amber-500">Senior Strategist Note:</strong> {scanResult.topRecommendation}
               </div>
             </div>
           )}
