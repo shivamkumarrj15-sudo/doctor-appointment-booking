@@ -1,16 +1,13 @@
 import type { FC } from 'react';
 import { Mail, MapPin, Shield, MessageSquare } from 'lucide-react';
 import { AGENCY_CONFIG } from '../../../config/agencyData';
-import type { PortalType } from '../../../utils/portalRouting';
 import { useThemeLanguage } from '../../../context/ThemeLanguageContext';
 
 interface PublicFooterProps {
-  onNavigatePortal: (portal: PortalType) => void;
   onNavigateSection: (sectionId: string) => void;
 }
 
 export const PublicFooter: FC<PublicFooterProps> = ({
-  onNavigatePortal,
   onNavigateSection,
 }) => {
   const { theme } = useThemeLanguage();
@@ -131,37 +128,27 @@ export const PublicFooter: FC<PublicFooterProps> = ({
             </div>
           </div>
 
-          {/* Col 4: Operations & Portals */}
+          {/* Col 4: Enterprise Privacy & Client Support Subdomain */}
           <div className="space-y-3">
             <h4 className="text-xs font-bold text-white uppercase tracking-widest">
-              Portals & Operations
+              Client Support & Security
             </h4>
             <p className="text-xs text-slate-400">
-              Dedicated isolated workspaces for active clients and internal operations.
+              Enterprise data protection with 256-bit encryption. Strict client confidentiality with private isolated workspaces.
             </p>
             <div className="space-y-2 pt-1">
-              <button
-                type="button"
-                onClick={() => onNavigatePortal('support')}
-                className="w-full text-left px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 transition-colors flex items-center justify-between cursor-pointer"
+              <a
+                href="./support.html"
+                className="w-full text-left px-3.5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 transition-colors flex items-center justify-between cursor-pointer group"
               >
-                <span>Client Support Subdomain</span>
-                <span className="text-[10px] font-mono text-emerald-400 font-bold">24/7 SLA</span>
-              </button>
+                <span className="font-semibold text-xs text-white group-hover:text-amber-400 transition-colors">Client Support Subdomain</span>
+                <span className="text-[10px] font-mono text-emerald-400 font-bold bg-emerald-500/10 px-2 py-0.5 rounded border border-emerald-500/20">24/7 SLA</span>
+              </a>
 
-              <button
-                type="button"
-                onClick={() => onNavigatePortal('admin')}
-                className="w-full text-left px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 hover:border-amber-500/50 text-slate-300 transition-colors flex items-center justify-between cursor-pointer group"
-              >
-                <div className="flex items-center space-x-2">
-                  <Shield className="w-3.5 h-3.5 text-amber-500 group-hover:scale-110 transition-transform" />
-                  <span className="text-[11px] font-mono">Operations CRM Desk</span>
-                </div>
-                <span className="text-[9px] px-1.5 py-0.5 rounded bg-amber-500/10 text-amber-400 border border-amber-500/20 font-bold">
-                  PIN 5014
-                </span>
-              </button>
+              <div className="p-2.5 rounded-xl bg-slate-950/60 border border-slate-800/80 text-[11px] text-slate-400 flex items-center space-x-2">
+                <Shield className="w-3.5 h-3.5 text-amber-500 shrink-0" />
+                <span>Zero-Trust Privacy • Strict Confidentiality</span>
+              </div>
             </div>
           </div>
 

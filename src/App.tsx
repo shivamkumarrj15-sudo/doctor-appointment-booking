@@ -46,7 +46,6 @@ import { FreeAuditPopup } from './components/agency/modals/FreeAuditPopup';
 import { AppointmentModal } from './components/agency/modals/AppointmentModal';
 import { CallBackModal } from './components/agency/modals/CallBackModal';
 import { VerticalStickyDock } from './components/agency/public/VerticalStickyDock';
-import { SubdomainSwitcher } from './components/agency/public/SubdomainSwitcher';
 import { MessageSquare } from 'lucide-react';
 
 const AgencyAppContent: FC = () => {
@@ -114,12 +113,6 @@ const AgencyAppContent: FC = () => {
     <div className={`min-h-screen flex flex-col font-sans selection:bg-amber-500 selection:text-black transition-colors ${
       theme === 'dark' ? 'bg-[#0A0B0E] text-white' : 'bg-slate-50 text-slate-900'
     }`}>
-      {/* Top Demo Subdomain Switcher (Instant 1-Click Access for Client & Operations) */}
-      <SubdomainSwitcher
-        activePortal={activePortal}
-        onSwitchPortal={handleSwitchPortal}
-      />
-
       {/* 1. PUBLIC WEBSITE PORTAL (Clean Client Experience, No Admin Links Exposed) */}
       {activePortal === 'public' && (
         <>
@@ -202,7 +195,6 @@ const AgencyAppContent: FC = () => {
           </main>
 
           <PublicFooter
-            onNavigatePortal={handleSwitchPortal}
             onNavigateSection={handleScrollToSection}
           />
 

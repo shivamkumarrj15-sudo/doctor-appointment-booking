@@ -21,8 +21,8 @@ export function getInitialPortal(): PortalType {
   if (host.startsWith('support.')) return 'support';
 
   // 3. Check Pathname
-  if (path.startsWith('/admin')) return 'admin';
-  if (path.startsWith('/support')) return 'support';
+  if (path.includes('admin')) return 'admin';
+  if (path.includes('support')) return 'support';
 
   return 'public';
 }
