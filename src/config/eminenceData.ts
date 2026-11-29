@@ -190,6 +190,16 @@ export const EMINENCE_SCOPES: EminenceScope[] = [
 
 export const EMINENCE_PROBLEM_OPTIONS: EminenceProblemOption[] = [
   {
+    id: 'pricing-quote',
+    label: 'Pricing & Budget Discussion / Custom Quote Request',
+    targetEmail: 'contact',
+  },
+  {
+    id: 'custom-package',
+    label: 'Package Scope Customization & Rate Negotiation',
+    targetEmail: 'contact',
+  },
+  {
     id: 'general-info',
     label: 'General Information & Agency Capabilities Overview',
     targetEmail: 'contact',

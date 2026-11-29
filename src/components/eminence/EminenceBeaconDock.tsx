@@ -3,20 +3,20 @@ import { Mail, Layers } from 'lucide-react';
 import { useEminence } from '../../context/EminenceContext';
 
 interface EminenceBeaconDockProps {
-  onNavigateSection: (id: string) => void;
+  onNavigateSection?: (id: string) => void;
 }
 
 /**
  * Minimal 2-button eye-catching conversion dock:
- *  - INQUIRY  → opens Gmail compose via EminenceQuickModal
- *  - PRICING  → scrolls to scopes/packages section
+ *  - INQUIRY  → opens Gmail compose for project/general inquiry
+ *  - PRICING  → opens Gmail compose tailored for pricing & budget discussion
  *
- * Animated pulsing dot beacon replaces the old "Live" static badge.
+ * Animated pulsing dot beacon replaces the old static badge.
  * Desktop: right-edge vertical floating capsule.
  * Mobile:  sticky bottom bar.
  */
 export const EminenceBeaconDock: FC<EminenceBeaconDockProps> = ({
-  onNavigateSection,
+  onNavigateSection: _onNavigateSection,
 }) => {
   const { openQuickModal, selectedServices, selectedScope } = useEminence();
 
@@ -58,11 +58,11 @@ export const EminenceBeaconDock: FC<EminenceBeaconDockProps> = ({
           <span className="text-[9px] font-black leading-none tracking-tight">Inquiry</span>
         </button>
 
-        {/* ── PRICING Button ── */}
+        {/* ── PRICING Button (Opens Pricing Discussion Email) ── */}
         <button
           type="button"
-          onClick={() => onNavigateSection('scopes')}
-          title="View Packages & Pricing"
+          onClick={() => openQuickModal('pricing')}
+          title="Discuss Pricing & Custom Quotation via Gmail"
           className="relative w-12 py-2.5 px-1 rounded-2xl bg-zinc-900/80 hover:bg-white/15 text-zinc-300 hover:text-white border border-white/10 flex flex-col items-center justify-center space-y-1 active:scale-95 transition-all cursor-pointer"
         >
           {selectedScope && (
@@ -96,10 +96,10 @@ export const EminenceBeaconDock: FC<EminenceBeaconDockProps> = ({
           </span>
         </button>
 
-        {/* PRICING — compact secondary pill */}
+        {/* PRICING — opens Pricing Discussion via Gmail */}
         <button
           type="button"
-          onClick={() => onNavigateSection('scopes')}
+          onClick={() => openQuickModal('pricing')}
           className="py-3 px-3.5 rounded-full bg-zinc-900 border border-white/15 text-white font-bold text-xs flex items-center justify-center space-x-1 active:scale-95 transition-transform cursor-pointer"
         >
           <Layers className="w-3.5 h-3.5" />

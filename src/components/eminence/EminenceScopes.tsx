@@ -55,7 +55,7 @@ export const EminenceScopes: FC = () => {
                   } ${
                     isActive
                       ? 'bg-zinc-900 border-white shadow-[0_0_45px_rgba(255,255,255,0.18)] -translate-y-2'
-                      : scope.popular
+                      : selectedScope === null && scope.popular
                       ? 'bg-zinc-950 border-white/25 hover:border-white/60 hover:-translate-y-1.5'
                       : 'bg-zinc-950 border-white/10 hover:border-white/35 hover:-translate-y-1.5'
                   }`}
@@ -104,15 +104,21 @@ export const EminenceScopes: FC = () => {
                     onClick={(e) => {
                       e.stopPropagation();
                       handleSelectScope(scope.id, { name: scope.name, priceTag: scope.priceTag });
-                      openQuickModal('inquiry');
+                      openQuickModal('pricing');
                     }}
                     className={`w-full py-3 rounded-full text-xs font-bold flex items-center justify-center space-x-1.5 transition-all active:scale-95 cursor-pointer ${
-                      isActive || scope.popular
-                        ? 'bg-white text-black hover:bg-zinc-200 shadow-lg shadow-white/10'
-                        : 'bg-white/10 text-white hover:bg-white/20'
+                      isActive
+                        ? 'bg-white text-black hover:bg-zinc-200 shadow-[0_0_25px_rgba(255,255,255,0.25)]'
+                        : selectedScope === null && scope.popular
+                        ? 'bg-zinc-800 text-white border border-white/20 hover:bg-zinc-700'
+                        : 'bg-white/10 text-zinc-300 hover:bg-white/20 hover:text-white'
                     }`}
                   >
-                    <span>Inquire via Gmail</span>
+                    <span>
+                      {isActive
+                        ? 'Selected • Discuss Pricing'
+                        : `Inquire ${scope.name}`}
+                    </span>
                     <ArrowUpRight className="w-3.5 h-3.5" />
                   </button>
                 </div>

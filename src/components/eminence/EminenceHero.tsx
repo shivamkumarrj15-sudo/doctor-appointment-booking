@@ -96,14 +96,14 @@ export const EminenceHero: FC<EminenceHeroProps> = ({ onScrollTo }) => {
                 <img
                   src="./images/hero-agency.jpg"
                   alt="Eminence creative strategists collaborating in studio"
-                  className="w-full h-full object-cover object-center animate-ken-burns opacity-85 group-hover:opacity-95 transition-opacity duration-700"
+                  className="w-full h-full object-cover object-center animate-ken-burns opacity-95 group-hover:opacity-100 transition-opacity duration-700"
                 />
-                {/* Seamless vignette gradient blending photo into obsidian UI */}
-                <div className="absolute inset-0 bg-gradient-to-t from-[#050507] via-[#050507]/35 to-transparent" />
-                <div className="absolute inset-0 bg-gradient-to-r from-[#050507]/60 via-transparent to-[#050507]/60" />
+                {/* Subtle vignette gradient preserving bright contrast and studio lighting */}
+                <div className="absolute inset-0 bg-gradient-to-t from-[#050507] via-transparent to-transparent pointer-events-none" />
+                <div className="absolute inset-0 bg-gradient-to-r from-[#050507]/25 via-transparent to-[#050507]/25 pointer-events-none" />
 
                 {/* Animated Top Rim Glaze */}
-                <div className="absolute top-0 inset-x-0 h-px bg-gradient-to-r from-transparent via-white/60 to-transparent" />
+                <div className="absolute top-0 inset-x-0 h-px bg-gradient-to-r from-transparent via-white/70 to-transparent" />
 
                 {/* Overlaid Floating Kinetic Rating Pill */}
                 <button

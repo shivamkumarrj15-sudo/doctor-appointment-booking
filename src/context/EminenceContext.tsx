@@ -19,8 +19,8 @@ interface EminenceContextType {
   selectedProblemId: string;
   setSelectedProblemId: (id: string) => void;
   isQuickModalOpen: boolean;
-  modalMode: 'inquiry' | 'support';
-  openQuickModal: (mode?: 'inquiry' | 'support') => void;
+  modalMode: 'inquiry' | 'pricing' | 'support';
+  openQuickModal: (mode?: 'inquiry' | 'pricing' | 'support') => void;
   closeQuickModal: () => void;
   clearSelections: () => void;
 
@@ -56,7 +56,16 @@ function loadStoredFeedbacks(): ClientFeedback[] {
     if (raw) {
       const parsed = JSON.parse(raw);
       if (Array.isArray(parsed) && parsed.length > 0) {
-        return parsed;
+        // Explicitly filter out any test rating with name "Shivam" (case-insensitive)
+        const cleaned = parsed.filter(
+          (item: ClientFeedback) => !item.name?.toLowerCase().includes('shivam')
+        );
+        try {
+          localStorage.setItem(FEEDBACK_STORAGE_KEY, JSON.stringify(cleaned));
+        } catch {
+          // Ignore storage quota
+        }
+        return cleaned.length > 0 ? cleaned : SEED_FEEDBACKS;
       }
     }
   } catch {
@@ -70,7 +79,7 @@ export const EminenceProvider: FC<{ children: ReactNode }> = ({ children }) => {
   const [selectedScope, setSelectedScope] = useState<SelectedScope | null>(null);
   const [selectedProblemId, setSelectedProblemId] = useState<string>('general-info');
   const [isQuickModalOpen, setIsQuickModalOpen] = useState(false);
-  const [modalMode, setModalMode] = useState<'inquiry' | 'support'>('inquiry');
+  const [modalMode, setModalMode] = useState<'inquiry' | 'pricing' | 'support'>('inquiry');
 
   const [feedbacks, setFeedbacks] = useState<ClientFeedback[]>(loadStoredFeedbacks);
   const [isFeedbackModalOpen, setIsFeedbackModalOpen] = useState(false);
@@ -175,11 +184,15 @@ export const EminenceProvider: FC<{ children: ReactNode }> = ({ children }) => {
     }
   };
 
-  const openQuickModal = (mode: 'inquiry' | 'support' = 'inquiry') => {
+  const openQuickModal = (mode: 'inquiry' | 'pricing' | 'support' = 'inquiry') => {
     setModalMode(mode);
-    if (
+    if (mode === 'pricing') {
+      setSelectedProblemId('pricing-quote');
+    } else if (
       mode === 'support' &&
-      (selectedProblemId === 'general-info' || selectedProblemId === 'new-project')
+      (selectedProblemId === 'general-info' ||
+        selectedProblemId === 'new-project' ||
+        selectedProblemId === 'pricing-quote')
     ) {
       setSelectedProblemId('thumbnail-ctr');
     }
