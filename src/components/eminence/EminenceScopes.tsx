@@ -21,7 +21,7 @@ export const EminenceScopes: FC = () => {
   };
 
   return (
-    <section id="scopes" className="py-20 sm:py-24 bg-[#050507] border-t border-white/5">
+    <section id="scopes" className="py-14 sm:py-20 bg-[#050507] border-t border-white/10">
       <div className="max-w-6xl mx-auto px-4 sm:px-6">
         <Reveal animation="fade-up">
           <div className="text-center max-w-2xl mx-auto mb-14 space-y-3">

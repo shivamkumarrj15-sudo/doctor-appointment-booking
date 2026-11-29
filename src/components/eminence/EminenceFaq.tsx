@@ -8,7 +8,7 @@ export const EminenceFaq: FC = () => {
   const [openIndex, setOpenIndex] = useState<number | null>(0);
 
   return (
-    <section id="faq" className="py-20 sm:py-24 bg-[#050507] border-t border-white/5">
+    <section id="faq" className="py-14 sm:py-20 bg-[#050507] border-t border-white/10">
       <div className="max-w-3xl mx-auto px-4 sm:px-6">
         <Reveal animation="fade-up">
           <div className="text-center mb-12 space-y-3">

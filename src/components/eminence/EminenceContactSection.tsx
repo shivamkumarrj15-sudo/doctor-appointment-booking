@@ -75,7 +75,7 @@ export const EminenceContactSection: FC = () => {
   };
 
   return (
-    <section id="contact" className="py-20 sm:py-28 bg-[#050507] border-t border-white/5 relative overflow-hidden">
+    <section id="contact" className="py-14 sm:py-20 bg-[#050507] border-t border-white/10 relative overflow-hidden">
       <div className="absolute -bottom-32 right-0 w-[520px] h-[360px] rounded-full bg-white/[0.04] blur-[120px] pointer-events-none" />
 
       <div className="max-w-6xl mx-auto px-4 sm:px-6 relative z-10">

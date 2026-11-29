@@ -38,7 +38,7 @@ export const EminenceServices: FC = () => {
   };
 
   return (
-    <section id="services" className="py-20 sm:py-28 bg-[#050507] relative border-t border-white/5">
+    <section id="services" className="py-14 sm:py-20 bg-[#050507] relative border-t border-white/10">
       <div className="max-w-6xl mx-auto px-4 sm:px-6">
         {/* Section Header with Scroll Reveal */}
         <Reveal animation="fade-up">

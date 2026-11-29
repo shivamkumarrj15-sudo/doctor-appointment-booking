@@ -1,5 +1,5 @@
 import type { FC } from 'react';
-import { ArrowRight, Mail, Sparkles, CheckCircle2, Star, ChevronDown } from 'lucide-react';
+import { ArrowRight, Mail, Sparkles, CheckCircle2, Star } from 'lucide-react';
 import { EMINENCE_BRAND } from '../../config/eminenceData';
 import { useEminence } from '../../context/EminenceContext';
 import { Reveal } from './Reveal';
@@ -14,7 +14,7 @@ export const EminenceHero: FC<EminenceHeroProps> = ({ onScrollTo }) => {
   return (
     <section
       id="hero"
-      className="relative min-h-screen flex flex-col justify-center pt-36 sm:pt-32 pb-16 overflow-hidden bg-[#050507]"
+      className="relative pt-28 sm:pt-32 pb-10 sm:pb-14 overflow-hidden bg-[#050507]"
     >
       {/* Animated Architectural Grid & Dual Orbiting Spotlights */}
       <div className="absolute inset-0 bg-architectural-grid opacity-75 pointer-events-none" />
@@ -127,7 +127,7 @@ export const EminenceHero: FC<EminenceHeroProps> = ({ onScrollTo }) => {
                       Trusted by 80+ Creators &amp; Brands
                     </div>
                     <div className="text-[11px] text-zinc-300">
-                      {feedbackMetrics.totalReviews} Verified Reviews • {feedbackMetrics.recommendPercentage}% Recommend
+                      {feedbackMetrics.totalReviews} Client Reviews • {feedbackMetrics.recommendPercentage}% Recommend
                     </div>
                   </div>
                 </button>
@@ -148,19 +148,6 @@ export const EminenceHero: FC<EminenceHeroProps> = ({ onScrollTo }) => {
             </div>
           </div>
         </Reveal>
-
-        {/* Animated Scroll Down Hint */}
-        <div className="pt-2 flex justify-center">
-          <button
-            type="button"
-            onClick={() => onScrollTo('services')}
-            aria-label="Scroll to Services"
-            className="inline-flex flex-col items-center space-y-1 text-[11px] font-medium text-zinc-500 hover:text-white transition-colors cursor-pointer group"
-          >
-            <span>Scroll to explore</span>
-            <ChevronDown className="w-4 h-4 animate-bounce group-hover:text-white" />
-          </button>
-        </div>
       </div>
     </section>
   );

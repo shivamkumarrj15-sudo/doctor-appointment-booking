@@ -26,7 +26,7 @@ export const EminenceFeedback: FC = () => {
   return (
     <section
       id="reviews"
-      className="py-20 sm:py-28 bg-[#050507] border-t border-white/5 overflow-hidden relative"
+      className="py-14 sm:py-20 bg-[#050507] border-t border-white/10 overflow-hidden relative"
     >
       <div className="max-w-6xl mx-auto px-4 sm:px-6 relative z-10">
         {/* Header & Live Dynamic Rating Aggregator */}

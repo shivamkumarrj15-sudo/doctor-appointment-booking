@@ -27,7 +27,7 @@ export const EminenceBeaconDock: FC<EminenceBeaconDockProps> = ({
          ══════════════════════════════════════ */}
       <aside
         aria-label="Quick Inquiry & Pricing"
-        className="hidden md:flex fixed right-4 top-1/2 -translate-y-1/2 z-40 flex-col items-center p-1.5 rounded-3xl bg-zinc-950/90 backdrop-blur-xl border border-white/20 shadow-[0_0_40px_rgba(0,0,0,0.8)] space-y-1.5 animate-fade-up"
+        className="hidden md:flex fixed right-2.5 top-1/2 -translate-y-1/2 z-40 flex-col items-center p-1.5 rounded-3xl bg-zinc-950/90 backdrop-blur-xl border border-white/20 shadow-[0_0_40px_rgba(0,0,0,0.8)] space-y-1.5 animate-fade-up"
       >
         {/* ── Animated Attention Beacon (Unified Emerald-White Pulse) ── */}
         <div className="px-2 py-1.5 flex flex-col items-center border-b border-white/10 w-full">
