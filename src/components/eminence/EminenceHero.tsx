@@ -91,25 +91,26 @@ export const EminenceHero: FC<EminenceHeroProps> = ({ onScrollTo }) => {
         {/* Hero Animated Studio Photo & Command Stage (Reverse-scroll animated too) */}
         <Reveal animation="zoom-in" delayMs={120}>
           <div className="pt-5 sm:pt-9">
-            <div className="relative max-w-4xl mx-auto rounded-3xl border border-white/15 bg-zinc-950 overflow-hidden shadow-2xl group hover:border-white/30 transition-colors duration-500">
-              <div className="relative h-64 sm:h-96 overflow-hidden">
+            <div className="relative max-w-4xl mx-auto rounded-3xl border border-white/20 bg-gradient-to-b from-zinc-900/90 via-zinc-950 to-[#050507] overflow-hidden shadow-[0_0_60px_rgba(0,0,0,0.85)] group hover:border-white/35 transition-colors duration-500">
+              <div className="relative h-72 sm:h-[420px] overflow-hidden flex items-end justify-center">
+                {/* Clean Studio White Ambient Spotlight Glow */}
+                <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,_rgba(255,255,255,0.16)_0%,_rgba(255,255,255,0.03)_50%,_transparent_80%)] pointer-events-none" />
+
+                {/* Ultra HD Transparent SychnoX-Style Agency Creative Trio */}
                 <img
-                  src="./images/hero-agency.jpg"
-                  alt="Eminence creative strategists collaborating in studio"
-                  className="w-full h-full object-cover object-center animate-ken-burns opacity-95 group-hover:opacity-100 transition-opacity duration-700"
+                  src="./images/hero-agency.png"
+                  alt="Eminence creative strategists and media production directors"
+                  className="w-full h-full object-contain object-bottom drop-shadow-[0_15px_35px_rgba(255,255,255,0.12)] group-hover:scale-[1.02] transition-transform duration-700"
                 />
-                {/* Subtle vignette gradient preserving bright contrast and studio lighting */}
-                <div className="absolute inset-0 bg-gradient-to-t from-[#050507] via-transparent to-transparent pointer-events-none" />
-                <div className="absolute inset-0 bg-gradient-to-r from-[#050507]/25 via-transparent to-[#050507]/25 pointer-events-none" />
 
                 {/* Animated Top Rim Glaze */}
-                <div className="absolute top-0 inset-x-0 h-px bg-gradient-to-r from-transparent via-white/70 to-transparent" />
+                <div className="absolute top-0 inset-x-0 h-px bg-gradient-to-r from-transparent via-white/80 to-transparent" />
 
                 {/* Overlaid Floating Kinetic Rating Pill */}
                 <button
                   type="button"
                   onClick={() => onScrollTo('reviews')}
-                  className="absolute bottom-4 left-4 sm:bottom-6 sm:left-6 px-4 py-2.5 rounded-2xl bg-zinc-950/85 backdrop-blur-xl border border-white/20 flex items-center space-x-3 shadow-2xl animate-float cursor-pointer hover:border-white/45 transition-colors"
+                  className="absolute bottom-4 left-4 sm:bottom-6 sm:left-6 px-4 py-2.5 rounded-2xl bg-zinc-950/90 backdrop-blur-xl border border-white/20 flex items-center space-x-3 shadow-2xl animate-float cursor-pointer hover:border-white/45 transition-colors z-10"
                 >
                   <div className="flex items-center space-x-1 text-amber-400">
                     <Star className="w-4 h-4 fill-amber-400" />
@@ -129,11 +130,11 @@ export const EminenceHero: FC<EminenceHeroProps> = ({ onScrollTo }) => {
                 </button>
 
                 {/* Overlaid Tag Chips */}
-                <div className="hidden sm:flex absolute bottom-6 right-6 flex-wrap gap-1.5 justify-end">
+                <div className="hidden sm:flex absolute bottom-6 right-6 flex-wrap gap-1.5 justify-end z-10">
                   {['Sponsorships', 'Thumbnails', 'Video Editing', 'Creative'].map((tag) => (
                     <span
                       key={tag}
-                      className="px-3 py-1.5 rounded-full bg-zinc-950/85 backdrop-blur-md border border-white/15 text-[11px] font-semibold text-zinc-200 flex items-center space-x-1.5"
+                      className="px-3 py-1.5 rounded-full bg-zinc-950/90 backdrop-blur-md border border-white/15 text-[11px] font-semibold text-zinc-200 flex items-center space-x-1.5"
                     >
                       <CheckCircle2 className="w-3 h-3 text-white" />
                       <span>{tag}</span>
