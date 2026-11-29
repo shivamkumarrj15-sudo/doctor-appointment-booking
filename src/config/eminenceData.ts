@@ -18,7 +18,7 @@ export interface EminenceScope {
 }
 
 export interface EminenceEmailAddress {
-  id: 'contact' | 'support' | 'complaints' | 'ghazi' | 'totem';
+  id: 'contact' | 'support';
   email: string;
   role: string;
   description: string;
@@ -27,8 +27,7 @@ export interface EminenceEmailAddress {
 export interface EminenceProblemOption {
   id: string;
   label: string;
-  targetEmail: 'contact' | 'support' | 'complaints' | 'ghazi' | 'totem';
-  defaultSubjectPrefix: string;
+  targetEmail: 'contact' | 'support';
 }
 
 export interface ClientFeedback {
@@ -54,36 +53,19 @@ export const EMINENCE_BRAND = {
   ],
 };
 
+// Strictly 2 Primary Emails as requested: Main Contact & Client Support
 export const EMINENCE_EMAILS: EminenceEmailAddress[] = [
   {
     id: 'contact',
     email: 'contact@eminence.com',
-    role: 'General & New Projects',
-    description: 'Sponsorship inquiries, creative retainers & brand partnerships',
+    role: 'Main Company & Partnerships',
+    description: 'New inquiries, sponsorships, creative retainers & partnerships',
   },
   {
     id: 'support',
     email: 'support@eminence.com',
-    role: 'Client Support Desk',
-    description: 'Ongoing production help, revisions & technical support',
-  },
-  {
-    id: 'complaints',
-    email: 'complaints@eminence.com',
-    role: 'Escalations & Complaints',
-    description: 'Urgent quality grievances & executive resolution',
-  },
-  {
-    id: 'ghazi',
-    email: 'ghazi@eminence.com',
-    role: 'Ghazi — Leadership',
-    description: 'Direct executive desk for high-tier partnerships',
-  },
-  {
-    id: 'totem',
-    email: 'totem@eminence.com',
-    role: 'Totem — Operations',
-    description: 'Direct creative operations & production oversight',
+    role: 'Customer Support & Helpdesk',
+    description: 'Project support, asset revisions, turnaround queries & assistance',
   },
 ];
 
@@ -142,6 +124,24 @@ export const EMINENCE_SERVICES: EminenceService[] = [
   },
 ];
 
+export const EMINENCE_PROCESS = [
+  {
+    step: '01',
+    title: 'Creative Audit & Alignment',
+    desc: 'We analyze your channel trajectory, CTR benchmarks, and brand positioning to identify highest-leverage growth wins.',
+  },
+  {
+    step: '02',
+    title: 'Bespoke Production Pod',
+    desc: 'Dedicated thumbnail artists, retention editors, and creative directors build conversion-engineered assets around your voice.',
+  },
+  {
+    step: '03',
+    title: 'Sponsor Matchmaking & Scale',
+    desc: 'We connect your audience with aligned brand deals, negotiate rates, and manage campaign execution start to finish.',
+  },
+];
+
 export const EMINENCE_SCOPES: EminenceScope[] = [
   {
     id: 'creative-sprint',
@@ -169,7 +169,7 @@ export const EMINENCE_SCOPES: EminenceScope[] = [
       'Active Sponsorship Outreach & Brand Deal Management',
       'Full Video Editing + Conversion Thumbnail Suite',
       'Bespoke Digital Assets & Creative Workflow',
-      'Priority Executive Access (Totem & Ghazi)',
+      'Priority Creative Director Alignment',
     ],
   },
   {
@@ -183,7 +183,7 @@ export const EMINENCE_SCOPES: EminenceScope[] = [
       'Multi-Creator Campaign Strategy & Execution',
       'Custom Creative Direction & Launch Assets',
       'Dedicated Production Pod & Priority SLA',
-      'Direct Leadership Alignment',
+      'End-to-End Campaign Performance Reporting',
     ],
   },
 ];
@@ -191,57 +191,38 @@ export const EMINENCE_SCOPES: EminenceScope[] = [
 export const EMINENCE_PROBLEM_OPTIONS: EminenceProblemOption[] = [
   {
     id: 'general-info',
-    label: 'General Information / Service Overview Only',
+    label: 'General Information & Agency Capabilities Overview',
     targetEmail: 'contact',
-    defaultSubjectPrefix: '[Eminence Info Request]',
   },
   {
     id: 'new-project',
-    label: 'New Project / Retainer Quote Inquiry',
+    label: 'New Project / Production Retainer Inquiry',
     targetEmail: 'contact',
-    defaultSubjectPrefix: '[Eminence New Project]',
   },
   {
     id: 'sponsorship-deal',
-    label: 'Sponsorship & Brand Partnership Proposal',
+    label: 'Sponsorship Matchmaking & Brand Partnerships',
     targetEmail: 'contact',
-    defaultSubjectPrefix: '[Eminence Sponsorships]',
   },
   {
     id: 'thumbnail-ctr',
-    label: 'Thumbnail Design / CTR Optimization Issue',
+    label: 'Thumbnail Design / CTR Revision Support',
     targetEmail: 'support',
-    defaultSubjectPrefix: '[Eminence Support — Thumbnails]',
   },
   {
     id: 'video-revision',
-    label: 'Video Editing / Post-Production Revision',
+    label: 'Video Editing / Post-Production Support',
     targetEmail: 'support',
-    defaultSubjectPrefix: '[Eminence Support — Editing]',
   },
   {
     id: 'workflow-asset',
-    label: 'Digital Content / Asset Delivery Issue',
+    label: 'Creative Asset / Turnaround Assistance',
     targetEmail: 'support',
-    defaultSubjectPrefix: '[Eminence Support — Assets]',
   },
   {
-    id: 'turnaround-delay',
-    label: 'Turnaround Delay / Communication Problem',
-    targetEmail: 'complaints',
-    defaultSubjectPrefix: '[Eminence Escalation]',
-  },
-  {
-    id: 'formal-complaint',
-    label: 'Formal Complaint / Quality Grievance',
-    targetEmail: 'complaints',
-    defaultSubjectPrefix: '[Eminence Formal Complaint]',
-  },
-  {
-    id: 'executive-direct',
-    label: 'Speak Directly with Leadership (Ghazi / Totem)',
-    targetEmail: 'totem',
-    defaultSubjectPrefix: '[Eminence Executive Desk]',
+    id: 'account-escalation',
+    label: 'Priority Support & Account Escalation',
+    targetEmail: 'support',
   },
 ];
 
@@ -287,7 +268,7 @@ export const SEED_FEEDBACKS: ClientFeedback[] = [
     recommend: true,
     serviceTag: 'Digital Content & Creative Services',
     message:
-      'From custom motion kits to creator launch assets, Totem and Ghazi delivered commanding creative authority ahead of schedule.',
+      'From custom motion kits to creator launch assets, the Eminence production team delivered commanding creative authority ahead of schedule.',
     createdAt: '2026-11-27T09:20:00.000Z',
   },
   {
@@ -325,11 +306,11 @@ export const EMINENCE_FAQS = [
   },
   {
     q: 'What if I am not sure which exact package or service I need yet?',
-    a: 'No problem at all. Simply enter your name and email in our "Let\'s Talk!" section without selecting any service, and click Send via Gmail. Our system automatically marks it as an Information Request so our team can guide you.',
+    a: 'No problem at all. Simply click "Open Gmail & Send Now" without selecting any service or typing anything extra — our system automatically crafts a clear general overview email so our team can guide you.',
   },
   {
-    q: 'How do I reach Customer Support or file a Complaint?',
-    a: 'We have dedicated support channels at support@eminence.com and complaints@eminence.com, plus an instant 1-click Support Portal where you just pick your issue category and click Send via Gmail.',
+    q: 'How do I reach Customer Support?',
+    a: 'You can reach our dedicated client support desk directly at support@eminence.com or visit the Customer Support Portal link in the navigation bar for 1-click Gmail support dispatch.',
   },
   {
     q: 'Can brands partner with Eminence for multi-creator campaigns?',

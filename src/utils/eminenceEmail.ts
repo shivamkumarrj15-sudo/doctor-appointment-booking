@@ -26,92 +26,89 @@ export function getEmailAddressById(id?: EminenceEmailAddress['id']): string {
 }
 
 /**
- * Generates an enterprise-grade professional marketing / support email draft
- * and returns direct Gmail Web Compose URL + standard mailto: fallback URL.
+ * Generates an executive, high-craft agency email tailored strictly to what the visitor
+ * selected on the website, omitting empty optional personal details gracefully.
  */
 export function buildEminenceEmailUrls(payload: EmailComposePayload): GeneratedEmailUrls {
-  const toEmail = getEmailAddressById(payload.targetEmailId || (payload.isSupportContext ? 'support' : 'contact'));
-  const clientName = payload.name?.trim() || 'Prospective Client';
-  const clientEmail = payload.clientEmail?.trim() || 'Not provided (Reply to sender address)';
-
+  const toEmail = getEmailAddressById(
+    payload.targetEmailId || (payload.isSupportContext ? 'support' : 'contact')
+  );
+  const cleanName = payload.name?.trim() || '';
+  const cleanEmail = payload.clientEmail?.trim() || '';
   const hasServices = payload.selectedServices && payload.selectedServices.length > 0;
+
   const servicesSummary = hasServices
     ? payload.selectedServices.join(', ')
-    : 'Unknown — General Information Requested (No specific service selected)';
+    : 'General Agency Overview (No specific service selected yet)';
 
   const scopeSummary = payload.selectedScope
     ? `${payload.selectedScope.name} (${payload.selectedScope.priceTag})`
-    : 'Unknown — Information & Pricing Guidance Requested';
+    : 'Open to Strategic Recommendations & Custom Quote';
 
-  const problemSummary =
+  const focusLabel =
     payload.problemLabel?.trim() ||
     (payload.isSupportContext
-      ? 'General Customer Support Assistance'
+      ? 'Client Production & Account Support'
       : hasServices
-      ? 'Service Consultation & Onboarding Inquiry'
-      : 'General Information & Agency Capabilities Request');
+      ? 'Bespoke Creative Production & Partnerships'
+      : 'General Information & Agency Capabilities');
 
-  const timestamp = new Date().toLocaleString('en-US', {
-    day: 'numeric',
-    month: 'short',
-    year: 'numeric',
-    hour: '2-digit',
-    minute: '2-digit',
-  });
-
-  const subjectTag = payload.isSupportContext
-    ? payload.targetEmailId === 'complaints'
-      ? '[Eminence Escalation]'
-      : '[Eminence Support]'
-    : '[Eminence Agency Inquiry]';
+  const subjectPrefix = payload.isSupportContext
+    ? 'Support Request'
+    : hasServices
+    ? 'Partnership & Production Inquiry'
+    : 'Agency Overview Inquiry';
 
   const subjectTopic = hasServices
     ? payload.selectedServices.slice(0, 2).join(' & ')
-    : payload.problemLabel?.trim() || 'General Information Request';
+    : focusLabel;
 
-  const subject = `${subjectTag} ${subjectTopic} — ${clientName}`;
+  const subjectSuffix = cleanName ? ` — ${cleanName}` : ' — Eminence Website';
+  const subject = `${subjectPrefix}: ${subjectTopic}${subjectSuffix}`;
 
-  const defaultNotes = payload.isSupportContext
-    ? 'Please review my selected support/issue category above and reach out with the next resolution steps.'
+  const defaultBodyParagraph = payload.isSupportContext
+    ? 'Could your support team please review the category indicated above and assist with the next steps or turnaround update at your earliest convenience?'
     : hasServices
-    ? 'I am interested in the services selected above. Please share your creative portfolio, execution workflow, commercial pricing, and onboarding timeline.'
-    : 'I would like general information about Eminence, your core capabilities (Sponsorships, Thumbnail Design, Video Editing, Digital Content), and how we can collaborate.';
+    ? 'We are looking to elevate our content output and brand growth across the selected areas above. Please share relevant portfolio examples, your production workflow, availability, and commercial terms.'
+    : 'I would appreciate a brief introduction to Eminence’s capabilities across Sponsorships, Thumbnail Design, Video Editing, and Creative Services, along with how we might collaborate.';
 
-  const body = [
-    `Dear Eminence Team,`,
-    ``,
-    payload.isSupportContext
-      ? `I am reaching out via the Eminence Support Portal regarding an issue or assistance request. Below are my auto-captured details:`
-      : `I am reaching out via the Eminence website regarding digital production and agency services. Below is a structured summary of my inquiry:`,
-    ``,
-    `==================================================`,
-    `CLIENT & CONTACT DETAILS`,
-    `==================================================`,
-    `• Name: ${clientName}`,
-    `• Client Email: ${clientEmail}`,
-    `• Submitted On: ${timestamp}`,
-    `• Routed Department: ${toEmail}`,
-    ``,
-    `==================================================`,
-    `WEBSITE SELECTIONS & SCOPE SUMMARY`,
-    `==================================================`,
-    `• Inquiry / Problem Type: ${problemSummary}`,
+  const introLine = payload.isSupportContext
+    ? 'I am writing through the Eminence Support Desk regarding an active project or support request. Here are the key details:'
+    : hasServices
+    ? 'I hope this note finds you well. Having explored Eminence’s capabilities, I would like to discuss a potential collaboration centered around the following requirements:'
+    : 'I hope this note finds you well. I am reaching out to learn more about working with Eminence and exploring how your team supports high-tier creators and brands.';
+
+  const bodyLines: string[] = [
+    'Dear Eminence Team,',
+    '',
+    introLine,
+    '',
+    'INQUIRY BRIEF',
+    `• Focus Area: ${focusLabel}`,
     `• Selected Services: ${servicesSummary}`,
-    `• Requested Scope / Budget: ${scopeSummary}`,
-    ``,
-    `==================================================`,
-    `CLIENT NOTES / REQUIREMENTS`,
-    `==================================================`,
-    `${payload.notes?.trim() || defaultNotes}`,
-    ``,
-    `Please get back to me at your earliest convenience.`,
-    ``,
-    `Best regards,`,
-    `${clientName}`,
-    payload.clientEmail?.trim() ? payload.clientEmail.trim() : '',
-  ]
-    .filter((line) => line !== undefined)
-    .join('\n');
+    `• Engagement Scope: ${scopeSummary}`,
+    '',
+    payload.isSupportContext ? 'SUPPORT DETAILS' : 'PROJECT NOTES',
+    payload.notes?.trim() || defaultBodyParagraph,
+  ];
+
+  if (cleanName || cleanEmail) {
+    bodyLines.push('', 'CONTACT INFORMATION');
+    if (cleanName) bodyLines.push(`• Name: ${cleanName}`);
+    if (cleanEmail) bodyLines.push(`• Email: ${cleanEmail}`);
+  }
+
+  bodyLines.push(
+    '',
+    payload.isSupportContext
+      ? 'Thank you for your prompt assistance.'
+      : 'Looking forward to hearing from your team and scheduling an introductory conversation.',
+    '',
+    'Warm regards,',
+    cleanName || 'Prospective Partner'
+  );
+
+  const body = bodyLines.join('\n');
 
   const encodedTo = encodeURIComponent(toEmail);
   const encodedSubject = encodeURIComponent(subject);

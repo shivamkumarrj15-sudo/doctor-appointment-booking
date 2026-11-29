@@ -1,9 +1,11 @@
+import { useState, useEffect } from 'react';
 import type { FC } from 'react';
-import { Mail, LifeBuoy } from 'lucide-react';
+import { Mail, LifeBuoy, ArrowUp } from 'lucide-react';
 import { EminenceProvider, useEminence } from './context/EminenceContext';
 import { EminenceNavbar } from './components/eminence/EminenceNavbar';
 import { EminenceHero } from './components/eminence/EminenceHero';
 import { EminenceServices } from './components/eminence/EminenceServices';
+import { EminenceProcess } from './components/eminence/EminenceProcess';
 import { EminenceBrands } from './components/eminence/EminenceBrands';
 import { EminenceAbout } from './components/eminence/EminenceAbout';
 import { EminenceScopes } from './components/eminence/EminenceScopes';
@@ -18,7 +20,16 @@ import { getInitialPortal } from './utils/portalRouting';
 
 const EminenceMainContent: FC = () => {
   const { openQuickModal, selectedServices } = useEminence();
+  const [showBackToTop, setShowBackToTop] = useState(false);
   const initialPortal = getInitialPortal();
+
+  useEffect(() => {
+    const onScroll = () => {
+      setShowBackToTop(window.scrollY > 520);
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
 
   if (initialPortal === 'support') {
     return (
@@ -46,6 +57,7 @@ const EminenceMainContent: FC = () => {
       <main className="flex-1 pb-20 sm:pb-0">
         <EminenceHero onScrollTo={handleScrollTo} />
         <EminenceServices />
+        <EminenceProcess />
         <EminenceBrands />
         <EminenceAbout />
         <EminenceScopes />
@@ -58,6 +70,18 @@ const EminenceMainContent: FC = () => {
 
       <EminenceQuickModal />
       <EminenceFeedbackModal />
+
+      {/* Desktop Back to Top Button */}
+      {showBackToTop && (
+        <button
+          type="button"
+          onClick={() => handleScrollTo('hero')}
+          aria-label="Scroll to top"
+          className="hidden sm:flex fixed bottom-6 right-6 z-40 w-11 h-11 rounded-full bg-zinc-900/90 backdrop-blur-md border border-white/20 text-white items-center justify-center hover:bg-white hover:text-black transition-all shadow-xl cursor-pointer animate-fade-up"
+        >
+          <ArrowUp className="w-4 h-4" />
+        </button>
+      )}
 
       {/* Mobile Sticky Bottom Quick Action Bar (Easy Access) */}
       <div className="sm:hidden fixed bottom-0 inset-x-0 z-40 px-3 py-2.5 bg-zinc-950/95 backdrop-blur-xl border-t border-white/15 flex items-center gap-2">

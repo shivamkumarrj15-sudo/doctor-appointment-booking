@@ -7,7 +7,6 @@ import {
   Mail,
   Check,
   Copy,
-  ShieldAlert,
   Sparkles,
 } from 'lucide-react';
 import {
@@ -25,14 +24,14 @@ export const EminenceSupportPortal: FC<EminenceSupportPortalProps> = ({
   onBackToMain,
 }) => {
   const supportOptions = EMINENCE_PROBLEM_OPTIONS.filter(
-    (opt) => opt.targetEmail === 'support' || opt.targetEmail === 'complaints' || opt.targetEmail === 'totem' || opt.id === 'general-info'
+    (opt) => opt.targetEmail === 'support' || opt.id === 'general-info'
   );
 
   const [selectedProblemId, setSelectedProblemId] = useState<string>(supportOptions[0].id);
   const [name, setName] = useState('');
   const [clientEmail, setClientEmail] = useState('');
   const [notes, setNotes] = useState('');
-  const [customTarget, setCustomTarget] = useState<EminenceEmailAddress['id'] | null>(null);
+  const [customTarget, setCustomTarget] = useState<EminenceEmailAddress['id'] | null>('support');
   const [copied, setCopied] = useState(false);
   const [sentNotice, setSentNotice] = useState(false);
 
@@ -105,24 +104,24 @@ export const EminenceSupportPortal: FC<EminenceSupportPortalProps> = ({
 
       <main className="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-10 sm:py-16">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-          {/* Left Info & Direct Mail Directory */}
-          <div className="lg:col-span-5 space-y-6">
+          {/* Left Info & 2 Official Channels */}
+          <div className="lg:col-span-5 space-y-6 animate-fade-up">
             <div className="space-y-3">
               <div className="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-white/5 border border-white/10 text-[11px] font-semibold text-zinc-300">
                 <LifeBuoy className="w-3.5 h-3.5" />
-                <span>Client Support &amp; Escalations</span>
+                <span>Client Support &amp; Helpdesk</span>
               </div>
               <h1 className="text-3xl sm:text-4xl font-black tracking-tight text-white">
                 Instant Issue Resolution via Gmail
               </h1>
               <p className="text-xs sm:text-sm text-zinc-400 leading-relaxed">
-                Select what issue you are facing below, optionally enter your name and email, and click Send. Gmail will open pre-addressed to the right Eminence support or complaints desk.
+                Select what assistance you need below — Name, Email, and Notes are completely optional. Click Send to open a structured message straight inside Gmail.
               </p>
             </div>
 
             <div className="space-y-2.5">
               <div className="text-[11px] font-bold uppercase tracking-widest text-zinc-500">
-                Direct Eminence Support &amp; Leadership Emails
+                Official Agency Email Channels
               </div>
               {EMINENCE_EMAILS.map((item) => {
                 const isActive = activeTargetId === item.id;
@@ -131,22 +130,22 @@ export const EminenceSupportPortal: FC<EminenceSupportPortalProps> = ({
                     key={item.id}
                     type="button"
                     onClick={() => setCustomTarget(item.id)}
-                    className={`w-full text-left p-3.5 rounded-2xl border transition-all flex items-center justify-between cursor-pointer ${
+                    className={`w-full text-left p-4 rounded-2xl border transition-all flex items-center justify-between cursor-pointer ${
                       isActive
-                        ? 'bg-zinc-900 border-white text-white'
+                        ? 'bg-zinc-900 border-white text-white shadow-lg shadow-white/5'
                         : 'bg-zinc-950 border-white/10 text-zinc-400 hover:border-white/25 hover:text-white'
                     }`}
                   >
                     <div>
                       <div className="text-xs font-mono font-bold text-white">{item.email}</div>
-                      <div className="text-[11px] text-zinc-500">{item.description}</div>
+                      <div className="text-[11px] text-zinc-500 mt-0.5">{item.description}</div>
                     </div>
                     <span
-                      className={`text-[10px] px-2 py-0.5 rounded-full font-bold shrink-0 ml-2 ${
+                      className={`text-[10px] px-2.5 py-0.5 rounded-full font-bold shrink-0 ml-2 ${
                         isActive ? 'bg-white text-black' : 'bg-white/5 text-zinc-400'
                       }`}
                     >
-                      {isActive ? 'Selected' : 'Route'}
+                      {isActive ? 'Selected' : 'Select'}
                     </span>
                   </button>
                 );
@@ -155,7 +154,7 @@ export const EminenceSupportPortal: FC<EminenceSupportPortalProps> = ({
           </div>
 
           {/* Right Form Card */}
-          <div className="lg:col-span-7">
+          <div className="lg:col-span-7 animate-fade-up" style={{ animationDelay: '120ms' }}>
             <form
               onSubmit={handleOpenGmail}
               className="rounded-3xl bg-zinc-950 border border-white/15 p-6 sm:p-8 shadow-2xl space-y-5"
@@ -171,7 +170,7 @@ export const EminenceSupportPortal: FC<EminenceSupportPortalProps> = ({
               {/* Quick Problem Type Chips */}
               <div>
                 <label className="block text-xs font-semibold text-zinc-300 mb-2">
-                  Select Your Problem / Issue Category
+                  Select Your Support / Issue Category
                 </label>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                   {supportOptions.map((opt) => {
@@ -182,7 +181,7 @@ export const EminenceSupportPortal: FC<EminenceSupportPortalProps> = ({
                         type="button"
                         onClick={() => {
                           setSelectedProblemId(opt.id);
-                          setCustomTarget(null);
+                          setCustomTarget(opt.targetEmail);
                         }}
                         className={`text-left px-3.5 py-2.5 rounded-xl border text-xs font-medium transition-all cursor-pointer flex items-center justify-between ${
                           active
@@ -239,19 +238,12 @@ export const EminenceSupportPortal: FC<EminenceSupportPortalProps> = ({
                 />
               </div>
 
-              {activeTargetId === 'complaints' && (
-                <div className="p-3 rounded-xl bg-amber-500/10 border border-amber-500/25 text-amber-200 text-xs flex items-center space-x-2">
-                  <ShieldAlert className="w-4 h-4 shrink-0 text-amber-400" />
-                  <span>Routed directly to Executive Escalations (`complaints@eminence.com`).</span>
-                </div>
-              )}
-
               <button
                 type="submit"
                 className="w-full py-4 rounded-full bg-white text-black font-black text-sm hover:bg-zinc-200 transition-all shadow-[0_0_30px_rgba(255,255,255,0.2)] flex items-center justify-center space-x-2 cursor-pointer"
               >
                 <Send className="w-4 h-4" />
-                <span>Open Gmail &amp; Send Support Ticket</span>
+                <span>Open Gmail &amp; Send Support Email</span>
               </button>
 
               <div className="flex items-center justify-between text-[11px] text-zinc-400 px-1">
@@ -275,7 +267,7 @@ export const EminenceSupportPortal: FC<EminenceSupportPortalProps> = ({
 
               {sentNotice && (
                 <div className="p-3 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-xs text-center">
-                  Gmail opened with your support ticket pre-filled! Hit <strong>Send</strong> inside Gmail.
+                  Gmail opened with your support email pre-filled! Hit <strong>Send</strong> inside Gmail.
                 </div>
               )}
             </form>

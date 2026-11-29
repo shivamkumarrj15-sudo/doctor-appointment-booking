@@ -1,14 +1,14 @@
+import { useState } from 'react';
 import type { FC } from 'react';
 import {
   Star,
   ThumbsUp,
   Plus,
-  FileSpreadsheet,
   Sparkles,
   Users,
+  MessageSquarePlus,
 } from 'lucide-react';
 import { useEminence } from '../../context/EminenceContext';
-import { exportFeedbackToExcel } from '../../utils/feedbackExcel';
 import { Reveal } from './Reveal';
 
 export const EminenceFeedback: FC = () => {
@@ -18,6 +18,8 @@ export const EminenceFeedback: FC = () => {
     openFeedbackModal,
     lastAddedFeedbackId,
   } = useEminence();
+
+  const [hoveredBottomStar, setHoveredBottomStar] = useState<number>(0);
 
   const marqueeItems = [...feedbacks, ...feedbacks];
 
@@ -43,11 +45,11 @@ export const EminenceFeedback: FC = () => {
                 by Partners
               </h2>
               <p className="text-xs sm:text-sm text-zinc-400 max-w-xl">
-                Real-time verified ratings and detailed client messages. Every new review updates our score immediately and saves directly to our Excel ledger.
+                Real-time verified ratings and detailed client messages. Every new rating or recommendation updates our score live automatically.
               </p>
             </div>
 
-            {/* Live Rating Summary Card + Action Controls */}
+            {/* Live Rating Summary Card + Manual Trigger Button */}
             <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
               <div
                 key={feedbackMetrics.totalReviews}
@@ -79,26 +81,14 @@ export const EminenceFeedback: FC = () => {
                 </div>
               </div>
 
-              <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  onClick={() => openFeedbackModal('manual')}
-                  className="flex-1 sm:flex-initial px-5 py-3.5 rounded-full bg-white text-black font-black text-xs hover:bg-zinc-200 transition-all shadow-[0_0_25px_rgba(255,255,255,0.2)] flex items-center justify-center space-x-1.5 cursor-pointer"
-                >
-                  <Plus className="w-4 h-4" />
-                  <span>Add Feedback</span>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => exportFeedbackToExcel(feedbacks)}
-                  title="Download Live Feedbacks as Microsoft Excel Workbook"
-                  className="px-4 py-3.5 rounded-full bg-zinc-900 border border-white/15 hover:border-white/40 text-white font-semibold text-xs flex items-center space-x-1.5 transition-all cursor-pointer"
-                >
-                  <FileSpreadsheet className="w-4 h-4 text-emerald-400" />
-                  <span className="hidden sm:inline">Excel (.xls)</span>
-                </button>
-              </div>
+              <button
+                type="button"
+                onClick={() => openFeedbackModal('manual', 5)}
+                className="px-6 py-3.5 rounded-full bg-white text-black font-black text-xs hover:bg-zinc-200 active:scale-95 transition-all shadow-[0_0_25px_rgba(255,255,255,0.2)] flex items-center justify-center space-x-1.5 cursor-pointer"
+              >
+                <Plus className="w-4 h-4" />
+                <span>Give Feedback</span>
+              </button>
             </div>
           </div>
         </Reveal>
@@ -115,7 +105,7 @@ export const EminenceFeedback: FC = () => {
                 return (
                   <div
                     key={`${fb.id}-${idx}`}
-                    className={`w-[310px] sm:w-[360px] mx-2 p-6 rounded-3xl border flex flex-col justify-between shrink-0 transition-all ${
+                    className={`w-[300px] sm:w-[360px] mx-2 p-6 rounded-3xl border flex flex-col justify-between shrink-0 transition-all ${
                       isLatest
                         ? 'bg-zinc-900 border-emerald-400/70 shadow-[0_0_30px_rgba(16,185,129,0.18)]'
                         : 'bg-zinc-950/90 border-white/10 hover:border-white/25'
@@ -170,8 +160,8 @@ export const EminenceFeedback: FC = () => {
           </div>
         </Reveal>
 
-        {/* Detailed Recent Feedback Cards Grid (Shows latest full messages clearly) */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+        {/* Detailed Recent Feedback Cards Grid */}
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-10">
           {feedbacks.slice(0, 3).map((fb, idx) => (
             <Reveal key={fb.id} animation="fade-up" delayMs={idx * 100}>
               <div
@@ -192,12 +182,69 @@ export const EminenceFeedback: FC = () => {
                 </div>
                 <div className="pt-4 mt-4 border-t border-white/5 flex items-center justify-between text-[11px] text-zinc-500">
                   <span>{fb.brandOrRole}</span>
-                  <span>{new Date(fb.createdAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}</span>
+                  <span>
+                    {new Date(fb.createdAt).toLocaleDateString('en-US', {
+                      month: 'short',
+                      day: 'numeric',
+                    })}
+                  </span>
                 </div>
               </div>
             </Reveal>
           ))}
         </div>
+
+        {/* Dedicated Bottom Quick Rating Bar ("Give Feedback Manually") */}
+        <Reveal animation="fade-up" delayMs={150}>
+          <div className="rounded-3xl bg-zinc-950 border border-white/15 p-6 sm:p-8 flex flex-col sm:flex-row items-center justify-between gap-6">
+            <div className="space-y-1 text-center sm:text-left">
+              <div className="inline-flex items-center space-x-1.5 text-[11px] font-bold uppercase tracking-widest text-zinc-400">
+                <MessageSquarePlus className="w-3.5 h-3.5 text-white" />
+                <span>Share Your Rating</span>
+              </div>
+              <h3 className="text-lg sm:text-xl font-bold text-white">
+                How would you rate your experience with Eminence?
+              </h3>
+              <p className="text-xs text-zinc-400">
+                Tap a star below to leave a review — your feedback publishes live immediately.
+              </p>
+            </div>
+
+            <div className="flex flex-col sm:flex-row items-center gap-4">
+              <div
+                className="flex items-center space-x-1.5 px-4 py-2.5 rounded-2xl bg-black/80 border border-white/10"
+                onMouseLeave={() => setHoveredBottomStar(0)}
+              >
+                {[1, 2, 3, 4, 5].map((star) => (
+                  <button
+                    key={star}
+                    type="button"
+                    aria-label={`Rate ${star} stars`}
+                    onMouseEnter={() => setHoveredBottomStar(star)}
+                    onClick={() => openFeedbackModal('manual', star)}
+                    className="p-1 transition-transform hover:scale-125 active:scale-95 cursor-pointer"
+                  >
+                    <Star
+                      className={`w-6 h-6 transition-colors ${
+                        hoveredBottomStar >= star
+                          ? 'text-amber-400 fill-amber-400'
+                          : 'text-zinc-600 hover:text-amber-400'
+                      }`}
+                    />
+                  </button>
+                ))}
+              </div>
+
+              <button
+                type="button"
+                onClick={() => openFeedbackModal('manual', 5)}
+                className="px-6 py-3 rounded-full bg-white text-black font-black text-xs hover:bg-zinc-200 active:scale-95 transition-all cursor-pointer whitespace-nowrap"
+              >
+                Write Review →
+              </button>
+            </div>
+          </div>
+        </Reveal>
       </div>
     </section>
   );

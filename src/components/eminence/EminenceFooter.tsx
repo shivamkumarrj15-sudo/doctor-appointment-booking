@@ -1,8 +1,7 @@
 import type { FC } from 'react';
-import { Mail, LifeBuoy, ArrowUpRight, FileSpreadsheet } from 'lucide-react';
+import { Mail, LifeBuoy, ArrowUpRight, Star } from 'lucide-react';
 import { EMINENCE_BRAND, EMINENCE_EMAILS } from '../../config/eminenceData';
 import { useEminence } from '../../context/EminenceContext';
-import { exportFeedbackToExcel } from '../../utils/feedbackExcel';
 
 interface EminenceFooterProps {
   onNavigateSection: (id: string) => void;
@@ -11,13 +10,13 @@ interface EminenceFooterProps {
 const CURRENT_YEAR = new Date().getFullYear();
 
 export const EminenceFooter: FC<EminenceFooterProps> = ({ onNavigateSection }) => {
-  const { feedbacks } = useEminence();
+  const { openFeedbackModal } = useEminence();
 
   return (
     <footer className="bg-[#050507] border-t border-white/10 pt-16 pb-10 text-zinc-400">
       <div className="max-w-6xl mx-auto px-4 sm:px-6">
         <div className="grid grid-cols-1 md:grid-cols-12 gap-8 pb-12 border-b border-white/10">
-          {/* Brand + Quick Email Cards (Matching SychnoX footer) */}
+          {/* Brand + Strictly 2 Official Email Cards */}
           <div className="md:col-span-5 space-y-4">
             <div className="flex items-center space-x-2.5">
               <span className="w-8 h-8 rounded-full bg-white text-black flex items-center justify-center font-black text-sm">
@@ -37,7 +36,7 @@ export const EminenceFooter: FC<EminenceFooterProps> = ({ onNavigateSection }) =
                 className="p-3.5 rounded-2xl bg-zinc-950 border border-white/10 hover:border-white/30 transition-all group"
               >
                 <div className="flex items-center justify-between text-[11px] text-zinc-500 mb-1">
-                  <span>New Inquiries</span>
+                  <span>Main Contact</span>
                   <Mail className="w-3.5 h-3.5 text-white group-hover:scale-110 transition-transform" />
                 </div>
                 <div className="text-xs font-mono font-bold text-white truncate">
@@ -50,7 +49,7 @@ export const EminenceFooter: FC<EminenceFooterProps> = ({ onNavigateSection }) =
                 className="p-3.5 rounded-2xl bg-zinc-950 border border-white/10 hover:border-white/30 transition-all group"
               >
                 <div className="flex items-center justify-between text-[11px] text-zinc-500 mb-1">
-                  <span>Support Subdomain</span>
+                  <span>Support Desk</span>
                   <LifeBuoy className="w-3.5 h-3.5 text-white group-hover:scale-110 transition-transform" />
                 </div>
                 <div className="text-xs font-mono font-bold text-white truncate">
@@ -86,24 +85,27 @@ export const EminenceFooter: FC<EminenceFooterProps> = ({ onNavigateSection }) =
             </ul>
           </div>
 
-          {/* 5 Official Custom Emails Directory */}
+          {/* Strictly 2 Official Channels */}
           <div className="md:col-span-4 space-y-3">
             <h4 className="text-xs font-bold uppercase tracking-widest text-white">
-              Official Contact Directory
+              Official Contact Channels
             </h4>
-            <ul className="space-y-2 text-xs">
+            <ul className="space-y-2.5 text-xs">
               {EMINENCE_EMAILS.map((item) => (
-                <li key={item.id} className="flex items-center justify-between">
-                  <a
-                    href={`https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(item.email)}`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="font-mono text-zinc-300 hover:text-white flex items-center space-x-1"
-                  >
-                    <span>{item.email}</span>
-                    <ArrowUpRight className="w-3 h-3" />
-                  </a>
-                  <span className="text-[10px] text-zinc-500">{item.role}</span>
+                <li key={item.id} className="p-3 rounded-2xl bg-zinc-950 border border-white/10">
+                  <div className="flex items-center justify-between">
+                    <a
+                      href={`https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(item.email)}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="font-mono font-bold text-white hover:underline flex items-center space-x-1"
+                    >
+                      <span>{item.email}</span>
+                      <ArrowUpRight className="w-3 h-3" />
+                    </a>
+                    <span className="text-[10px] text-zinc-500">{item.role}</span>
+                  </div>
+                  <p className="text-[11px] text-zinc-500 mt-1">{item.description}</p>
                 </li>
               ))}
             </ul>
@@ -115,11 +117,11 @@ export const EminenceFooter: FC<EminenceFooterProps> = ({ onNavigateSection }) =
           <div className="flex items-center space-x-4">
             <button
               type="button"
-              onClick={() => exportFeedbackToExcel(feedbacks)}
-              className="text-zinc-400 hover:text-white flex items-center space-x-1 cursor-pointer transition-colors"
+              onClick={() => openFeedbackModal('manual', 5)}
+              className="text-zinc-300 hover:text-white flex items-center space-x-1 cursor-pointer transition-colors"
             >
-              <FileSpreadsheet className="w-3.5 h-3.5 text-emerald-400" />
-              <span>Feedback Report (.xls)</span>
+              <Star className="w-3.5 h-3.5 text-amber-400 fill-amber-400" />
+              <span>Leave Feedback</span>
             </button>
             <a
               href="./support.html"

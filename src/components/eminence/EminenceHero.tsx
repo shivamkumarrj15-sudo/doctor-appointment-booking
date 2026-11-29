@@ -13,24 +13,38 @@ export const EminenceHero: FC<EminenceHeroProps> = ({ onScrollTo }) => {
   return (
     <section
       id="hero"
-      className="relative min-h-screen flex flex-col justify-center pt-28 pb-16 overflow-hidden bg-[#050507]"
+      className="relative min-h-screen flex flex-col justify-center pt-36 sm:pt-32 pb-16 overflow-hidden bg-[#050507]"
     >
-      {/* Architectural Grid & Radial Spotlight Backdrop */}
-      <div className="absolute inset-0 bg-architectural-grid opacity-70 pointer-events-none" />
-      <div className="absolute -top-32 left-1/2 -translate-x-1/2 w-[680px] h-[420px] rounded-full bg-white/[0.08] blur-[120px] animate-spotlight pointer-events-none" />
+      {/* Animated Architectural Grid & Dual Orbiting Spotlights */}
+      <div className="absolute inset-0 bg-architectural-grid opacity-75 pointer-events-none" />
+      <div className="absolute -top-32 left-1/2 -translate-x-1/2 w-[720px] h-[440px] rounded-full bg-white/[0.09] blur-[120px] animate-spotlight pointer-events-none" />
+      <div
+        className="absolute top-1/3 -left-24 w-72 h-72 rounded-full bg-white/[0.04] blur-[100px] animate-float pointer-events-none"
+        style={{ animationDelay: '1.2s' }}
+      />
+      <div
+        className="absolute top-1/3 -right-24 w-72 h-72 rounded-full bg-white/[0.04] blur-[100px] animate-float pointer-events-none"
+        style={{ animationDelay: '2.4s' }}
+      />
       <div className="absolute bottom-0 inset-x-0 h-40 bg-gradient-to-t from-[#050507] to-transparent pointer-events-none" />
 
-      <div className="relative z-10 max-w-5xl mx-auto px-4 sm:px-6 text-center space-y-8">
-        {/* Eyebrow Pill */}
-        <div className="inline-flex items-center space-x-2 px-4 py-1.5 rounded-full bg-white/[0.06] border border-white/15 backdrop-blur-md text-xs font-medium text-zinc-300 animate-fade-up">
-          <Sparkles className="w-3.5 h-3.5 text-white" />
+      <div className="relative z-10 max-w-5xl mx-auto px-4 sm:px-6 text-center space-y-7">
+        {/* Eyebrow Pill with Staggered Entrance */}
+        <div
+          className="inline-flex items-center space-x-2 px-4 py-1.5 rounded-full bg-white/[0.06] border border-white/15 backdrop-blur-md text-xs font-medium text-zinc-200 opacity-0 animate-fade-up"
+          style={{ animationDelay: '80ms' }}
+        >
+          <Sparkles className="w-3.5 h-3.5 text-white animate-pulse" />
           <span>{EMINENCE_BRAND.tagline}</span>
         </div>
 
-        {/* High-Contrast Editorial Headline (SychnoX Inspired) */}
-        <h1 className="text-4xl sm:text-6xl lg:text-7xl font-black tracking-tight text-white leading-[1.08] animate-fade-up">
+        {/* High-Contrast Choreographed Display Headline */}
+        <h1
+          className="text-4xl sm:text-6xl lg:text-7xl font-black tracking-tight text-white leading-[1.08] opacity-0 animate-fade-up"
+          style={{ animationDelay: '200ms' }}
+        >
           <span>The House of </span>
-          <span className="inline-block px-3 sm:px-4 py-0.5 mx-1 bg-white text-black rounded-xl -rotate-1 shadow-[0_0_30px_rgba(255,255,255,0.25)]">
+          <span className="inline-block px-3 sm:px-4 py-0.5 mx-1 bg-white text-black rounded-xl -rotate-1 hover:rotate-0 transition-transform duration-300 shadow-[0_0_35px_rgba(255,255,255,0.28)]">
             New Generation
           </span>
           <br className="hidden sm:block" />
@@ -38,16 +52,22 @@ export const EminenceHero: FC<EminenceHeroProps> = ({ onScrollTo }) => {
         </h1>
 
         {/* Mission Subheading */}
-        <p className="max-w-2xl mx-auto text-sm sm:text-lg text-zinc-400 leading-relaxed font-normal animate-fade-up">
+        <p
+          className="max-w-2xl mx-auto text-sm sm:text-lg text-zinc-400 leading-relaxed font-normal opacity-0 animate-fade-up"
+          style={{ animationDelay: '340ms' }}
+        >
           We architect bespoke digital solutions for high-tier creators, brands, and modern media ventures — transforming concepts into commanding creative authority.
         </p>
 
         {/* Action Buttons */}
-        <div className="flex flex-col sm:flex-row items-center justify-center gap-3.5 pt-2 animate-fade-up">
+        <div
+          className="flex flex-col sm:flex-row items-center justify-center gap-3.5 pt-2 opacity-0 animate-fade-up"
+          style={{ animationDelay: '460ms' }}
+        >
           <button
             type="button"
             onClick={() => openQuickModal('inquiry')}
-            className="w-full sm:w-auto px-7 py-3.5 rounded-full bg-white text-black font-bold text-sm hover:bg-zinc-200 transition-all active:scale-95 shadow-[0_0_30px_rgba(255,255,255,0.2)] flex items-center justify-center space-x-2 cursor-pointer group"
+            className="w-full sm:w-auto px-7 py-3.5 rounded-full bg-white text-black font-bold text-sm hover:bg-zinc-200 transition-all active:scale-95 shadow-[0_0_30px_rgba(255,255,255,0.22)] flex items-center justify-center space-x-2 cursor-pointer group"
           >
             <Mail className="w-4 h-4" />
             <span>
@@ -67,9 +87,12 @@ export const EminenceHero: FC<EminenceHeroProps> = ({ onScrollTo }) => {
           </button>
         </div>
 
-        {/* Hero Animated Studio Photo & Command Stage (SychnoX Inspired) */}
-        <div className="pt-6 sm:pt-10 animate-fade-up">
-          <div className="relative max-w-4xl mx-auto rounded-3xl border border-white/15 bg-zinc-950 overflow-hidden shadow-2xl group">
+        {/* Hero Animated Studio Photo & Command Stage */}
+        <div
+          className="pt-5 sm:pt-9 opacity-0 animate-fade-up"
+          style={{ animationDelay: '580ms' }}
+        >
+          <div className="relative max-w-4xl mx-auto rounded-3xl border border-white/15 bg-zinc-950 overflow-hidden shadow-2xl group hover:border-white/30 transition-colors duration-500">
             <div className="relative h-64 sm:h-96 overflow-hidden">
               <img
                 src="./images/hero-agency.jpg"
@@ -80,14 +103,14 @@ export const EminenceHero: FC<EminenceHeroProps> = ({ onScrollTo }) => {
               <div className="absolute inset-0 bg-gradient-to-t from-[#050507] via-[#050507]/35 to-transparent" />
               <div className="absolute inset-0 bg-gradient-to-r from-[#050507]/60 via-transparent to-[#050507]/60" />
 
-              {/* Top Glowing Edge */}
-              <div className="absolute top-0 inset-x-0 h-px bg-gradient-to-r from-transparent via-white/50 to-transparent" />
+              {/* Animated Top Rim Glaze */}
+              <div className="absolute top-0 inset-x-0 h-px bg-gradient-to-r from-transparent via-white/60 to-transparent" />
 
               {/* Overlaid Floating Kinetic Rating Pill */}
               <button
                 type="button"
                 onClick={() => onScrollTo('reviews')}
-                className="absolute bottom-4 left-4 sm:bottom-6 sm:left-6 px-4 py-2.5 rounded-2xl bg-zinc-950/85 backdrop-blur-xl border border-white/20 flex items-center space-x-3 shadow-2xl animate-float cursor-pointer hover:border-white/40 transition-colors"
+                className="absolute bottom-4 left-4 sm:bottom-6 sm:left-6 px-4 py-2.5 rounded-2xl bg-zinc-950/85 backdrop-blur-xl border border-white/20 flex items-center space-x-3 shadow-2xl animate-float cursor-pointer hover:border-white/45 transition-colors"
               >
                 <div className="flex items-center space-x-1 text-amber-400">
                   <Star className="w-4 h-4 fill-amber-400" />

@@ -2,8 +2,8 @@ import { createContext, useContext, useState, useEffect } from 'react';
 import type { FC, ReactNode } from 'react';
 import { SEED_FEEDBACKS } from '../config/eminenceData';
 import type { ClientFeedback } from '../config/eminenceData';
-import { computeFeedbackMetrics } from '../utils/feedbackExcel';
-import type { FeedbackMetrics } from '../utils/feedbackExcel';
+import { computeFeedbackMetrics } from '../utils/feedbackMetrics';
+import type { FeedbackMetrics } from '../utils/feedbackMetrics';
 
 interface SelectedScope {
   name: string;
@@ -24,12 +24,13 @@ interface EminenceContextType {
   closeQuickModal: () => void;
   clearSelections: () => void;
 
-  // Dynamic Client Feedback & Excel State
+  // Dynamic Client Feedback State
   feedbacks: ClientFeedback[];
   feedbackMetrics: FeedbackMetrics;
   isFeedbackModalOpen: boolean;
   feedbackTriggerReason: 'returning' | 'duration' | 'manual';
-  openFeedbackModal: (reason?: 'returning' | 'duration' | 'manual') => void;
+  feedbackInitialRating: number;
+  openFeedbackModal: (reason?: 'returning' | 'duration' | 'manual', initialRating?: number) => void;
   closeFeedbackModal: () => void;
   submitFeedback: (input: {
     name: string;
@@ -76,20 +77,21 @@ export const EminenceProvider: FC<{ children: ReactNode }> = ({ children }) => {
   const [feedbackTriggerReason, setFeedbackTriggerReason] = useState<
     'returning' | 'duration' | 'manual'
   >('manual');
+  const [feedbackInitialRating, setFeedbackInitialRating] = useState<number>(5);
   const [lastAddedFeedbackId, setLastAddedFeedbackId] = useState<string | null>(null);
 
   const feedbackMetrics = computeFeedbackMetrics(feedbacks);
 
-  // Sync feedbacks to persistent localStorage (acts as live local Excel record source)
+  // Sync feedbacks to persistent localStorage
   useEffect(() => {
     try {
       localStorage.setItem(FEEDBACK_STORAGE_KEY, JSON.stringify(feedbacks));
     } catch {
-      // Ignore quota errors
+      // Ignore storage quota errors
     }
   }, [feedbacks]);
 
-  // Smart Feedback Trigger: Returning Visitor (new browser session) OR 5-Minute Active Stay
+  // Smart Feedback Trigger: Returning Visitor (8s) OR 90-Second (1.5 Min) Active Hold
   useEffect(() => {
     try {
       const alreadySubmitted = localStorage.getItem(FEEDBACK_SUBMITTED_KEY) === 'true';
@@ -115,18 +117,19 @@ export const EminenceProvider: FC<{ children: ReactNode }> = ({ children }) => {
 
       let returnTimer: ReturnType<typeof setTimeout> | undefined;
       if (win.__eminenceIsReturning) {
-        // Returning visitor arrives back -> gentle prompt after 8 seconds
         returnTimer = setTimeout(() => {
           setFeedbackTriggerReason('returning');
+          setFeedbackInitialRating(5);
           setIsFeedbackModalOpen(true);
         }, 8000);
       }
 
-      // Continuous stay trigger: 5 minutes (300,000 ms) on site
+      // 1-2 minute hold auto-trigger: 90 seconds (90,000 ms)
       const stayTimer = setTimeout(() => {
         setFeedbackTriggerReason('duration');
+        setFeedbackInitialRating(5);
         setIsFeedbackModalOpen(true);
-      }, 5 * 60 * 1000);
+      }, 90 * 1000);
 
       return () => {
         if (returnTimer) clearTimeout(returnTimer);
@@ -167,8 +170,12 @@ export const EminenceProvider: FC<{ children: ReactNode }> = ({ children }) => {
     setSelectedProblemId('general-info');
   };
 
-  const openFeedbackModal = (reason: 'returning' | 'duration' | 'manual' = 'manual') => {
+  const openFeedbackModal = (
+    reason: 'returning' | 'duration' | 'manual' = 'manual',
+    initialRating = 5
+  ) => {
     setFeedbackTriggerReason(reason);
+    setFeedbackInitialRating(initialRating);
     setIsFeedbackModalOpen(true);
   };
 
@@ -203,7 +210,7 @@ export const EminenceProvider: FC<{ children: ReactNode }> = ({ children }) => {
     try {
       localStorage.setItem(FEEDBACK_SUBMITTED_KEY, 'true');
     } catch {
-      // Ignore storage error
+      // Ignore storage errors
     }
 
     return newEntry;
@@ -228,6 +235,7 @@ export const EminenceProvider: FC<{ children: ReactNode }> = ({ children }) => {
         feedbackMetrics,
         isFeedbackModalOpen,
         feedbackTriggerReason,
+        feedbackInitialRating,
         openFeedbackModal,
         closeFeedbackModal,
         submitFeedback,

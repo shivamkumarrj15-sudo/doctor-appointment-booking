@@ -101,12 +101,12 @@ export const EminenceContactSection: FC = () => {
               </p>
             </div>
 
-            {/* 5 Custom Eminence Business Emails */}
+            {/* Strictly 2 Official Eminence Business Emails */}
             <div className="space-y-2.5">
               <p className="text-[11px] font-bold uppercase tracking-widest text-zinc-500">
-                Direct Department Channels (Click to Route)
+                Official Agency Channels (Click to Select)
               </p>
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-2">
+              <div className="grid grid-cols-1 gap-2.5">
                 {EMINENCE_EMAILS.map((item) => {
                   const isTarget = activeTargetId === item.id;
                   return (
@@ -114,7 +114,7 @@ export const EminenceContactSection: FC = () => {
                       key={item.id}
                       type="button"
                       onClick={() => setCustomRecipient(item.id)}
-                      className={`w-full text-left px-4 py-3 rounded-2xl border transition-all flex items-center justify-between cursor-pointer ${
+                      className={`w-full text-left px-4 py-3.5 rounded-2xl border transition-all flex items-center justify-between cursor-pointer ${
                         isTarget
                           ? 'bg-zinc-900 border-white text-white shadow-lg shadow-white/5'
                           : 'bg-zinc-950/90 border-white/10 text-zinc-400 hover:border-white/30 hover:text-white'
@@ -124,7 +124,7 @@ export const EminenceContactSection: FC = () => {
                         <div className="text-xs font-mono font-bold text-white truncate">
                           {item.email}
                         </div>
-                        <div className="text-[11px] text-zinc-500 truncate">{item.role}</div>
+                        <div className="text-[11px] text-zinc-500 truncate mt-0.5">{item.role}</div>
                       </div>
                       <span
                         className={`text-[10px] px-2.5 py-0.5 rounded-full font-bold shrink-0 ml-2 ${
@@ -144,7 +144,7 @@ export const EminenceContactSection: FC = () => {
               >
                 <span className="flex items-center space-x-2">
                   <LifeBuoy className="w-4 h-4 text-white" />
-                  <span>Need Dedicated Support or Complaints Desk?</span>
+                  <span>Open Dedicated Customer Support Portal</span>
                 </span>
                 <ExternalLink className="w-3.5 h-3.5" />
               </a>
@@ -195,9 +195,9 @@ export const EminenceContactSection: FC = () => {
                   <div className="flex items-start space-x-2 text-[11px] text-zinc-400 bg-white/5 px-3 py-2 rounded-xl border border-white/10">
                     <AlertCircle className="w-3.5 h-3.5 text-zinc-300 shrink-0 mt-0.5" />
                     <span>
-                      Nothing selected yet — email will automatically send as{' '}
+                      Nothing selected yet — email automatically composes as a{' '}
                       <strong className="text-white">
-                        Unknown / General Information Request
+                        General Agency Overview Inquiry
                       </strong>.
                     </span>
                   </div>
