@@ -38,7 +38,7 @@ const EminenceMainContent: FC = () => {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#050507] text-white font-sans selection:bg-white selection:text-black">
+    <div className="min-h-screen flex flex-col bg-[#050507] text-white font-sans selection:bg-white selection:text-black overflow-x-hidden">
       <EminenceNavbar onNavigateSection={handleScrollTo} />
 
       <main className="flex-1 pb-24 md:pb-0">

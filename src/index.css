@@ -13,6 +13,7 @@ html {
   font-family: var(--font-sans);
   background-color: #050507;
   color: #ffffff;
+  overflow-x: hidden;
 }
 
 body {

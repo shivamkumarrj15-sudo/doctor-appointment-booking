@@ -72,7 +72,12 @@ export const EminenceQuickModal: FC = () => {
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/85 backdrop-blur-md">
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-label="Gmail Inquiry Composer"
+      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/85 backdrop-blur-md"
+    >
       <div className="relative w-full max-w-lg max-h-[92vh] overflow-y-auto rounded-3xl bg-zinc-950 border border-white/15 p-6 sm:p-7 shadow-2xl space-y-5 animate-fade-up">
         <div className="flex items-start justify-between">
           <div>
