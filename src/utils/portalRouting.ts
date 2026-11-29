@@ -1,7 +1,7 @@
-export type PortalType = 'public' | 'admin' | 'support';
+export type PortalType = 'public' | 'support';
 
 /**
- * Detects portal based on subdomain (admin.*, support.*), pathname (/admin, /support), or query param (?portal=admin, ?portal=support)
+ * Detects portal based on subdomain (support.*), pathname (/support), or query param (?portal=support)
  */
 export function getInitialPortal(): PortalType {
   if (typeof window === 'undefined') return 'public';
@@ -11,36 +11,11 @@ export function getInitialPortal(): PortalType {
   const searchParams = new URLSearchParams(window.location.search);
   const portalParam = searchParams.get('portal')?.toLowerCase();
 
-  // 1. Check Query Param first (best for localhost testing)
-  if (portalParam === 'admin') return 'admin';
   if (portalParam === 'support') return 'support';
   if (portalParam === 'public') return 'public';
 
-  // 2. Check Subdomain (for production e.g. admin.shivamweb.agency, support.shivamweb.agency)
-  if (host.startsWith('admin.')) return 'admin';
   if (host.startsWith('support.')) return 'support';
-
-  // 3. Check Pathname
-  if (path.includes('admin')) return 'admin';
   if (path.includes('support')) return 'support';
 
   return 'public';
-}
-
-/**
- * Switch active portal gracefully
- */
-export function setPortalUrl(portal: PortalType) {
-  if (typeof window === 'undefined') return;
-
-  const url = new URL(window.location.href);
-  if (portal === 'public') {
-    url.searchParams.delete('portal');
-    if (url.pathname.startsWith('/admin') || url.pathname.startsWith('/support')) {
-      url.pathname = '/';
-    }
-  } else {
-    url.searchParams.set('portal', portal);
-  }
-  window.history.pushState({}, '', url.toString());
 }
