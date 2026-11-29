@@ -30,21 +30,25 @@ export const EminenceAbout: FC = () => {
         {/* About Statement Block with Animated Studio Production Photo Banner */}
         <Reveal animation="fade-up">
           <div className="rounded-3xl bg-zinc-950 border border-white/10 overflow-hidden shadow-2xl">
-            {/* Cinematic Studio Production Image Header */}
-            <div className="relative h-56 sm:h-80 overflow-hidden group">
+            {/* Cinematic Full HD Studio Production Image Header */}
+            <div className="relative h-64 sm:h-96 overflow-hidden group">
               <img
                 src="./images/studio-production.jpg"
-                alt="Eminence post-production suite and thumbnail engineering workstation"
-                className="w-full h-full object-cover object-center animate-ken-burns opacity-80 group-hover:opacity-95 transition-opacity duration-700"
+                alt="Eminence post-production suite and creative director workstation"
+                className="w-full h-full object-cover object-center animate-ken-burns opacity-95 group-hover:opacity-100 transition-opacity duration-700"
               />
-              <div className="absolute inset-0 bg-gradient-to-t from-zinc-950 via-zinc-950/50 to-transparent" />
-              <div className="absolute inset-0 bg-gradient-to-b from-[#050507]/60 via-transparent to-transparent" />
+              {/* Subtle cinematic gradient preserving Full HD studio clarity */}
+              <div className="absolute inset-0 bg-gradient-to-t from-zinc-950 via-zinc-950/40 to-transparent pointer-events-none" />
+              <div className="absolute inset-0 bg-gradient-to-b from-[#050507]/40 via-transparent to-transparent pointer-events-none" />
 
-              <div className="absolute bottom-5 inset-x-6 flex flex-col items-center text-center">
-                <div className="inline-flex items-center space-x-2 px-3.5 py-1 rounded-full bg-black/70 backdrop-blur-md border border-white/15 text-[11px] font-bold uppercase tracking-widest text-zinc-300 mb-3">
+              {/* Animated Top Rim Glaze */}
+              <div className="absolute top-0 inset-x-0 h-px bg-gradient-to-r from-transparent via-white/70 to-transparent" />
+
+              <div className="absolute bottom-6 inset-x-6 flex flex-col items-center text-center z-10">
+                <div className="inline-flex items-center space-x-2 px-3.5 py-1 rounded-full bg-black/75 backdrop-blur-md border border-white/20 text-[11px] font-bold uppercase tracking-widest text-zinc-300 mb-3 shadow-lg">
                   <span>About Eminence</span>
                 </div>
-                <h2 className="text-2xl sm:text-4xl font-black text-white tracking-tight">
+                <h2 className="text-2xl sm:text-4xl font-black text-white tracking-tight drop-shadow-md">
                   Operating at the Forefront of Digital Production
                 </h2>
               </div>
