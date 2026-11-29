@@ -12,6 +12,9 @@ export interface EminenceScope {
   name: string;
   badge: string;
   priceTag: string;
+  billingModel: string;
+  timeline: string;
+  revisions: string;
   description: string;
   deliverables: string[];
   popular?: boolean;
@@ -147,27 +150,33 @@ export const EMINENCE_SCOPES: EminenceScope[] = [
     id: 'creative-sprint',
     name: 'Creator Packaging Sprint',
     badge: 'Starter Scope',
-    priceTag: 'Project Based / Custom',
+    priceTag: 'Starting ₹8,000+ / Project Scope',
+    billingModel: 'One-Time Sprint or Per-Project',
+    timeline: '24–48h Thumbnails • 3–5d Edits',
+    revisions: 'Up to 2 Revision Rounds Included',
     description:
       'Ideal for creators seeking immediate CTR uplift through high-converting thumbnails and retention editing.',
     deliverables: [
-      'Custom Thumbnail Packaging (A/B Variants)',
+      'Custom Thumbnail Packaging (2–4 A/B Variants)',
       'Retention-Focused Video Post-Production',
       'Sound Design & Visual Pacing Polish',
-      'Dedicated Support via support@eminence.com',
+      'Excludes Sponsor Outreach (Upgradable)',
     ],
   },
   {
     id: 'growth-engine',
     name: 'Full Production & Sponsorships',
     badge: 'Most Requested',
-    priceTag: 'Monthly Retainer',
+    priceTag: 'Custom Monthly Retainer',
+    billingModel: 'Recurring Monthly Retainer',
+    timeline: 'Aligned to Weekly Upload Calendar',
+    revisions: 'Priority Unlimited Iteration Cycles',
     popular: true,
     description:
       'Complete growth architecture combining sponsorship matchmaking, thumbnails, editing, and creative direction.',
     deliverables: [
-      'Active Sponsorship Outreach & Brand Deal Management',
-      'Full Video Editing + Conversion Thumbnail Suite',
+      'Active Sponsorship Outreach & Deal Valuation',
+      'Weekly Video Editing + Conversion Thumbnail Suite',
       'Bespoke Digital Assets & Creative Workflow',
       'Priority Creative Director Alignment',
     ],
@@ -176,7 +185,10 @@ export const EMINENCE_SCOPES: EminenceScope[] = [
     id: 'brand-venture',
     name: 'Brand & Media Venture Partner',
     badge: 'Enterprise / Custom',
-    priceTag: 'Custom Quote',
+    priceTag: 'Bespoke Commercial SLA',
+    billingModel: 'Custom Campaign or Annual Partner',
+    timeline: 'Dedicated Pod Onboarding in 48h',
+    revisions: 'Brand Compliance & Multi-Stakeholder QA',
     description:
       'Tailored commercial integrations and full-scale digital production for modern brands and flagship creators.',
     deliverables: [

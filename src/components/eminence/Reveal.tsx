@@ -70,8 +70,10 @@ export const Reveal: FC<RevealProps> = ({
     <div
       ref={ref}
       style={{ transitionDelay: isVisible ? `${delayMs}ms` : '0ms' }}
-      className={`transition-all duration-700 ease-out will-change-transform ${
-        isVisible ? 'opacity-100 translate-y-0 translate-x-0 scale-100' : getHiddenTransform()
+      className={`transition-all duration-700 ease-out ${
+        isVisible
+          ? 'opacity-100 translate-y-0 translate-x-0 scale-100'
+          : `will-change-transform ${getHiddenTransform()}`
       } ${className}`}
     >
       {children}

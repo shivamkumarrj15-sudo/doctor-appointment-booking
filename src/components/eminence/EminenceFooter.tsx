@@ -13,7 +13,7 @@ export const EminenceFooter: FC<EminenceFooterProps> = ({ onNavigateSection }) =
   const { openFeedbackModal } = useEminence();
 
   return (
-    <footer className="bg-[#050507] border-t border-white/10 pt-16 pb-10 text-zinc-400">
+    <footer className="bg-[#050507] border-t border-white/10 pt-16 pb-28 md:pb-10 text-zinc-300">
       <div className="max-w-6xl mx-auto px-4 sm:px-6">
         <div className="grid grid-cols-1 md:grid-cols-12 gap-8 pb-12 border-b border-white/10">
           {/* Brand + Strictly 2 Official Email Cards */}

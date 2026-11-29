@@ -86,9 +86,11 @@ export const EminenceServices: FC = () => {
                 animation={idx % 2 === 0 ? 'fade-left' : 'fade-right'}
                 delayMs={idx * 100}
               >
-                <div
+                <button
+                  type="button"
+                  aria-pressed={isSelected}
                   onClick={() => handleCardClick(service)}
-                  className={`h-full group relative rounded-3xl p-7 sm:p-8 border transition-all duration-300 cursor-pointer overflow-hidden active:scale-[0.98] ${
+                  className={`w-full text-left h-full group relative rounded-3xl p-7 sm:p-8 border transition-all duration-300 cursor-pointer overflow-hidden active:scale-[0.98] flex flex-col justify-between ${
                     isPop ? 'animate-select-pop' : ''
                   } ${
                     isSelected
@@ -96,69 +98,71 @@ export const EminenceServices: FC = () => {
                       : 'bg-[#0B0B10] border-white/15 hover:border-white/35 hover:bg-[#101016] hover:-translate-y-1'
                   }`}
                 >
-                  {/* Top highlight shimmer */}
-                  <div
-                    className={`absolute top-0 inset-x-0 h-px transition-opacity duration-300 ${
-                      isSelected
-                        ? 'bg-gradient-to-r from-transparent via-white to-transparent opacity-100'
-                        : 'bg-gradient-to-r from-transparent via-white/30 to-transparent opacity-0 group-hover:opacity-100'
-                    }`}
-                  />
+                  <div>
+                    {/* Top highlight shimmer */}
+                    <div
+                      className={`absolute top-0 inset-x-0 h-px transition-opacity duration-300 ${
+                        isSelected
+                          ? 'bg-gradient-to-r from-transparent via-white to-transparent opacity-100'
+                          : 'bg-gradient-to-r from-transparent via-white/30 to-transparent opacity-0 group-hover:opacity-100'
+                      }`}
+                    />
 
-                  <div className="flex items-start justify-between mb-6">
-                    <div className="flex items-center space-x-3">
-                      <div
-                        className={`w-11 h-11 rounded-2xl flex items-center justify-center transition-all duration-300 ${
+                    <div className="flex items-start justify-between mb-6 w-full">
+                      <div className="flex items-center space-x-3">
+                        <div
+                          className={`w-11 h-11 rounded-2xl flex items-center justify-center transition-all duration-300 shrink-0 ${
+                            isSelected
+                              ? 'bg-white text-black scale-105'
+                              : 'bg-white/5 text-white border border-white/10 group-hover:bg-white/15 group-hover:scale-105'
+                          }`}
+                        >
+                          <ServiceIcon icon={service.icon} />
+                        </div>
+                        <div>
+                          <span className="text-[11px] font-mono uppercase tracking-widest text-zinc-300">
+                            0{idx + 1} / {service.shortTag}
+                          </span>
+                          <h3 className="text-xl font-bold text-white">{service.title}</h3>
+                        </div>
+                      </div>
+
+                      {/* Selection Toggle Badge */}
+                      <span
+                        className={`px-3 py-1 rounded-full text-[11px] font-bold flex items-center space-x-1 transition-all shrink-0 ${
                           isSelected
-                            ? 'bg-white text-black scale-105'
-                            : 'bg-white/5 text-white border border-white/10 group-hover:bg-white/15 group-hover:scale-105'
+                            ? 'bg-white text-black shadow-md'
+                            : 'bg-white/10 text-zinc-200 border border-white/15 group-hover:text-white'
                         }`}
                       >
-                        <ServiceIcon icon={service.icon} />
-                      </div>
-                      <div>
-                        <span className="text-[11px] font-mono uppercase tracking-widest text-zinc-300">
-                          0{idx + 1} / {service.shortTag}
-                        </span>
-                        <h3 className="text-xl font-bold text-white">{service.title}</h3>
-                      </div>
+                        {isSelected ? (
+                          <>
+                            <Check className="w-3 h-3" />
+                            <span>Selected</span>
+                          </>
+                        ) : (
+                          <>
+                            <Plus className="w-3 h-3" />
+                            <span>Select</span>
+                          </>
+                        )}
+                      </span>
                     </div>
 
-                    {/* Selection Toggle Pill */}
-                    <span
-                      className={`px-3 py-1 rounded-full text-[11px] font-bold flex items-center space-x-1 transition-all ${
-                        isSelected
-                          ? 'bg-white text-black shadow-md'
-                          : 'bg-white/10 text-zinc-200 border border-white/15 group-hover:text-white'
-                      }`}
-                    >
-                      {isSelected ? (
-                        <>
-                          <Check className="w-3 h-3" />
-                          <span>Selected</span>
-                        </>
-                      ) : (
-                        <>
-                          <Plus className="w-3 h-3" />
-                          <span>Select</span>
-                        </>
-                      )}
-                    </span>
+                    <p className="text-sm text-zinc-300 leading-relaxed mb-6">
+                      {service.description}
+                    </p>
+
+                    <ul className="space-y-2 border-t border-white/15 pt-5 w-full">
+                      {service.highlights.map((item) => (
+                        <li key={item} className="flex items-center space-x-2.5 text-xs sm:text-sm text-zinc-200">
+                          <span className="w-1.5 h-1.5 rounded-full bg-white/80 shrink-0" />
+                          <span>{item}</span>
+                        </li>
+                      ))}
+                    </ul>
                   </div>
-
-                  <p className="text-sm text-zinc-300 leading-relaxed mb-6">
-                    {service.description}
-                  </p>
-
-                  <ul className="space-y-2 border-t border-white/15 pt-5">
-                    {service.highlights.map((item) => (
-                      <li key={item} className="flex items-center space-x-2.5 text-xs sm:text-sm text-zinc-200">
-                        <span className="w-1.5 h-1.5 rounded-full bg-white/80 shrink-0" />
-                        <span>{item}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
+                </button>
               </Reveal>
             );
           })}

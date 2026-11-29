@@ -27,7 +27,10 @@ export const EminenceNavbar: FC<EminenceNavbarProps> = ({ onNavigateSection }) =
   const mobileStripRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    const handleScroll = () => {
+    let rafId: number | null = null;
+
+    const updateScrollMetrics = () => {
+      rafId = null;
       const scrollTop = window.scrollY;
       const docHeight = document.documentElement.scrollHeight - window.innerHeight;
       const pct = docHeight > 0 ? Math.min(100, Math.max(0, (scrollTop / docHeight) * 100)) : 0;
@@ -46,7 +49,6 @@ export const EminenceNavbar: FC<EminenceNavbarProps> = ({ onNavigateSection }) =
         }
       }
 
-      // Near bottom -> force contact active
       if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 80) {
         currentActive = 'contact';
       }
@@ -54,9 +56,17 @@ export const EminenceNavbar: FC<EminenceNavbarProps> = ({ onNavigateSection }) =
       setActiveSection(currentActive);
     };
 
+    const handleScroll = () => {
+      if (rafId !== null) return;
+      rafId = window.requestAnimationFrame(updateScrollMetrics);
+    };
+
     window.addEventListener('scroll', handleScroll, { passive: true });
-    handleScroll();
-    return () => window.removeEventListener('scroll', handleScroll);
+    updateScrollMetrics();
+    return () => {
+      window.removeEventListener('scroll', handleScroll);
+      if (rafId !== null) window.cancelAnimationFrame(rafId);
+    };
   }, []);
 
   // Automatically center active pill inside mobile scrollable horizontal bar

@@ -195,13 +195,13 @@ export const EminenceShowcase: FC = () => {
                   ].map((stage, i) => (
                     <div
                       key={stage}
-                      className="flex items-center justify-between px-3 py-1.5 rounded-lg bg-zinc-900/90 border border-white/10 text-xs text-zinc-200"
+                      className="flex items-center justify-between gap-3 px-3 py-1.5 rounded-lg bg-zinc-900/90 border border-white/10 text-xs text-zinc-200"
                     >
-                      <span className="flex items-center space-x-2">
+                      <span className="flex items-center space-x-2 min-w-0">
                         <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
                         <span className="truncate">{stage}</span>
                       </span>
-                      <span className="text-[10px] font-mono text-zinc-400">0{i + 1}</span>
+                      <span className="text-[10px] font-mono text-zinc-400 shrink-0">0{i + 1}</span>
                     </div>
                   ))}
                 </div>

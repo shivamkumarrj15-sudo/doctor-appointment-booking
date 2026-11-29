@@ -33,9 +33,9 @@ export const EminenceFeedback: FC = () => {
         <Reveal animation="fade-up">
           <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-8 mb-12">
             <div className="space-y-3">
-              <div className="inline-flex items-center space-x-2 px-3.5 py-1 rounded-full bg-white/5 border border-white/10 text-[11px] font-bold uppercase tracking-widest text-zinc-400">
+              <div className="inline-flex items-center space-x-2 px-3.5 py-1 rounded-full bg-white/10 border border-white/15 text-xs font-bold uppercase tracking-widest text-zinc-200">
                 <Sparkles className="w-3.5 h-3.5 text-white" />
-                <span>Verified Creator &amp; Brand Reviews</span>
+                <span>Partner &amp; Client Feedback</span>
               </div>
               <h2 className="text-3xl sm:text-5xl font-black tracking-tight text-white">
                 Rated{' '}
@@ -44,8 +44,8 @@ export const EminenceFeedback: FC = () => {
                 </span>{' '}
                 by Partners
               </h2>
-              <p className="text-xs sm:text-sm text-zinc-400 max-w-xl">
-                Real-time verified ratings and detailed client messages. Every new rating or recommendation updates our score live automatically.
+              <p className="text-sm text-zinc-300 max-w-xl">
+                Interactive ratings update live in your session immediately; submitted reviews can also be sent via Gmail backup for team moderation.
               </p>
             </div>
 

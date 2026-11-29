@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import type { FC, FormEvent } from 'react';
 import {
   X,
@@ -83,8 +83,9 @@ const FeedbackModalBody: FC<FeedbackModalBodyProps> = ({
         </div>
         <button
           type="button"
+          aria-label="Close feedback modal"
           onClick={onClose}
-          className="p-2 rounded-full bg-white/5 hover:bg-white/15 text-zinc-400 hover:text-white transition-colors cursor-pointer"
+          className="p-2 rounded-full bg-white/10 hover:bg-white/20 text-zinc-300 hover:text-white transition-colors cursor-pointer"
         >
           <X className="w-4 h-4" />
         </button>
@@ -194,46 +195,49 @@ const FeedbackModalBody: FC<FeedbackModalBodyProps> = ({
           {/* Name & Role */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-semibold text-zinc-300 mb-1">
-                Your Name <span className="text-zinc-500 font-normal">(Optional)</span>
+              <label htmlFor="feedback-name" className="block text-xs font-semibold text-zinc-200 mb-1">
+                Your Name <span className="text-zinc-400 font-normal">(Optional)</span>
               </label>
               <input
+                id="feedback-name"
                 type="text"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 placeholder="e.g. Rohan Verma"
-                className="w-full px-3.5 py-2.5 rounded-xl bg-zinc-900 border border-white/15 text-base sm:text-sm text-white placeholder-zinc-600 focus:outline-none focus:border-white"
+                className="w-full px-3.5 py-2.5 rounded-xl bg-zinc-900 border border-white/15 text-base sm:text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-white"
               />
             </div>
             <div>
-              <label className="block text-xs font-semibold text-zinc-300 mb-1">
-                Channel / Brand <span className="text-zinc-500 font-normal">(Optional)</span>
+              <label htmlFor="feedback-role" className="block text-xs font-semibold text-zinc-200 mb-1">
+                Channel / Brand <span className="text-zinc-400 font-normal">(Optional)</span>
               </label>
               <input
+                id="feedback-role"
                 type="text"
                 value={brandOrRole}
                 onChange={(e) => setBrandOrRole(e.target.value)}
                 placeholder="e.g. Tech Creator"
-                className="w-full px-3.5 py-2.5 rounded-xl bg-zinc-900 border border-white/15 text-base sm:text-sm text-white placeholder-zinc-600 focus:outline-none focus:border-white"
+                className="w-full px-3.5 py-2.5 rounded-xl bg-zinc-900 border border-white/15 text-base sm:text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-white"
               />
             </div>
           </div>
 
           {/* Service Tag Chips */}
           <div>
-            <label className="block text-xs font-semibold text-zinc-300 mb-1.5">
+            <span className="block text-xs font-semibold text-zinc-200 mb-1.5">
               Service Experience
-            </label>
+            </span>
             <div className="flex flex-wrap gap-1.5">
               {EMINENCE_SERVICES.map((svc) => (
                 <button
                   key={svc.id}
                   type="button"
+                  aria-pressed={serviceTag === svc.title}
                   onClick={() => setServiceTag(svc.title)}
                   className={`px-3 py-1 rounded-full text-[11px] font-semibold transition-all cursor-pointer ${
                     serviceTag === svc.title
                       ? 'bg-white text-black'
-                      : 'bg-zinc-900 text-zinc-400 border border-white/10 hover:text-white'
+                      : 'bg-zinc-900 text-zinc-300 border border-white/15 hover:text-white'
                   }`}
                 >
                   {svc.title}
@@ -244,15 +248,16 @@ const FeedbackModalBody: FC<FeedbackModalBodyProps> = ({
 
           {/* Detailed Feedback Message */}
           <div>
-            <label className="block text-xs font-semibold text-zinc-300 mb-1">
+            <label htmlFor="feedback-message" className="block text-xs font-semibold text-zinc-200 mb-1">
               Your Feedback Message *
             </label>
             <textarea
+              id="feedback-message"
               rows={3}
               value={message}
               onChange={(e) => setMessage(e.target.value)}
               placeholder="Share what you liked about our thumbnails, editing, sponsorships, or team..."
-              className="w-full px-3.5 py-2.5 rounded-xl bg-zinc-900 border border-white/15 text-base sm:text-sm text-white placeholder-zinc-600 focus:outline-none focus:border-white resize-none"
+              className="w-full px-3.5 py-2.5 rounded-xl bg-zinc-900 border border-white/15 text-base sm:text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-white resize-none"
             />
           </div>
 
@@ -279,19 +284,46 @@ export const EminenceFeedbackModal: FC = () => {
     feedbackInitialRating,
   } = useEminence();
 
+  const dialogRef = useRef<HTMLDivElement>(null);
+
   useEffect(() => {
     if (!isFeedbackModalOpen) return undefined;
+    const prevFocus = document.activeElement as HTMLElement | null;
+    const container = dialogRef.current;
+    const focusables = container?.querySelectorAll<HTMLElement>(
+      'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
+    );
+    focusables?.[0]?.focus();
+
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') closeFeedbackModal();
+      if (e.key === 'Escape') {
+        closeFeedbackModal();
+        return;
+      }
+      if (e.key === 'Tab' && focusables && focusables.length > 0) {
+        const first = focusables[0];
+        const last = focusables[focusables.length - 1];
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
+      }
     };
     window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
+    return () => {
+      window.removeEventListener('keydown', onKeyDown);
+      prevFocus?.focus();
+    };
   }, [isFeedbackModalOpen, closeFeedbackModal]);
 
   if (!isFeedbackModalOpen) return null;
 
   return (
     <div
+      ref={dialogRef}
       role="dialog"
       aria-modal="true"
       aria-label="Client Feedback"

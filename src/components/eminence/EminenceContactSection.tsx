@@ -225,39 +225,42 @@ export const EminenceContactSection: FC = () => {
               {/* Name & Email Inputs */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-xs font-semibold text-zinc-300 mb-1.5">
-                    Your Name <span className="text-zinc-500 font-normal">(Optional)</span>
+                  <label htmlFor="contact-name" className="block text-xs font-semibold text-zinc-200 mb-1.5">
+                    Your Name <span className="text-zinc-400 font-normal">(Optional)</span>
                   </label>
                   <input
+                    id="contact-name"
                     type="text"
                     value={name}
                     onChange={(e) => setName(e.target.value)}
                     placeholder="e.g. Alex / Creator Name"
-                    className="w-full px-4 py-3 rounded-xl bg-zinc-900/90 border border-white/15 text-base sm:text-sm text-white placeholder-zinc-600 focus:outline-none focus:border-white transition-colors"
+                    className="w-full px-4 py-3 rounded-xl bg-zinc-900/90 border border-white/15 text-base sm:text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-white transition-colors"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-semibold text-zinc-300 mb-1.5">
-                    Your Email <span className="text-zinc-500 font-normal">(Optional)</span>
+                  <label htmlFor="contact-email" className="block text-xs font-semibold text-zinc-200 mb-1.5">
+                    Your Email <span className="text-zinc-400 font-normal">(Optional)</span>
                   </label>
                   <input
+                    id="contact-email"
                     type="email"
                     value={clientEmail}
                     onChange={(e) => setClientEmail(e.target.value)}
                     placeholder="you@domain.com"
-                    className="w-full px-4 py-3 rounded-xl bg-zinc-900/90 border border-white/15 text-base sm:text-sm text-white placeholder-zinc-600 focus:outline-none focus:border-white transition-colors"
+                    className="w-full px-4 py-3 rounded-xl bg-zinc-900/90 border border-white/15 text-base sm:text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-white transition-colors"
                   />
                 </div>
               </div>
 
               {/* Problem / Inquiry Quick Selector */}
               <div>
-                <label className="block text-xs font-semibold text-zinc-300 mb-1.5">
+                <label htmlFor="contact-category" className="block text-xs font-semibold text-zinc-200 mb-1.5">
                   Inquiry or Problem Type{' '}
-                  <span className="text-zinc-500 font-normal">(Auto-routes department)</span>
+                  <span className="text-zinc-400 font-normal">(Auto-routes department)</span>
                 </label>
                 <select
+                  id="contact-category"
                   value={selectedProblemId}
                   onChange={(e) => {
                     setSelectedProblemId(e.target.value);
@@ -275,58 +278,67 @@ export const EminenceContactSection: FC = () => {
 
               {/* Optional Brief / Message */}
               <div>
-                <label className="block text-xs font-semibold text-zinc-300 mb-1.5">
-                  Additional Notes <span className="text-zinc-500 font-normal">(Completely Optional — leave blank to auto-fill)</span>
+                <label htmlFor="contact-notes" className="block text-xs font-semibold text-zinc-200 mb-1.5">
+                  Additional Notes <span className="text-zinc-400 font-normal">(Completely Optional — leave blank to auto-fill)</span>
                 </label>
                 <textarea
+                  id="contact-notes"
                   rows={2}
                   value={notes}
                   onChange={(e) => setNotes(e.target.value)}
                   placeholder="Optional: channel link, project brief, or leave empty and we'll auto-write the professional email for you."
-                  className="w-full px-4 py-3 rounded-xl bg-zinc-900/90 border border-white/15 text-base sm:text-sm text-white placeholder-zinc-600 focus:outline-none focus:border-white transition-colors resize-none"
+                  className="w-full px-4 py-3 rounded-xl bg-zinc-900/90 border border-white/15 text-base sm:text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-white transition-colors resize-none"
                 />
               </div>
 
-              {/* Live Preview Toggle / Hint */}
-              <div className="p-3.5 rounded-2xl bg-zinc-900/60 border border-white/10 text-[11px] text-zinc-400 space-y-1">
+              {/* Live Preview Box */}
+              <div className="p-3.5 rounded-2xl bg-black/70 border border-white/15 text-xs text-zinc-300 space-y-1.5">
                 <div className="font-semibold text-zinc-200 flex items-center justify-between">
-                  <span>Auto-Generated Subject:</span>
+                  <span>Auto-Generated Email Draft Preview:</span>
                   <button
                     type="button"
                     onClick={handleCopyDraft}
-                    className="inline-flex items-center space-x-1 text-zinc-300 hover:text-white cursor-pointer"
+                    className="inline-flex items-center space-x-1 text-zinc-200 hover:text-white cursor-pointer"
                   >
-                    {copied ? <Check className="w-3 h-3 text-emerald-400" /> : <Copy className="w-3 h-3" />}
-                    <span>{copied ? 'Copied Draft!' : 'Copy Full Email'}</span>
+                    {copied ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
+                    <span>{copied ? 'Copied Draft!' : 'Copy Full Draft'}</span>
                   </button>
                 </div>
-                <div className="font-mono text-zinc-300 truncate">{generated.subject}</div>
+                <div className="font-mono text-white truncate">{generated.subject}</div>
+                <p className="text-[11px] text-zinc-400 line-clamp-2">{generated.body.replace(/\n+/g, ' ')}</p>
               </div>
 
-              {/* Primary CTA: Open Gmail Directly */}
-              <div className="space-y-2.5 pt-1">
+              {/* Primary CTA: Create Gmail Draft */}
+              <div className="space-y-3 pt-1">
                 <button
                   type="submit"
                   className="w-full py-4 rounded-full bg-white text-black font-black text-sm hover:bg-zinc-200 transition-all shadow-[0_0_30px_rgba(255,255,255,0.2)] flex items-center justify-center space-x-2 cursor-pointer"
                 >
                   <Send className="w-4 h-4" />
-                  <span>Open Gmail &amp; Send Now</span>
+                  <span>Create Gmail Draft &amp; Open</span>
                 </button>
 
-                <div className="flex items-center justify-between text-[11px] text-zinc-500 px-2">
-                  <span>Opens Gmail compose with full details pre-filled</span>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                   <a
                     href={generated.mailtoUrl}
-                    className="text-zinc-300 hover:text-white underline flex items-center space-x-1"
+                    className="py-2.5 px-3 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-xs font-semibold text-zinc-200 hover:text-white flex items-center justify-center space-x-1.5 transition-colors"
                   >
-                    <Mail className="w-3 h-3" />
-                    <span>Use Default Mail App</span>
+                    <Mail className="w-3.5 h-3.5" />
+                    <span>Gmail Blocked? Use Mail App</span>
                   </a>
+                  <button
+                    type="button"
+                    onClick={handleCopyDraft}
+                    className="py-2.5 px-3 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-xs font-semibold text-zinc-200 hover:text-white flex items-center justify-center space-x-1.5 transition-colors cursor-pointer"
+                  >
+                    {copied ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
+                    <span>{copied ? 'Copied Full Email!' : 'Copy Draft Instead'}</span>
+                  </button>
                 </div>
 
                 {dispatched && (
                   <div className="p-3 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-xs text-center animate-fade-up">
-                    Gmail compose opened! Just press <strong>Send</strong> inside Gmail to complete.
+                    Gmail draft opened in a new tab! Press <strong>Send</strong> inside Gmail to complete your inquiry.
                   </div>
                 )}
               </div>
