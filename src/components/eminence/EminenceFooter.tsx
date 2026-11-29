@@ -1,5 +1,5 @@
 import type { FC } from 'react';
-import { Mail, LifeBuoy, ArrowUpRight, Star } from 'lucide-react';
+import { Mail, ArrowUpRight, Star } from 'lucide-react';
 import { EMINENCE_BRAND, EMINENCE_EMAILS } from '../../config/eminenceData';
 import { useEminence } from '../../context/EminenceContext';
 
@@ -45,12 +45,14 @@ export const EminenceFooter: FC<EminenceFooterProps> = ({ onNavigateSection }) =
               </a>
 
               <a
-                href="./support.html"
+                href="https://mail.google.com/mail/?view=cm&fs=1&to=support@eminence.com&su=Support%20Request%20%E2%80%94%20Eminence%20Agency"
+                target="_blank"
+                rel="noopener noreferrer"
                 className="p-3.5 rounded-2xl bg-zinc-950 border border-white/10 hover:border-white/30 transition-all group"
               >
                 <div className="flex items-center justify-between text-[11px] text-zinc-500 mb-1">
                   <span>Support Desk</span>
-                  <LifeBuoy className="w-3.5 h-3.5 text-white group-hover:scale-110 transition-transform" />
+                  <Mail className="w-3.5 h-3.5 text-white group-hover:scale-110 transition-transform" />
                 </div>
                 <div className="text-xs font-mono font-bold text-white truncate">
                   support@eminence.com
@@ -124,10 +126,12 @@ export const EminenceFooter: FC<EminenceFooterProps> = ({ onNavigateSection }) =
               <span>Leave Feedback</span>
             </button>
             <a
-              href="./support.html"
+              href="https://mail.google.com/mail/?view=cm&fs=1&to=support@eminence.com&su=Support%20Request%20%E2%80%94%20Eminence%20Agency"
+              target="_blank"
+              rel="noopener noreferrer"
               className="text-zinc-300 hover:text-white underline"
             >
-              Customer Support Portal →
+              Contact Support →
             </a>
           </div>
         </div>

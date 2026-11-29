@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
 import type { FC } from 'react';
-import { ArrowUpRight, Menu, X, LifeBuoy } from 'lucide-react';
+import { ArrowUpRight, Menu, X } from 'lucide-react';
 import { useEminence } from '../../context/EminenceContext';
 
 interface EminenceNavbarProps {
@@ -117,14 +117,6 @@ export const EminenceNavbar: FC<EminenceNavbarProps> = ({ onNavigateSection }) =
                 </button>
               );
             })}
-            <span className="w-px h-4 bg-white/10 mx-1" />
-            <a
-              href="./support.html"
-              className="px-3.5 py-1.5 rounded-full text-xs font-medium text-zinc-400 hover:text-white hover:bg-white/10 transition-all flex items-center space-x-1.5"
-            >
-              <LifeBuoy className="w-3.5 h-3.5" />
-              <span>Support</span>
-            </a>
           </nav>
 
           {/* Right Actions */}
@@ -205,13 +197,6 @@ export const EminenceNavbar: FC<EminenceNavbarProps> = ({ onNavigateSection }) =
                 </button>
               );
             })}
-            <a
-              href="./support.html"
-              className="w-full flex items-center space-x-2 px-4 py-2.5 rounded-xl text-sm font-medium text-zinc-300 hover:text-white hover:bg-white/10 transition-colors"
-            >
-              <LifeBuoy className="w-4 h-4" />
-              <span>Customer Support Portal</span>
-            </a>
           </div>
         )}
       </div>

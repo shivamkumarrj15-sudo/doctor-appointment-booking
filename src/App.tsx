@@ -15,13 +15,10 @@ import { EminenceContactSection } from './components/eminence/EminenceContactSec
 import { EminenceFooter } from './components/eminence/EminenceFooter';
 import { EminenceQuickModal } from './components/eminence/EminenceQuickModal';
 import { EminenceFeedbackModal } from './components/eminence/EminenceFeedbackModal';
-import { EminenceSupportPortal } from './components/eminence/EminenceSupportPortal';
 import { EminenceBeaconDock } from './components/eminence/EminenceBeaconDock';
-import { getInitialPortal } from './utils/portalRouting';
 
 const EminenceMainContent: FC = () => {
   const [showBackToTop, setShowBackToTop] = useState(false);
-  const initialPortal = getInitialPortal();
 
   useEffect(() => {
     const onScroll = () => {
@@ -30,16 +27,6 @@ const EminenceMainContent: FC = () => {
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
-
-  if (initialPortal === 'support') {
-    return (
-      <EminenceSupportPortal
-        onBackToMain={() => {
-          window.location.href = './';
-        }}
-      />
-    );
-  }
 
   const handleScrollTo = (id: string) => {
     const el = document.getElementById(id);
