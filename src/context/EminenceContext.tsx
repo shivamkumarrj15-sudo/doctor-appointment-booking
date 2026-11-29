@@ -45,7 +45,7 @@ interface EminenceContextType {
 
 const FEEDBACK_STORAGE_KEY = 'eminence_client_feedbacks_v1';
 const VISIT_COUNT_KEY = 'eminence_visit_count_v1';
-const FEEDBACK_HANDLED_KEY = 'eminence_feedback_prompt_handled_v2';
+const FEEDBACK_HANDLED_KEY = 'eminence_feedback_prompt_handled_v3';
 const SESSION_ACTIVE_KEY = 'eminence_session_active_v1';
 
 const EminenceContext = createContext<EminenceContextType | undefined>(undefined);
@@ -158,14 +158,14 @@ export const EminenceProvider: FC<{ children: ReactNode }> = ({ children }) => {
         }, 8000);
       }
 
-      // 1-2 minute hold auto-trigger: 90 seconds (90,000 ms)
+      // 1-minute hold auto-trigger: 60 seconds (60,000 ms)
       stayTimerRef.current = setTimeout(() => {
         if (localStorage.getItem(FEEDBACK_HANDLED_KEY) === 'true') return;
         lockAutoFeedbackForever();
         setFeedbackTriggerReason('duration');
         setFeedbackInitialRating(5);
         setIsFeedbackModalOpen(true);
-      }, 90 * 1000);
+      }, 60 * 1000);
 
       return () => {
         clearAutoFeedbackTimers();
