@@ -1,1 +1,0 @@
-import{b as e,f as t,t as n,u as r,x as i}from"./EminenceSupportPortal-DNatl7u_.js";var a=i(),o=e(),s=t(),c=()=>(0,s.jsx)(n,{onBackToMain:()=>{window.location.href=`./`}});function l(){return(0,s.jsx)(r,{children:(0,s.jsx)(c,{})})}(0,o.createRoot)(document.getElementById(`root`)).render((0,s.jsx)(a.StrictMode,{children:(0,s.jsx)(l,{})}));
