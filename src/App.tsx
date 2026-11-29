@@ -5,6 +5,7 @@ import { EminenceProvider } from './context/EminenceContext';
 import { EminenceNavbar } from './components/eminence/EminenceNavbar';
 import { EminenceHero } from './components/eminence/EminenceHero';
 import { EminenceServices } from './components/eminence/EminenceServices';
+import { EminenceShowcase } from './components/eminence/EminenceShowcase';
 import { EminenceProcess } from './components/eminence/EminenceProcess';
 import { EminenceBrands } from './components/eminence/EminenceBrands';
 import { EminenceAbout } from './components/eminence/EminenceAbout';
@@ -44,6 +45,7 @@ const EminenceMainContent: FC = () => {
       <main className="flex-1 pb-24 md:pb-0">
         <EminenceHero onScrollTo={handleScrollTo} />
         <EminenceServices />
+        <EminenceShowcase />
         <EminenceProcess />
         <EminenceBrands />
         <EminenceAbout />

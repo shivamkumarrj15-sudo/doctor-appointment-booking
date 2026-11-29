@@ -25,7 +25,7 @@ export const EminenceScopes: FC = () => {
       <div className="max-w-6xl mx-auto px-4 sm:px-6">
         <Reveal animation="fade-up">
           <div className="text-center max-w-2xl mx-auto mb-14 space-y-3">
-            <div className="inline-flex items-center space-x-2 px-3.5 py-1 rounded-full bg-white/5 border border-white/10 text-[11px] font-bold uppercase tracking-widest text-zinc-400">
+            <div className="inline-flex items-center space-x-2 px-3.5 py-1 rounded-full bg-white/10 border border-white/15 text-xs font-bold uppercase tracking-widest text-zinc-200">
               <span>Engagement Models (Optional)</span>
             </div>
             <h2 className="text-3xl sm:text-5xl font-black tracking-tight text-white">
@@ -34,7 +34,7 @@ export const EminenceScopes: FC = () => {
                 Scope
               </span>
             </h2>
-            <p className="text-xs sm:text-sm text-zinc-400">
+            <p className="text-sm text-zinc-300">
               Click any plan card to animate &amp; lock it into your Gmail inquiry, or skip straight to &ldquo;Let&apos;s Talk&rdquo; for general information.
             </p>
           </div>
@@ -84,15 +84,15 @@ export const EminenceScopes: FC = () => {
                     </div>
 
                     <h3 className="text-xl font-bold text-white mb-1">{scope.name}</h3>
-                    <div className="text-sm font-mono text-zinc-300 mb-4">{scope.priceTag}</div>
-                    <p className="text-xs text-zinc-400 leading-relaxed mb-6">
+                    <div className="text-sm font-mono text-zinc-200 mb-4">{scope.priceTag}</div>
+                    <p className="text-sm text-zinc-300 leading-relaxed mb-6">
                       {scope.description}
                     </p>
 
-                    <ul className="space-y-2.5 border-t border-white/10 pt-5 mb-6">
+                    <ul className="space-y-2.5 border-t border-white/15 pt-5 mb-6">
                       {scope.deliverables.map((item) => (
-                        <li key={item} className="flex items-start space-x-2.5 text-xs text-zinc-300">
-                          <Check className="w-3.5 h-3.5 text-white shrink-0 mt-0.5" />
+                        <li key={item} className="flex items-start space-x-2.5 text-xs sm:text-sm text-zinc-200">
+                          <Check className="w-3.5 h-3.5 text-emerald-400 shrink-0 mt-0.5" />
                           <span>{item}</span>
                         </li>
                       ))}

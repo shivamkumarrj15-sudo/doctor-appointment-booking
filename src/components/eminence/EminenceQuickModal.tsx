@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import type { FC, FormEvent } from 'react';
 import { X, Send, Mail, Check, Copy, Sparkles } from 'lucide-react';
 import { useEminence } from '../../context/EminenceContext';
@@ -29,6 +29,15 @@ export const EminenceQuickModal: FC = () => {
   const [notes, setNotes] = useState('');
   const [customRecipient, setCustomRecipient] = useState<EminenceEmailAddress['id'] | null>(null);
   const [copied, setCopied] = useState(false);
+
+  useEffect(() => {
+    if (!isQuickModalOpen) return undefined;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') closeQuickModal();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [isQuickModalOpen, closeQuickModal]);
 
   if (!isQuickModalOpen) return null;
 

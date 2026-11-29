@@ -10,6 +10,7 @@ interface EminenceNavbarProps {
 const SECTION_NAV_ITEMS = [
   { id: 'hero', label: 'Home' },
   { id: 'services', label: 'Services' },
+  { id: 'work', label: 'Work' },
   { id: 'about', label: 'About' },
   { id: 'scopes', label: 'Packages' },
   { id: 'reviews', label: 'Reviews' },

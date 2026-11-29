@@ -1,6 +1,6 @@
 import type { FC } from 'react';
-import { Award, Layers, Zap, Quote } from 'lucide-react';
-import { EMINENCE_BRAND } from '../../config/eminenceData';
+import { Award, Layers, Zap, Users } from 'lucide-react';
+import { EMINENCE_BRAND, EMINENCE_LEADERSHIP_PODS } from '../../config/eminenceData';
 import { Reveal } from './Reveal';
 
 export const EminenceAbout: FC = () => {
@@ -70,7 +70,7 @@ export const EminenceAbout: FC = () => {
                         {pillar.icon}
                       </div>
                       <h3 className="text-base font-bold text-white">{pillar.title}</h3>
-                      <p className="text-xs text-zinc-400 leading-relaxed">{pillar.desc}</p>
+                      <p className="text-sm text-zinc-300 leading-relaxed">{pillar.desc}</p>
                     </div>
                   </Reveal>
                 ))}
@@ -79,16 +79,38 @@ export const EminenceAbout: FC = () => {
           </div>
         </Reveal>
 
-        {/* Editorial Quote Block */}
-        <Reveal animation="zoom-in" delayMs={100}>
-          <div className="max-w-3xl mx-auto text-center space-y-4 px-2">
-            <Quote className="w-8 h-8 text-zinc-700 mx-auto" />
-            <blockquote className="text-lg sm:text-2xl font-medium text-zinc-200 leading-relaxed">
-              &ldquo;Working with Eminence redefined our channel trajectory. Their sponsorship pipeline, retention editing, and thumbnail systems turned views into commanding brand authority.&rdquo;
-            </blockquote>
-            <p className="text-xs font-mono uppercase tracking-widest text-zinc-500">
-              — Partner Creator Network • Eminence Roster
-            </p>
+        {/* Dedicated Leadership & Production Pod Structure (Real Team Accountability) */}
+        <Reveal animation="fade-up" delayMs={100}>
+          <div className="rounded-3xl bg-[#0B0B10] border border-white/15 p-6 sm:p-10 space-y-6">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-white/10 pb-5">
+              <div className="space-y-1">
+                <div className="inline-flex items-center space-x-2 text-xs font-bold uppercase tracking-widest text-emerald-400">
+                  <Users className="w-3.5 h-3.5" />
+                  <span>Who Executes Your Work</span>
+                </div>
+                <h3 className="text-2xl sm:text-3xl font-black text-white tracking-tight">
+                  Dedicated In-House Production Pods
+                </h3>
+              </div>
+              <span className="text-xs font-mono text-zinc-300 px-3.5 py-2 rounded-full bg-white/5 border border-white/15 self-start sm:self-auto">
+                Direct Desk: contact@eminence.com
+              </span>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              {EMINENCE_LEADERSHIP_PODS.map((pod) => (
+                <div
+                  key={pod.role}
+                  className="p-5 rounded-2xl bg-black/70 border border-white/10 hover:border-white/25 transition-colors space-y-2"
+                >
+                  <div className="text-[11px] font-mono font-bold uppercase tracking-wider text-zinc-300">
+                    {pod.lead}
+                  </div>
+                  <div className="text-base font-bold text-white">{pod.role}</div>
+                  <p className="text-sm text-zinc-300 leading-relaxed">{pod.detail}</p>
+                </div>
+              ))}
+            </div>
           </div>
         </Reveal>
 
@@ -100,12 +122,12 @@ export const EminenceAbout: FC = () => {
               animation={idx === 0 ? 'fade-left' : 'fade-right'}
               delayMs={idx * 120}
             >
-              <div className="relative rounded-3xl p-8 sm:p-10 bg-zinc-950 border border-white/10 hover:border-white/30 hover:-translate-y-1 transition-all duration-300 overflow-hidden group">
+              <div className="relative rounded-3xl p-8 sm:p-10 bg-[#0B0B10] border border-white/15 hover:border-white/35 hover:-translate-y-1 transition-all duration-300 overflow-hidden group">
                 <div className="absolute -right-8 -bottom-8 w-40 h-40 rounded-full bg-white/[0.04] blur-2xl group-hover:bg-white/[0.1] transition-colors" />
                 <div className="text-5xl sm:text-7xl font-black tracking-tighter text-white mb-3 group-hover:scale-105 origin-left transition-transform duration-300">
                   {stat.value}
                 </div>
-                <p className="text-sm sm:text-base font-medium text-zinc-400">{stat.label}</p>
+                <p className="text-sm sm:text-base font-medium text-zinc-300">{stat.label}</p>
               </div>
             </Reveal>
           ))}

@@ -40,8 +40,8 @@ export const Reveal: FC<RevealProps> = ({
         }
       },
       {
-        threshold: 0.04,
-        rootMargin: '-12px 0px -12px 0px',
+        threshold: 0.01,
+        rootMargin: '40px 0px 40px 0px',
       }
     );
 
@@ -52,17 +52,17 @@ export const Reveal: FC<RevealProps> = ({
   const getHiddenTransform = () => {
     switch (animation) {
       case 'fade-left':
-        return 'opacity-0 -translate-x-8 scale-[0.98]';
+        return 'opacity-20 -translate-x-6 scale-[0.98]';
       case 'fade-right':
-        return 'opacity-0 translate-x-8 scale-[0.98]';
+        return 'opacity-20 translate-x-6 scale-[0.98]';
       case 'zoom-in':
         return hiddenDirection === 'above'
-          ? 'opacity-0 -translate-y-4 scale-95'
-          : 'opacity-0 translate-y-4 scale-95';
+          ? 'opacity-20 -translate-y-4 scale-95'
+          : 'opacity-20 translate-y-4 scale-95';
       default:
         return hiddenDirection === 'above'
-          ? 'opacity-0 -translate-y-8'
-          : 'opacity-0 translate-y-8';
+          ? 'opacity-20 -translate-y-6'
+          : 'opacity-20 translate-y-6';
     }
   };
 

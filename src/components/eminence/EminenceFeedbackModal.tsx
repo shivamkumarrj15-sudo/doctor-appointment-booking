@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import type { FC, FormEvent } from 'react';
 import {
   X,
@@ -278,6 +278,15 @@ export const EminenceFeedbackModal: FC = () => {
     feedbackTriggerReason,
     feedbackInitialRating,
   } = useEminence();
+
+  useEffect(() => {
+    if (!isFeedbackModalOpen) return undefined;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') closeFeedbackModal();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [isFeedbackModalOpen, closeFeedbackModal]);
 
   if (!isFeedbackModalOpen) return null;
 

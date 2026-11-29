@@ -139,17 +139,17 @@ export const EminenceFeedback: FC = () => {
                         )}
                       </div>
 
-                      <p className="text-xs sm:text-sm text-zinc-200 leading-relaxed line-clamp-4">
+                      <p className="text-sm text-zinc-200 leading-relaxed line-clamp-4">
                         &ldquo;{fb.message}&rdquo;
                       </p>
                     </div>
 
-                    <div className="pt-4 mt-4 border-t border-white/10 flex items-center justify-between">
+                    <div className="pt-4 mt-4 border-t border-white/15 flex items-center justify-between">
                       <div>
                         <div className="text-xs font-bold text-white">{fb.name}</div>
-                        <div className="text-[11px] text-zinc-500">{fb.brandOrRole}</div>
+                        <div className="text-xs text-zinc-300">{fb.brandOrRole}</div>
                       </div>
-                      <span className="text-[10px] font-mono text-zinc-400 px-2 py-0.5 rounded bg-white/5 border border-white/10">
+                      <span className="text-[10px] font-mono text-zinc-300 px-2 py-0.5 rounded bg-white/10 border border-white/15">
                         {fb.serviceTag}
                       </span>
                     </div>
@@ -159,40 +159,6 @@ export const EminenceFeedback: FC = () => {
             </div>
           </div>
         </Reveal>
-
-        {/* Detailed Recent Feedback Cards Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-10">
-          {feedbacks.slice(0, 3).map((fb, idx) => (
-            <Reveal key={fb.id} animation="fade-up" delayMs={idx * 100}>
-              <div
-                className={`h-full p-6 rounded-3xl border transition-all flex flex-col justify-between ${
-                  fb.id === lastAddedFeedbackId
-                    ? 'bg-zinc-900 border-white shadow-[0_0_30px_rgba(255,255,255,0.12)] animate-select-pop'
-                    : 'bg-zinc-950 border-white/10 hover:border-white/25'
-                }`}
-              >
-                <div className="space-y-3">
-                  <div className="flex items-center justify-between">
-                    <span className="text-xs font-bold text-white">{fb.name}</span>
-                    <span className="text-xs font-mono text-amber-400 font-bold">
-                      {fb.rating}.0 ★
-                    </span>
-                  </div>
-                  <p className="text-xs text-zinc-300 leading-relaxed">{fb.message}</p>
-                </div>
-                <div className="pt-4 mt-4 border-t border-white/5 flex items-center justify-between text-[11px] text-zinc-500">
-                  <span>{fb.brandOrRole}</span>
-                  <span>
-                    {new Date(fb.createdAt).toLocaleDateString('en-US', {
-                      month: 'short',
-                      day: 'numeric',
-                    })}
-                  </span>
-                </div>
-              </div>
-            </Reveal>
-          ))}
-        </div>
 
         {/* Dedicated Bottom Quick Rating Bar ("Give Feedback Manually") */}
         <Reveal animation="fade-up" delayMs={150}>

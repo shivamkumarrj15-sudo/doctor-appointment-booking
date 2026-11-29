@@ -54,7 +54,7 @@ export const EminenceHero: FC<EminenceHeroProps> = ({ onScrollTo }) => {
 
         {/* Mission Subheading */}
         <p
-          className="max-w-2xl mx-auto text-sm sm:text-lg text-zinc-400 leading-relaxed font-normal opacity-0 animate-fade-up"
+          className="max-w-2xl mx-auto text-base sm:text-lg text-zinc-300 leading-relaxed font-normal opacity-0 animate-fade-up"
           style={{ animationDelay: '340ms' }}
         >
           We architect bespoke digital solutions for high-tier creators, brands, and modern media ventures — transforming concepts into commanding creative authority.
@@ -123,11 +123,11 @@ export const EminenceHero: FC<EminenceHeroProps> = ({ onScrollTo }) => {
                   </div>
                   <span className="h-4 w-px bg-white/15" />
                   <div className="text-left">
-                    <div className="text-[11px] font-bold text-white leading-tight">
-                      Trusted by {feedbackMetrics.totalReviews}+ Partners
+                    <div className="text-xs font-bold text-white leading-tight">
+                      Trusted by 80+ Creators &amp; Brands
                     </div>
-                    <div className="text-[10px] text-zinc-400">
-                      {feedbackMetrics.recommendPercentage}% Recommend Eminence
+                    <div className="text-[11px] text-zinc-300">
+                      {feedbackMetrics.totalReviews} Verified Reviews • {feedbackMetrics.recommendPercentage}% Recommend
                     </div>
                   </div>
                 </button>

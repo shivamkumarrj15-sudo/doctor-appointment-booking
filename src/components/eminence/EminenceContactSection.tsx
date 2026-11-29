@@ -28,6 +28,7 @@ export const EminenceContactSection: FC = () => {
     setSelectedScope,
     selectedProblemId,
     setSelectedProblemId,
+    openQuickModal,
   } = useEminence();
 
   const [name, setName] = useState('');
@@ -96,14 +97,14 @@ export const EminenceContactSection: FC = () => {
                 </span>
               </h2>
 
-              <p className="text-sm text-zinc-400 leading-relaxed max-w-md">
+              <p className="text-sm sm:text-base text-zinc-300 leading-relaxed max-w-md">
                 Enter your name &amp; email (all details optional) — we automatically capture every service or scope you picked on the website and open a ready-to-send email straight inside your Gmail.
               </p>
             </div>
 
             {/* Strictly 2 Official Eminence Business Emails */}
             <div className="space-y-2.5">
-              <p className="text-[11px] font-bold uppercase tracking-widest text-zinc-500">
+              <p className="text-xs font-bold uppercase tracking-widest text-zinc-300">
                 Official Agency Channels (Click to Select)
               </p>
               <div className="grid grid-cols-1 gap-2.5">
@@ -116,19 +117,19 @@ export const EminenceContactSection: FC = () => {
                       onClick={() => setCustomRecipient(item.id)}
                       className={`w-full text-left px-4 py-3.5 rounded-2xl border transition-all flex items-center justify-between cursor-pointer ${
                         isTarget
-                          ? 'bg-zinc-900 border-white text-white shadow-lg shadow-white/5'
-                          : 'bg-zinc-950/90 border-white/10 text-zinc-400 hover:border-white/30 hover:text-white'
+                          ? 'bg-[#12121A] border-white text-white shadow-lg shadow-white/5'
+                          : 'bg-[#0B0B10] border-white/15 text-zinc-300 hover:border-white/35 hover:text-white'
                       }`}
                     >
                       <div className="min-w-0">
                         <div className="text-xs font-mono font-bold text-white truncate">
                           {item.email}
                         </div>
-                        <div className="text-[11px] text-zinc-500 truncate mt-0.5">{item.role}</div>
+                        <div className="text-xs text-zinc-400 truncate mt-0.5">{item.role}</div>
                       </div>
                       <span
                         className={`text-[10px] px-2.5 py-0.5 rounded-full font-bold shrink-0 ml-2 ${
-                          isTarget ? 'bg-white text-black' : 'bg-white/5 text-zinc-400'
+                          isTarget ? 'bg-white text-black' : 'bg-white/10 text-zinc-300'
                         }`}
                       >
                         {isTarget ? 'Active To' : 'Select'}
@@ -138,16 +139,17 @@ export const EminenceContactSection: FC = () => {
                 })}
               </div>
 
-              <a
-                href="./support.html"
-                className="mt-3 w-full px-4 py-3 rounded-2xl bg-white/5 hover:bg-white/10 border border-white/15 text-xs font-semibold text-zinc-200 flex items-center justify-between transition-all"
+              <button
+                type="button"
+                onClick={() => openQuickModal('support')}
+                className="mt-3 w-full px-4 py-3 rounded-2xl bg-[#0B0B10] hover:bg-white/10 border border-white/15 text-xs font-semibold text-zinc-200 flex items-center justify-between transition-all cursor-pointer"
               >
                 <span className="flex items-center space-x-2">
-                  <LifeBuoy className="w-4 h-4 text-white" />
-                  <span>Open Dedicated Customer Support Portal</span>
+                  <LifeBuoy className="w-4 h-4 text-emerald-400" />
+                  <span>Priority Email Support Desk (support@eminence.com)</span>
                 </span>
                 <ExternalLink className="w-3.5 h-3.5" />
-              </a>
+              </button>
             </div>
           </div>
 
@@ -155,7 +157,7 @@ export const EminenceContactSection: FC = () => {
           <div className="lg:col-span-7">
             <form
               onSubmit={handleOpenGmail}
-              className="rounded-3xl bg-zinc-950 border border-white/15 p-6 sm:p-8 shadow-2xl space-y-5"
+              className="rounded-3xl bg-[#0B0B10] border border-white/15 p-6 sm:p-8 shadow-2xl space-y-5"
             >
               {/* Auto-Captured Website Selections Summary */}
               <div className="p-4 rounded-2xl bg-black/70 border border-white/10 space-y-3">

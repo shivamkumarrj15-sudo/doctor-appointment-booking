@@ -94,7 +94,7 @@ export const EminenceFooter: FC<EminenceFooterProps> = ({ onNavigateSection }) =
             </h4>
             <ul className="space-y-2.5 text-xs">
               {EMINENCE_EMAILS.map((item) => (
-                <li key={item.id} className="p-3 rounded-2xl bg-zinc-950 border border-white/10">
+                <li key={item.id} className="p-3 rounded-2xl bg-[#0B0B10] border border-white/15">
                   <div className="flex items-center justify-between">
                     <a
                       href={`https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(item.email)}`}
@@ -105,16 +105,16 @@ export const EminenceFooter: FC<EminenceFooterProps> = ({ onNavigateSection }) =
                       <span>{item.email}</span>
                       <ArrowUpRight className="w-3 h-3" />
                     </a>
-                    <span className="text-[10px] text-zinc-500">{item.role}</span>
+                    <span className="text-[11px] text-zinc-300">{item.role}</span>
                   </div>
-                  <p className="text-[11px] text-zinc-500 mt-1">{item.description}</p>
+                  <p className="text-xs text-zinc-400 mt-1">{item.description}</p>
                 </li>
               ))}
             </ul>
           </div>
         </div>
 
-        <div className="pt-6 flex flex-col sm:flex-row items-center justify-between text-[11px] text-zinc-500 gap-3">
+        <div className="pt-6 flex flex-col sm:flex-row items-center justify-between text-xs text-zinc-400 gap-3">
           <span>© {CURRENT_YEAR} Eminence. House of New Generation of Influence.</span>
           <div className="flex items-center space-x-4">
             <button

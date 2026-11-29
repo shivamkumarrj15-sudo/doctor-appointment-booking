@@ -44,7 +44,7 @@ export const EminenceServices: FC = () => {
         <Reveal animation="fade-up">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-14">
             <div className="space-y-3">
-              <div className="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-white/5 border border-white/10 text-[11px] font-semibold uppercase tracking-widest text-zinc-400">
+              <div className="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-white/10 border border-white/15 text-xs font-semibold uppercase tracking-widest text-zinc-200">
                 <span>Our Core Services</span>
               </div>
               <h2 className="text-3xl sm:text-5xl font-black tracking-tight text-white">
@@ -56,7 +56,7 @@ export const EminenceServices: FC = () => {
             </div>
 
             <div className="flex flex-col sm:flex-row sm:items-center gap-3">
-              <p className="text-xs sm:text-sm text-zinc-400 max-w-xs">
+              <p className="text-sm text-zinc-300 max-w-xs">
                 Click any service below to automatically pre-load it into your Gmail inquiry — zero typing needed.
               </p>
               <button
@@ -92,8 +92,8 @@ export const EminenceServices: FC = () => {
                     isPop ? 'animate-select-pop' : ''
                   } ${
                     isSelected
-                      ? 'bg-zinc-900/95 border-white shadow-[0_0_40px_rgba(255,255,255,0.14)] -translate-y-1'
-                      : 'bg-zinc-950/90 border-white/10 hover:border-white/30 hover:bg-zinc-900/60 hover:-translate-y-1'
+                      ? 'bg-[#12121A] border-white shadow-[0_0_40px_rgba(255,255,255,0.16)] -translate-y-1'
+                      : 'bg-[#0B0B10] border-white/15 hover:border-white/35 hover:bg-[#101016] hover:-translate-y-1'
                   }`}
                 >
                   {/* Top highlight shimmer */}
@@ -117,7 +117,7 @@ export const EminenceServices: FC = () => {
                         <ServiceIcon icon={service.icon} />
                       </div>
                       <div>
-                        <span className="text-[10px] font-mono uppercase tracking-widest text-zinc-500">
+                        <span className="text-[11px] font-mono uppercase tracking-widest text-zinc-300">
                           0{idx + 1} / {service.shortTag}
                         </span>
                         <h3 className="text-xl font-bold text-white">{service.title}</h3>
@@ -129,7 +129,7 @@ export const EminenceServices: FC = () => {
                       className={`px-3 py-1 rounded-full text-[11px] font-bold flex items-center space-x-1 transition-all ${
                         isSelected
                           ? 'bg-white text-black shadow-md'
-                          : 'bg-white/5 text-zinc-400 border border-white/10 group-hover:text-white'
+                          : 'bg-white/10 text-zinc-200 border border-white/15 group-hover:text-white'
                       }`}
                     >
                       {isSelected ? (
@@ -146,14 +146,14 @@ export const EminenceServices: FC = () => {
                     </span>
                   </div>
 
-                  <p className="text-sm text-zinc-400 leading-relaxed mb-6">
+                  <p className="text-sm text-zinc-300 leading-relaxed mb-6">
                     {service.description}
                   </p>
 
-                  <ul className="space-y-2 border-t border-white/10 pt-5">
+                  <ul className="space-y-2 border-t border-white/15 pt-5">
                     {service.highlights.map((item) => (
-                      <li key={item} className="flex items-center space-x-2.5 text-xs text-zinc-300">
-                        <span className="w-1.5 h-1.5 rounded-full bg-white/70 shrink-0" />
+                      <li key={item} className="flex items-center space-x-2.5 text-xs sm:text-sm text-zinc-200">
+                        <span className="w-1.5 h-1.5 rounded-full bg-white/80 shrink-0" />
                         <span>{item}</span>
                       </li>
                     ))}

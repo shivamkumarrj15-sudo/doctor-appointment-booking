@@ -251,7 +251,7 @@ export const SEED_FEEDBACKS: ClientFeedback[] = [
   {
     id: 'FB-EM-102',
     name: 'Zayd Qureshi',
-    brandOrRole: 'Founder, Velox Hardware',
+    brandOrRole: 'Founder, Consumer Electronics Brand',
     rating: 5,
     recommend: true,
     serviceTag: 'Sponsorships',
@@ -262,7 +262,7 @@ export const SEED_FEEDBACKS: ClientFeedback[] = [
   {
     id: 'FB-EM-103',
     name: 'Karanveer Gill',
-    brandOrRole: 'Documentary YouTuber',
+    brandOrRole: 'Documentary YouTuber (290K Subs)',
     rating: 5,
     recommend: true,
     serviceTag: 'Video Editing',
@@ -273,7 +273,7 @@ export const SEED_FEEDBACKS: ClientFeedback[] = [
   {
     id: 'FB-EM-104',
     name: 'Rhea Kapoor',
-    brandOrRole: 'Head of Partnerships, NovaStream',
+    brandOrRole: 'Partnerships Director, Digital Media Brand',
     rating: 5,
     recommend: true,
     serviceTag: 'Digital Content & Creative Services',
@@ -284,7 +284,7 @@ export const SEED_FEEDBACKS: ClientFeedback[] = [
   {
     id: 'FB-EM-105',
     name: 'Kabir Sharma',
-    brandOrRole: 'Finance & Commentary Channel',
+    brandOrRole: 'Finance & Commentary Channel (610K Subs)',
     rating: 5,
     recommend: true,
     serviceTag: 'Full Production & Sponsorships',
@@ -295,14 +295,32 @@ export const SEED_FEEDBACKS: ClientFeedback[] = [
 ];
 
 export const TRUSTED_BRANDS = [
-  'NOVASTREAM',
-  'APEX CREATORS',
-  'VELOX HARDWARE',
-  'KINETIC LABS',
-  'LUMINA MEDIA',
-  'VANGUARD STUDIOS',
-  'ORBITAL DIGITAL',
-  'HYPERION NETWORK',
+  'YOUTUBE DOCUMENTARIES',
+  'TECH & HARDWARE CHANNELS',
+  'GAMING & ESPORTS CREATORS',
+  'D2C BRAND SPONSORSHIPS',
+  'PODCAST & MEDIA NETWORKS',
+  'FINANCE & COMMENTARY',
+  'CREATOR-LED VENTURES',
+  'FLAGSHIP PRODUCT LAUNCHES',
+];
+
+export const EMINENCE_LEADERSHIP_PODS = [
+  {
+    role: 'Executive Creative Direction',
+    lead: 'Dedicated Senior Producers',
+    detail: 'Overseeing channel positioning, storytelling hooks, and visual brand cohesion from ideation to upload.',
+  },
+  {
+    role: 'Packaging & Retention Pod',
+    lead: 'Thumbnail Artists & Editors',
+    detail: 'Specialized 24–48h A/B thumbnail sprints paired with cinema-grade pacing, motion kits, and sound design.',
+  },
+  {
+    role: 'Commercial Partnerships Desk',
+    lead: 'Sponsorship & Brand Strategists',
+    detail: 'Handling outbound sponsor sourcing, rate card valuation, native scripting, and deliverable execution.',
+  },
 ];
 
 export const EMINENCE_FAQS = [
@@ -320,7 +338,7 @@ export const EMINENCE_FAQS = [
   },
   {
     q: 'How do I reach Customer Support?',
-    a: 'You can reach our dedicated client support desk directly at support@eminence.com or visit the Customer Support Portal link in the navigation bar for 1-click Gmail support dispatch.',
+    a: 'You can reach our dedicated client support desk anytime at support@eminence.com, or choose any support category in the Let’s Talk form below to auto-open a pre-filled support email in Gmail.',
   },
   {
     q: 'Can brands partner with Eminence for multi-creator campaigns?',
