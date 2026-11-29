@@ -15,6 +15,7 @@ export const EminenceNavbar: FC<EminenceNavbarProps> = ({ onNavigateSection }) =
     { id: 'services', label: 'Services' },
     { id: 'about', label: 'About' },
     { id: 'scopes', label: 'Packages' },
+    { id: 'reviews', label: 'Reviews' },
     { id: 'faq', label: 'FAQ' },
     { id: 'contact', label: 'Contact' },
   ];

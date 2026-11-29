@@ -7,10 +7,12 @@ import { EminenceServices } from './components/eminence/EminenceServices';
 import { EminenceBrands } from './components/eminence/EminenceBrands';
 import { EminenceAbout } from './components/eminence/EminenceAbout';
 import { EminenceScopes } from './components/eminence/EminenceScopes';
+import { EminenceFeedback } from './components/eminence/EminenceFeedback';
 import { EminenceFaq } from './components/eminence/EminenceFaq';
 import { EminenceContactSection } from './components/eminence/EminenceContactSection';
 import { EminenceFooter } from './components/eminence/EminenceFooter';
 import { EminenceQuickModal } from './components/eminence/EminenceQuickModal';
+import { EminenceFeedbackModal } from './components/eminence/EminenceFeedbackModal';
 import { EminenceSupportPortal } from './components/eminence/EminenceSupportPortal';
 import { getInitialPortal } from './utils/portalRouting';
 
@@ -47,6 +49,7 @@ const EminenceMainContent: FC = () => {
         <EminenceBrands />
         <EminenceAbout />
         <EminenceScopes />
+        <EminenceFeedback />
         <EminenceFaq />
         <EminenceContactSection />
       </main>
@@ -54,13 +57,14 @@ const EminenceMainContent: FC = () => {
       <EminenceFooter onNavigateSection={handleScrollTo} />
 
       <EminenceQuickModal />
+      <EminenceFeedbackModal />
 
       {/* Mobile Sticky Bottom Quick Action Bar (Easy Access) */}
       <div className="sm:hidden fixed bottom-0 inset-x-0 z-40 px-3 py-2.5 bg-zinc-950/95 backdrop-blur-xl border-t border-white/15 flex items-center gap-2">
         <button
           type="button"
           onClick={() => openQuickModal('inquiry')}
-          className="flex-1 py-2.5 px-3 rounded-full bg-white text-black font-black text-xs flex items-center justify-center space-x-1.5 cursor-pointer"
+          className="flex-1 py-2.5 px-3 rounded-full bg-white text-black font-black text-xs flex items-center justify-center space-x-1.5 cursor-pointer active:scale-95 transition-transform"
         >
           <Mail className="w-3.5 h-3.5" />
           <span>

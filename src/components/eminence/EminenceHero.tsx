@@ -1,5 +1,5 @@
 import type { FC } from 'react';
-import { ArrowRight, Mail, Sparkles, CheckCircle2, Play } from 'lucide-react';
+import { ArrowRight, Mail, Sparkles, CheckCircle2, Star } from 'lucide-react';
 import { EMINENCE_BRAND } from '../../config/eminenceData';
 import { useEminence } from '../../context/EminenceContext';
 
@@ -8,7 +8,7 @@ interface EminenceHeroProps {
 }
 
 export const EminenceHero: FC<EminenceHeroProps> = ({ onScrollTo }) => {
-  const { openQuickModal, selectedServices } = useEminence();
+  const { openQuickModal, selectedServices, feedbackMetrics } = useEminence();
 
   return (
     <section
@@ -47,7 +47,7 @@ export const EminenceHero: FC<EminenceHeroProps> = ({ onScrollTo }) => {
           <button
             type="button"
             onClick={() => openQuickModal('inquiry')}
-            className="w-full sm:w-auto px-7 py-3.5 rounded-full bg-white text-black font-bold text-sm hover:bg-zinc-200 transition-all shadow-[0_0_30px_rgba(255,255,255,0.2)] flex items-center justify-center space-x-2 cursor-pointer group"
+            className="w-full sm:w-auto px-7 py-3.5 rounded-full bg-white text-black font-bold text-sm hover:bg-zinc-200 transition-all active:scale-95 shadow-[0_0_30px_rgba(255,255,255,0.2)] flex items-center justify-center space-x-2 cursor-pointer group"
           >
             <Mail className="w-4 h-4" />
             <span>
@@ -61,61 +61,62 @@ export const EminenceHero: FC<EminenceHeroProps> = ({ onScrollTo }) => {
           <button
             type="button"
             onClick={() => onScrollTo('services')}
-            className="w-full sm:w-auto px-7 py-3.5 rounded-full bg-zinc-900/90 text-white border border-white/15 hover:border-white/35 hover:bg-zinc-800/80 font-semibold text-sm transition-all flex items-center justify-center space-x-2 cursor-pointer"
+            className="w-full sm:w-auto px-7 py-3.5 rounded-full bg-zinc-900/90 text-white border border-white/15 hover:border-white/35 hover:bg-zinc-800/80 active:scale-95 font-semibold text-sm transition-all flex items-center justify-center space-x-2 cursor-pointer"
           >
             <span>Explore Capabilities</span>
           </button>
         </div>
 
-        {/* Hero Visual Showcase Card (SychnoX Studio Aesthetic) */}
-        <div className="pt-8 sm:pt-12 animate-fade-up">
-          <div className="relative max-w-4xl mx-auto rounded-3xl border border-white/12 bg-gradient-to-b from-zinc-900/70 to-zinc-950/95 p-5 sm:p-8 shadow-2xl overflow-hidden group">
-            <div className="absolute top-0 inset-x-0 h-px bg-gradient-to-r from-transparent via-white/40 to-transparent" />
-            <div className="absolute -right-24 -top-24 w-64 h-64 rounded-full bg-white/[0.04] blur-3xl group-hover:bg-white/[0.08] transition-colors duration-700" />
+        {/* Hero Animated Studio Photo & Command Stage (SychnoX Inspired) */}
+        <div className="pt-6 sm:pt-10 animate-fade-up">
+          <div className="relative max-w-4xl mx-auto rounded-3xl border border-white/15 bg-zinc-950 overflow-hidden shadow-2xl group">
+            <div className="relative h-64 sm:h-96 overflow-hidden">
+              <img
+                src="./images/hero-agency.jpg"
+                alt="Eminence creative strategists collaborating in studio"
+                className="w-full h-full object-cover object-center animate-ken-burns opacity-85 group-hover:opacity-95 transition-opacity duration-700"
+              />
+              {/* Seamless vignette gradient blending photo into obsidian UI */}
+              <div className="absolute inset-0 bg-gradient-to-t from-[#050507] via-[#050507]/35 to-transparent" />
+              <div className="absolute inset-0 bg-gradient-to-r from-[#050507]/60 via-transparent to-[#050507]/60" />
 
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6 items-center text-left">
-              {/* Left Creator Authority Card */}
-              <div className="md:col-span-2 space-y-4">
-                <div className="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-white/10 text-[11px] font-semibold text-zinc-200">
-                  <span className="w-2 h-2 rounded-full bg-emerald-400 animate-ping" />
-                  <span>Full-Spectrum Creator &amp; Brand Production</span>
-                </div>
-                <h2 className="text-xl sm:text-2xl font-bold text-white leading-snug">
-                  Sponsorships, Conversion Thumbnails, Retention Editing &amp; Creative Systems under one roof.
-                </h2>
-                <div className="flex flex-wrap gap-2 pt-1">
-                  {['Sponsorships', 'Thumbnail Design', 'Video Editing', 'Digital Creative'].map((tag) => (
-                    <span
-                      key={tag}
-                      className="px-3 py-1 rounded-full bg-black/60 border border-white/10 text-xs text-zinc-300 flex items-center space-x-1.5"
-                    >
-                      <CheckCircle2 className="w-3 h-3 text-white" />
-                      <span>{tag}</span>
-                    </span>
-                  ))}
-                </div>
-              </div>
+              {/* Top Glowing Edge */}
+              <div className="absolute top-0 inset-x-0 h-px bg-gradient-to-r from-transparent via-white/50 to-transparent" />
 
-              {/* Right Kinetic Metric Pill */}
-              <div className="p-5 rounded-2xl bg-black/70 border border-white/10 space-y-3 animate-float">
-                <div className="flex items-center justify-between">
-                  <span className="text-[11px] uppercase tracking-widest text-zinc-500 font-bold">
-                    Agency Output
+              {/* Overlaid Floating Kinetic Rating Pill */}
+              <button
+                type="button"
+                onClick={() => onScrollTo('reviews')}
+                className="absolute bottom-4 left-4 sm:bottom-6 sm:left-6 px-4 py-2.5 rounded-2xl bg-zinc-950/85 backdrop-blur-xl border border-white/20 flex items-center space-x-3 shadow-2xl animate-float cursor-pointer hover:border-white/40 transition-colors"
+              >
+                <div className="flex items-center space-x-1 text-amber-400">
+                  <Star className="w-4 h-4 fill-amber-400" />
+                  <span className="text-sm font-black text-white">
+                    {feedbackMetrics.averageRating}
                   </span>
-                  <div className="w-7 h-7 rounded-full bg-white text-black flex items-center justify-center">
-                    <Play className="w-3 h-3 fill-black ml-0.5" />
+                </div>
+                <span className="h-4 w-px bg-white/15" />
+                <div className="text-left">
+                  <div className="text-[11px] font-bold text-white leading-tight">
+                    Trusted by {feedbackMetrics.totalReviews}+ Partners
+                  </div>
+                  <div className="text-[10px] text-zinc-400">
+                    {feedbackMetrics.recommendPercentage}% Recommend Eminence
                   </div>
                 </div>
-                <div>
-                  <div className="text-3xl font-black text-white">1M+</div>
-                  <p className="text-xs text-zinc-400 mt-0.5">
-                    Monthly creator &amp; sponsor impressions engineered
-                  </p>
-                </div>
-                <div className="pt-2 border-t border-white/10 flex items-center justify-between text-[11px] text-zinc-400">
-                  <span>80+ Ventures</span>
-                  <span className="text-emerald-400 font-semibold">Active Desk</span>
-                </div>
+              </button>
+
+              {/* Overlaid Tag Chips */}
+              <div className="hidden sm:flex absolute bottom-6 right-6 flex-wrap gap-1.5 justify-end">
+                {['Sponsorships', 'Thumbnails', 'Video Editing', 'Creative'].map((tag) => (
+                  <span
+                    key={tag}
+                    className="px-3 py-1.5 rounded-full bg-zinc-950/85 backdrop-blur-md border border-white/15 text-[11px] font-semibold text-zinc-200 flex items-center space-x-1.5"
+                  >
+                    <CheckCircle2 className="w-3 h-3 text-white" />
+                    <span>{tag}</span>
+                  </span>
+                ))}
               </div>
             </div>
           </div>

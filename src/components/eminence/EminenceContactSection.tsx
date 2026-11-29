@@ -18,6 +18,7 @@ import {
 import type { EminenceEmailAddress } from '../../config/eminenceData';
 import { useEminence } from '../../context/EminenceContext';
 import { buildEminenceEmailUrls } from '../../utils/eminenceEmail';
+import { Reveal } from './Reveal';
 
 export const EminenceContactSection: FC = () => {
   const {
@@ -77,7 +78,8 @@ export const EminenceContactSection: FC = () => {
       <div className="absolute -bottom-32 right-0 w-[520px] h-[360px] rounded-full bg-white/[0.04] blur-[120px] pointer-events-none" />
 
       <div className="max-w-6xl mx-auto px-4 sm:px-6 relative z-10">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
+        <Reveal animation="fade-up">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
           {/* Left Column: SychnoX Giant "Let's Talk!" + 5 Custom Email Directory */}
           <div className="lg:col-span-5 space-y-8">
             <div className="space-y-4">
@@ -328,7 +330,8 @@ export const EminenceContactSection: FC = () => {
               </div>
             </form>
           </div>
-        </div>
+          </div>
+        </Reveal>
       </div>
     </section>
   );

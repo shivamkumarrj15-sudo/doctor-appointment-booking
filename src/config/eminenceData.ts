@@ -31,6 +31,18 @@ export interface EminenceProblemOption {
   defaultSubjectPrefix: string;
 }
 
+export interface ClientFeedback {
+  id: string;
+  name: string;
+  brandOrRole: string;
+  rating: number; // 1 to 5
+  recommend: boolean;
+  serviceTag: string;
+  message: string;
+  createdAt: string;
+  isNew?: boolean;
+}
+
 export const EMINENCE_BRAND = {
   name: 'Eminence',
   tagline: 'House of New Generation of Influence',
@@ -233,10 +245,68 @@ export const EMINENCE_PROBLEM_OPTIONS: EminenceProblemOption[] = [
   },
 ];
 
+export const SEED_FEEDBACKS: ClientFeedback[] = [
+  {
+    id: 'FB-EM-101',
+    name: 'Aarav Mehta',
+    brandOrRole: 'Gaming & Tech Creator (420K Subs)',
+    rating: 5,
+    recommend: true,
+    serviceTag: 'Thumbnail Design & Video Editing',
+    message:
+      'Our average CTR jumped from 4.8% to 9.3% within three uploads. The pacing and bespoke visual packaging look straight out of a flagship studio.',
+    createdAt: '2026-11-24T10:30:00.000Z',
+  },
+  {
+    id: 'FB-EM-102',
+    name: 'Zayd Qureshi',
+    brandOrRole: 'Founder, Velox Hardware',
+    rating: 5,
+    recommend: true,
+    serviceTag: 'Sponsorships',
+    message:
+      'Eminence handled every brand integration across six creators seamlessly. Clear rate negotiation, zero communication lag, and strong ROI.',
+    createdAt: '2026-11-25T14:15:00.000Z',
+  },
+  {
+    id: 'FB-EM-103',
+    name: 'Karanveer Gill',
+    brandOrRole: 'Documentary YouTuber',
+    rating: 5,
+    recommend: true,
+    serviceTag: 'Video Editing',
+    message:
+      'Their sound design and retention hooks kept 64% average view duration on a 28-minute documentary. Best post-production team we have worked with.',
+    createdAt: '2026-11-26T18:40:00.000Z',
+  },
+  {
+    id: 'FB-EM-104',
+    name: 'Rhea Kapoor',
+    brandOrRole: 'Head of Partnerships, NovaStream',
+    rating: 5,
+    recommend: true,
+    serviceTag: 'Digital Content & Creative Services',
+    message:
+      'From custom motion kits to creator launch assets, Totem and Ghazi delivered commanding creative authority ahead of schedule.',
+    createdAt: '2026-11-27T09:20:00.000Z',
+  },
+  {
+    id: 'FB-EM-105',
+    name: 'Kabir Sharma',
+    brandOrRole: 'Finance & Commentary Channel',
+    rating: 5,
+    recommend: true,
+    serviceTag: 'Full Production & Sponsorships',
+    message:
+      'Switched to Eminence for complete management—two brand deals closed in month one and consistent 5/5 creative execution.',
+    createdAt: '2026-11-28T16:05:00.000Z',
+  },
+];
+
 export const TRUSTED_BRANDS = [
   'NOVASTREAM',
   'APEX CREATORS',
-  'VELOX GAMING',
+  'VELOX HARDWARE',
   'KINETIC LABS',
   'LUMINA MEDIA',
   'VANGUARD STUDIOS',

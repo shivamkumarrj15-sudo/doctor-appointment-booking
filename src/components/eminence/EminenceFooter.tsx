@@ -1,12 +1,18 @@
 import type { FC } from 'react';
-import { Mail, LifeBuoy, ArrowUpRight } from 'lucide-react';
+import { Mail, LifeBuoy, ArrowUpRight, FileSpreadsheet } from 'lucide-react';
 import { EMINENCE_BRAND, EMINENCE_EMAILS } from '../../config/eminenceData';
+import { useEminence } from '../../context/EminenceContext';
+import { exportFeedbackToExcel } from '../../utils/feedbackExcel';
 
 interface EminenceFooterProps {
   onNavigateSection: (id: string) => void;
 }
 
+const CURRENT_YEAR = new Date().getFullYear();
+
 export const EminenceFooter: FC<EminenceFooterProps> = ({ onNavigateSection }) => {
+  const { feedbacks } = useEminence();
+
   return (
     <footer className="bg-[#050507] border-t border-white/10 pt-16 pb-10 text-zinc-400">
       <div className="max-w-6xl mx-auto px-4 sm:px-6">
@@ -63,6 +69,7 @@ export const EminenceFooter: FC<EminenceFooterProps> = ({ onNavigateSection }) =
                 { id: 'services', label: 'Core Services' },
                 { id: 'about', label: 'About Eminence' },
                 { id: 'scopes', label: 'Packages' },
+                { id: 'reviews', label: 'Client Reviews' },
                 { id: 'faq', label: 'FAQ' },
                 { id: 'contact', label: "Let's Talk" },
               ].map((link) => (
@@ -104,13 +111,23 @@ export const EminenceFooter: FC<EminenceFooterProps> = ({ onNavigateSection }) =
         </div>
 
         <div className="pt-6 flex flex-col sm:flex-row items-center justify-between text-[11px] text-zinc-500 gap-3">
-          <span>© {new Date().getFullYear()} Eminence. House of New Generation of Influence.</span>
-          <a
-            href="./support.html"
-            className="text-zinc-300 hover:text-white underline"
-          >
-            Open Dedicated Customer Support Portal →
-          </a>
+          <span>© {CURRENT_YEAR} Eminence. House of New Generation of Influence.</span>
+          <div className="flex items-center space-x-4">
+            <button
+              type="button"
+              onClick={() => exportFeedbackToExcel(feedbacks)}
+              className="text-zinc-400 hover:text-white flex items-center space-x-1 cursor-pointer transition-colors"
+            >
+              <FileSpreadsheet className="w-3.5 h-3.5 text-emerald-400" />
+              <span>Feedback Report (.xls)</span>
+            </button>
+            <a
+              href="./support.html"
+              className="text-zinc-300 hover:text-white underline"
+            >
+              Customer Support Portal →
+            </a>
+          </div>
         </div>
       </div>
     </footer>
