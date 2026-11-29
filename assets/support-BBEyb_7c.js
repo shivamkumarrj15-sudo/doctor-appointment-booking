@@ -1,1 +1,0 @@
-import{S as e,a as t,r as n,t as r,x as i}from"./EminenceSupportPortal-B_graWSN.js";var a=e(),o=i(),s=t(),c=()=>(0,s.jsx)(r,{onBackToMain:()=>{window.location.href=`./`}});function l(){return(0,s.jsx)(n,{children:(0,s.jsx)(c,{})})}(0,o.createRoot)(document.getElementById(`root`)).render((0,s.jsx)(a.StrictMode,{children:(0,s.jsx)(l,{})}));
