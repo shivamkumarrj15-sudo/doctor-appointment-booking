@@ -11,8 +11,8 @@ interface RevealProps {
 }
 
 /**
- * Scroll-reveal wrapper powered by IntersectionObserver.
- * Animates elements smoothly into view as the visitor scrolls down the page.
+ * Bidirectional scroll-reveal wrapper powered by IntersectionObserver.
+ * Animates smoothly both when scrolling DOWN into view and scrolling UP (reverse) back into view.
  */
 export const Reveal: FC<RevealProps> = ({
   children,
@@ -22,6 +22,7 @@ export const Reveal: FC<RevealProps> = ({
 }) => {
   const ref = useRef<HTMLDivElement>(null);
   const [isVisible, setIsVisible] = useState(false);
+  const [hiddenDirection, setHiddenDirection] = useState<'below' | 'above'>('below');
 
   useEffect(() => {
     const el = ref.current;
@@ -31,12 +32,16 @@ export const Reveal: FC<RevealProps> = ({
       ([entry]) => {
         if (entry.isIntersecting) {
           setIsVisible(true);
-          observer.unobserve(entry.target);
+        } else {
+          // Track whether element exited above viewport or below viewport
+          // so scrolling back into view animates gracefully from that direction.
+          setHiddenDirection(entry.boundingClientRect.top < 0 ? 'above' : 'below');
+          setIsVisible(false);
         }
       },
       {
-        threshold: 0.12,
-        rootMargin: '0px 0px -40px 0px',
+        threshold: 0.04,
+        rootMargin: '-12px 0px -12px 0px',
       }
     );
 
@@ -44,25 +49,29 @@ export const Reveal: FC<RevealProps> = ({
     return () => observer.disconnect();
   }, []);
 
-  const getInitialTransform = () => {
+  const getHiddenTransform = () => {
     switch (animation) {
       case 'fade-left':
-        return 'opacity-0 -translate-x-8';
+        return 'opacity-0 -translate-x-8 scale-[0.98]';
       case 'fade-right':
-        return 'opacity-0 translate-x-8';
+        return 'opacity-0 translate-x-8 scale-[0.98]';
       case 'zoom-in':
-        return 'opacity-0 scale-95';
+        return hiddenDirection === 'above'
+          ? 'opacity-0 -translate-y-4 scale-95'
+          : 'opacity-0 translate-y-4 scale-95';
       default:
-        return 'opacity-0 translate-y-8';
+        return hiddenDirection === 'above'
+          ? 'opacity-0 -translate-y-8'
+          : 'opacity-0 translate-y-8';
     }
   };
 
   return (
     <div
       ref={ref}
-      style={{ transitionDelay: `${delayMs}ms` }}
+      style={{ transitionDelay: isVisible ? `${delayMs}ms` : '0ms' }}
       className={`transition-all duration-700 ease-out will-change-transform ${
-        isVisible ? 'opacity-100 translate-y-0 translate-x-0 scale-100' : getInitialTransform()
+        isVisible ? 'opacity-100 translate-y-0 translate-x-0 scale-100' : getHiddenTransform()
       } ${className}`}
     >
       {children}

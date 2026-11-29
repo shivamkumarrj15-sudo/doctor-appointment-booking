@@ -1,4 +1,4 @@
-import { createContext, useContext, useState, useEffect } from 'react';
+import { createContext, useContext, useState, useEffect, useRef } from 'react';
 import type { FC, ReactNode } from 'react';
 import { SEED_FEEDBACKS } from '../config/eminenceData';
 import type { ClientFeedback } from '../config/eminenceData';
@@ -45,7 +45,7 @@ interface EminenceContextType {
 
 const FEEDBACK_STORAGE_KEY = 'eminence_client_feedbacks_v1';
 const VISIT_COUNT_KEY = 'eminence_visit_count_v1';
-const FEEDBACK_SUBMITTED_KEY = 'eminence_feedback_submitted_v1';
+const FEEDBACK_HANDLED_KEY = 'eminence_feedback_prompt_handled_v2';
 const SESSION_ACTIVE_KEY = 'eminence_session_active_v1';
 
 const EminenceContext = createContext<EminenceContextType | undefined>(undefined);
@@ -80,7 +80,30 @@ export const EminenceProvider: FC<{ children: ReactNode }> = ({ children }) => {
   const [feedbackInitialRating, setFeedbackInitialRating] = useState<number>(5);
   const [lastAddedFeedbackId, setLastAddedFeedbackId] = useState<string | null>(null);
 
+  const returnTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const stayTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
   const feedbackMetrics = computeFeedbackMetrics(feedbacks);
+
+  const clearAutoFeedbackTimers = () => {
+    if (returnTimerRef.current) {
+      clearTimeout(returnTimerRef.current);
+      returnTimerRef.current = null;
+    }
+    if (stayTimerRef.current) {
+      clearTimeout(stayTimerRef.current);
+      stayTimerRef.current = null;
+    }
+  };
+
+  const lockAutoFeedbackForever = () => {
+    clearAutoFeedbackTimers();
+    try {
+      localStorage.setItem(FEEDBACK_HANDLED_KEY, 'true');
+    } catch {
+      // Ignore storage errors
+    }
+  };
 
   // Sync feedbacks to persistent localStorage
   useEffect(() => {
@@ -91,11 +114,12 @@ export const EminenceProvider: FC<{ children: ReactNode }> = ({ children }) => {
     }
   }, [feedbacks]);
 
-  // Smart Feedback Trigger: Returning Visitor (8s) OR 90-Second (1.5 Min) Active Hold
+  // Strict One-Time Auto-Prompt: fires ONCE ever (either on 8s returning visit OR 90s active stay)
+  // Once triggered, submitted, or dismissed with X, it NEVER pops up automatically again.
   useEffect(() => {
     try {
-      const alreadySubmitted = localStorage.getItem(FEEDBACK_SUBMITTED_KEY) === 'true';
-      if (alreadySubmitted) return undefined;
+      const alreadyHandled = localStorage.getItem(FEEDBACK_HANDLED_KEY) === 'true';
+      if (alreadyHandled) return undefined;
 
       const win = window as unknown as {
         __eminenceBootChecked?: boolean;
@@ -115,9 +139,10 @@ export const EminenceProvider: FC<{ children: ReactNode }> = ({ children }) => {
         }
       }
 
-      let returnTimer: ReturnType<typeof setTimeout> | undefined;
       if (win.__eminenceIsReturning) {
-        returnTimer = setTimeout(() => {
+        returnTimerRef.current = setTimeout(() => {
+          if (localStorage.getItem(FEEDBACK_HANDLED_KEY) === 'true') return;
+          lockAutoFeedbackForever();
           setFeedbackTriggerReason('returning');
           setFeedbackInitialRating(5);
           setIsFeedbackModalOpen(true);
@@ -125,15 +150,16 @@ export const EminenceProvider: FC<{ children: ReactNode }> = ({ children }) => {
       }
 
       // 1-2 minute hold auto-trigger: 90 seconds (90,000 ms)
-      const stayTimer = setTimeout(() => {
+      stayTimerRef.current = setTimeout(() => {
+        if (localStorage.getItem(FEEDBACK_HANDLED_KEY) === 'true') return;
+        lockAutoFeedbackForever();
         setFeedbackTriggerReason('duration');
         setFeedbackInitialRating(5);
         setIsFeedbackModalOpen(true);
       }, 90 * 1000);
 
       return () => {
-        if (returnTimer) clearTimeout(returnTimer);
-        clearTimeout(stayTimer);
+        clearAutoFeedbackTimers();
       };
     } catch {
       return undefined;
@@ -180,6 +206,8 @@ export const EminenceProvider: FC<{ children: ReactNode }> = ({ children }) => {
   };
 
   const closeFeedbackModal = () => {
+    // Closing once permanently suppresses future automatic prompts
+    lockAutoFeedbackForever();
     setIsFeedbackModalOpen(false);
   };
 
@@ -207,11 +235,8 @@ export const EminenceProvider: FC<{ children: ReactNode }> = ({ children }) => {
 
     setFeedbacks((prev) => [newEntry, ...prev]);
     setLastAddedFeedbackId(newEntry.id);
-    try {
-      localStorage.setItem(FEEDBACK_SUBMITTED_KEY, 'true');
-    } catch {
-      // Ignore storage errors
-    }
+    // Submitting permanently suppresses any future automatic prompts
+    lockAutoFeedbackForever();
 
     return newEntry;
   };

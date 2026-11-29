@@ -1,7 +1,8 @@
 import type { FC } from 'react';
-import { ArrowRight, Mail, Sparkles, CheckCircle2, Star } from 'lucide-react';
+import { ArrowRight, Mail, Sparkles, CheckCircle2, Star, ChevronDown } from 'lucide-react';
 import { EMINENCE_BRAND } from '../../config/eminenceData';
 import { useEminence } from '../../context/EminenceContext';
+import { Reveal } from './Reveal';
 
 interface EminenceHeroProps {
   onScrollTo: (id: string) => void;
@@ -87,62 +88,74 @@ export const EminenceHero: FC<EminenceHeroProps> = ({ onScrollTo }) => {
           </button>
         </div>
 
-        {/* Hero Animated Studio Photo & Command Stage */}
-        <div
-          className="pt-5 sm:pt-9 opacity-0 animate-fade-up"
-          style={{ animationDelay: '580ms' }}
-        >
-          <div className="relative max-w-4xl mx-auto rounded-3xl border border-white/15 bg-zinc-950 overflow-hidden shadow-2xl group hover:border-white/30 transition-colors duration-500">
-            <div className="relative h-64 sm:h-96 overflow-hidden">
-              <img
-                src="./images/hero-agency.jpg"
-                alt="Eminence creative strategists collaborating in studio"
-                className="w-full h-full object-cover object-center animate-ken-burns opacity-85 group-hover:opacity-95 transition-opacity duration-700"
-              />
-              {/* Seamless vignette gradient blending photo into obsidian UI */}
-              <div className="absolute inset-0 bg-gradient-to-t from-[#050507] via-[#050507]/35 to-transparent" />
-              <div className="absolute inset-0 bg-gradient-to-r from-[#050507]/60 via-transparent to-[#050507]/60" />
+        {/* Hero Animated Studio Photo & Command Stage (Reverse-scroll animated too) */}
+        <Reveal animation="zoom-in" delayMs={120}>
+          <div className="pt-5 sm:pt-9">
+            <div className="relative max-w-4xl mx-auto rounded-3xl border border-white/15 bg-zinc-950 overflow-hidden shadow-2xl group hover:border-white/30 transition-colors duration-500">
+              <div className="relative h-64 sm:h-96 overflow-hidden">
+                <img
+                  src="./images/hero-agency.jpg"
+                  alt="Eminence creative strategists collaborating in studio"
+                  className="w-full h-full object-cover object-center animate-ken-burns opacity-85 group-hover:opacity-95 transition-opacity duration-700"
+                />
+                {/* Seamless vignette gradient blending photo into obsidian UI */}
+                <div className="absolute inset-0 bg-gradient-to-t from-[#050507] via-[#050507]/35 to-transparent" />
+                <div className="absolute inset-0 bg-gradient-to-r from-[#050507]/60 via-transparent to-[#050507]/60" />
 
-              {/* Animated Top Rim Glaze */}
-              <div className="absolute top-0 inset-x-0 h-px bg-gradient-to-r from-transparent via-white/60 to-transparent" />
+                {/* Animated Top Rim Glaze */}
+                <div className="absolute top-0 inset-x-0 h-px bg-gradient-to-r from-transparent via-white/60 to-transparent" />
 
-              {/* Overlaid Floating Kinetic Rating Pill */}
-              <button
-                type="button"
-                onClick={() => onScrollTo('reviews')}
-                className="absolute bottom-4 left-4 sm:bottom-6 sm:left-6 px-4 py-2.5 rounded-2xl bg-zinc-950/85 backdrop-blur-xl border border-white/20 flex items-center space-x-3 shadow-2xl animate-float cursor-pointer hover:border-white/45 transition-colors"
-              >
-                <div className="flex items-center space-x-1 text-amber-400">
-                  <Star className="w-4 h-4 fill-amber-400" />
-                  <span className="text-sm font-black text-white">
-                    {feedbackMetrics.averageRating}
-                  </span>
-                </div>
-                <span className="h-4 w-px bg-white/15" />
-                <div className="text-left">
-                  <div className="text-[11px] font-bold text-white leading-tight">
-                    Trusted by {feedbackMetrics.totalReviews}+ Partners
+                {/* Overlaid Floating Kinetic Rating Pill */}
+                <button
+                  type="button"
+                  onClick={() => onScrollTo('reviews')}
+                  className="absolute bottom-4 left-4 sm:bottom-6 sm:left-6 px-4 py-2.5 rounded-2xl bg-zinc-950/85 backdrop-blur-xl border border-white/20 flex items-center space-x-3 shadow-2xl animate-float cursor-pointer hover:border-white/45 transition-colors"
+                >
+                  <div className="flex items-center space-x-1 text-amber-400">
+                    <Star className="w-4 h-4 fill-amber-400" />
+                    <span className="text-sm font-black text-white">
+                      {feedbackMetrics.averageRating}
+                    </span>
                   </div>
-                  <div className="text-[10px] text-zinc-400">
-                    {feedbackMetrics.recommendPercentage}% Recommend Eminence
+                  <span className="h-4 w-px bg-white/15" />
+                  <div className="text-left">
+                    <div className="text-[11px] font-bold text-white leading-tight">
+                      Trusted by {feedbackMetrics.totalReviews}+ Partners
+                    </div>
+                    <div className="text-[10px] text-zinc-400">
+                      {feedbackMetrics.recommendPercentage}% Recommend Eminence
+                    </div>
                   </div>
-                </div>
-              </button>
+                </button>
 
-              {/* Overlaid Tag Chips */}
-              <div className="hidden sm:flex absolute bottom-6 right-6 flex-wrap gap-1.5 justify-end">
-                {['Sponsorships', 'Thumbnails', 'Video Editing', 'Creative'].map((tag) => (
-                  <span
-                    key={tag}
-                    className="px-3 py-1.5 rounded-full bg-zinc-950/85 backdrop-blur-md border border-white/15 text-[11px] font-semibold text-zinc-200 flex items-center space-x-1.5"
-                  >
-                    <CheckCircle2 className="w-3 h-3 text-white" />
-                    <span>{tag}</span>
-                  </span>
-                ))}
+                {/* Overlaid Tag Chips */}
+                <div className="hidden sm:flex absolute bottom-6 right-6 flex-wrap gap-1.5 justify-end">
+                  {['Sponsorships', 'Thumbnails', 'Video Editing', 'Creative'].map((tag) => (
+                    <span
+                      key={tag}
+                      className="px-3 py-1.5 rounded-full bg-zinc-950/85 backdrop-blur-md border border-white/15 text-[11px] font-semibold text-zinc-200 flex items-center space-x-1.5"
+                    >
+                      <CheckCircle2 className="w-3 h-3 text-white" />
+                      <span>{tag}</span>
+                    </span>
+                  ))}
+                </div>
               </div>
             </div>
           </div>
+        </Reveal>
+
+        {/* Animated Scroll Down Hint */}
+        <div className="pt-2 flex justify-center">
+          <button
+            type="button"
+            onClick={() => onScrollTo('services')}
+            aria-label="Scroll to Services"
+            className="inline-flex flex-col items-center space-y-1 text-[11px] font-medium text-zinc-500 hover:text-white transition-colors cursor-pointer group"
+          >
+            <span>Scroll to explore</span>
+            <ChevronDown className="w-4 h-4 animate-bounce group-hover:text-white" />
+          </button>
         </div>
       </div>
     </section>
