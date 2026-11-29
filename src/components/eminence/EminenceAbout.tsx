@@ -35,6 +35,8 @@ export const EminenceAbout: FC = () => {
               <img
                 src="./images/studio-production.jpg"
                 alt="Eminence post-production suite and creative director workstation"
+                loading="lazy"
+                decoding="async"
                 className="w-full h-full object-cover object-center animate-ken-burns opacity-95 group-hover:opacity-100 transition-opacity duration-700"
               />
               {/* Subtle cinematic gradient preserving Full HD studio clarity */}

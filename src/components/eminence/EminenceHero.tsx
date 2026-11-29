@@ -94,13 +94,16 @@ export const EminenceHero: FC<EminenceHeroProps> = ({ onScrollTo }) => {
             <div className="relative max-w-4xl mx-auto rounded-3xl border border-white/20 bg-gradient-to-b from-zinc-900/90 via-zinc-950 to-[#050507] overflow-hidden shadow-[0_0_60px_rgba(0,0,0,0.85)] group hover:border-white/35 transition-colors duration-500">
               <div className="relative h-72 sm:h-[420px] overflow-hidden flex items-end justify-center">
                 {/* Clean Studio White Ambient Spotlight Glow */}
-                <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,_rgba(255,255,255,0.16)_0%,_rgba(255,255,255,0.03)_50%,_transparent_80%)] pointer-events-none" />
+                <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,_rgba(255,255,255,0.20)_0%,_rgba(255,255,255,0.05)_48%,_transparent_80%)] pointer-events-none" />
+                <div className="absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-[#050507] via-[#050507]/60 to-transparent pointer-events-none" />
 
                 {/* Ultra HD Transparent SychnoX-Style Agency Creative Trio */}
                 <img
                   src="./images/hero-agency.png"
                   alt="Eminence creative strategists and media production directors"
-                  className="w-full h-full object-contain object-bottom drop-shadow-[0_15px_35px_rgba(255,255,255,0.12)] group-hover:scale-[1.02] transition-transform duration-700"
+                  decoding="async"
+                  fetchPriority="high"
+                  className="w-full h-full object-contain object-bottom drop-shadow-[0_18px_40px_rgba(255,255,255,0.14)] group-hover:scale-[1.02] transition-transform duration-700"
                 />
 
                 {/* Animated Top Rim Glaze */}
