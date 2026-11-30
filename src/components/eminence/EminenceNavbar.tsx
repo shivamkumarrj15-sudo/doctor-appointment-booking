@@ -97,15 +97,17 @@ export const EminenceNavbar: FC<EminenceNavbarProps> = ({ onNavigateSection }) =
 
       <div className="px-4 sm:px-6 pt-3">
         <div className="max-w-6xl mx-auto flex items-center justify-between pointer-events-auto">
-          {/* Left Brand Mark */}
+          {/* Left Brand Mark — Official Eminence 3D Crown + E Arrow */}
           <button
             type="button"
             onClick={() => handleLink('hero')}
-            className="flex items-center space-x-2.5 px-3.5 py-2 rounded-full bg-zinc-950/85 backdrop-blur-xl border border-white/15 hover:border-white/30 transition-all cursor-pointer group shadow-lg"
+            className="flex items-center space-x-2.5 px-3.5 py-1.5 rounded-full bg-zinc-950/90 backdrop-blur-xl border border-white/15 hover:border-white/35 transition-all cursor-pointer group shadow-lg"
           >
-            <span className="w-7 h-7 rounded-full bg-white text-black flex items-center justify-center font-black text-xs tracking-tighter group-hover:scale-105 transition-transform">
-              E
-            </span>
+            <img
+              src="./images/eminence-mark-white.png"
+              alt="Eminence Emblem"
+              className="w-7 h-7 object-contain group-hover:scale-105 transition-transform drop-shadow-[0_0_8px_rgba(255,255,255,0.25)]"
+            />
             <span className="text-sm font-bold tracking-tight text-white">Eminence</span>
           </button>
 

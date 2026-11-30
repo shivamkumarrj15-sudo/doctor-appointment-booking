@@ -16,16 +16,15 @@ export const EminenceFooter: FC<EminenceFooterProps> = ({ onNavigateSection }) =
     <footer className="bg-[#050507] border-t border-white/10 pt-16 pb-28 md:pb-10 text-zinc-300">
       <div className="max-w-6xl mx-auto px-4 sm:px-6">
         <div className="grid grid-cols-1 md:grid-cols-12 gap-8 pb-12 border-b border-white/10">
-          {/* Brand + Strictly 2 Official Email Cards */}
+          {/* Brand Lockup + Strictly 2 Official Email Cards */}
           <div className="md:col-span-5 space-y-4">
-            <div className="flex items-center space-x-2.5">
-              <span className="w-8 h-8 rounded-full bg-white text-black flex items-center justify-center font-black text-sm">
-                E
-              </span>
-              <div>
-                <div className="text-base font-black text-white">{EMINENCE_BRAND.name}</div>
-                <div className="text-[11px] text-zinc-500">{EMINENCE_BRAND.tagline}</div>
-              </div>
+            <div className="space-y-2">
+              <img
+                src="./images/eminence-wordmark-white.png"
+                alt="EMINENCE — Elevating Your Digital Presence"
+                className="h-12 sm:h-14 w-auto object-contain"
+              />
+              <div className="text-xs text-zinc-400">{EMINENCE_BRAND.tagline}</div>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-2">

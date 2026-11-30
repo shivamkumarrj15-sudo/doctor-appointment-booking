@@ -1,5 +1,5 @@
 import type { FC } from 'react';
-import { ArrowRight, Mail, Sparkles, CheckCircle2, Star } from 'lucide-react';
+import { ArrowRight, Mail, CheckCircle2, Star } from 'lucide-react';
 import { EMINENCE_BRAND } from '../../config/eminenceData';
 import { useEminence } from '../../context/EminenceContext';
 import { Reveal } from './Reveal';
@@ -30,12 +30,16 @@ export const EminenceHero: FC<EminenceHeroProps> = ({ onScrollTo }) => {
       <div className="absolute bottom-0 inset-x-0 h-40 bg-gradient-to-t from-[#050507] to-transparent pointer-events-none" />
 
       <div className="relative z-10 max-w-5xl mx-auto px-4 sm:px-6 text-center space-y-7">
-        {/* Eyebrow Pill with Staggered Entrance */}
+        {/* Eyebrow Pill with Official Eminence Emblem & Staggered Entrance */}
         <div
-          className="inline-flex items-center space-x-2 px-4 py-1.5 rounded-full bg-white/[0.06] border border-white/15 backdrop-blur-md text-xs font-medium text-zinc-200 opacity-0 animate-fade-up"
+          className="inline-flex items-center space-x-2.5 px-4 py-1.5 rounded-full bg-white/[0.07] border border-white/20 backdrop-blur-md text-xs font-medium text-zinc-200 opacity-0 animate-fade-up"
           style={{ animationDelay: '80ms' }}
         >
-          <Sparkles className="w-3.5 h-3.5 text-white animate-pulse" />
+          <img
+            src="./images/eminence-mark-white.png"
+            alt=""
+            className="w-4 h-4 object-contain"
+          />
           <span>{EMINENCE_BRAND.tagline}</span>
         </div>
 

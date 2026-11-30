@@ -47,7 +47,12 @@ export const EminenceAbout: FC = () => {
               <div className="absolute top-0 inset-x-0 h-px bg-gradient-to-r from-transparent via-white/70 to-transparent" />
 
               <div className="absolute bottom-6 inset-x-6 flex flex-col items-center text-center z-10">
-                <div className="inline-flex items-center space-x-2 px-3.5 py-1 rounded-full bg-black/75 backdrop-blur-md border border-white/20 text-[11px] font-bold uppercase tracking-widest text-zinc-300 mb-3 shadow-lg">
+                <div className="inline-flex items-center space-x-2 px-3.5 py-1 rounded-full bg-black/75 backdrop-blur-md border border-white/20 text-[11px] font-bold uppercase tracking-widest text-zinc-200 mb-3 shadow-lg">
+                  <img
+                    src="./images/eminence-mark-white.png"
+                    alt=""
+                    className="w-3.5 h-3.5 object-contain"
+                  />
                   <span>About Eminence</span>
                 </div>
                 <h2 className="text-2xl sm:text-4xl font-black text-white tracking-tight drop-shadow-md">
