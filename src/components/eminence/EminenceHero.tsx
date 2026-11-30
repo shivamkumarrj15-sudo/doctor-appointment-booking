@@ -14,7 +14,7 @@ export const EminenceHero: FC<EminenceHeroProps> = ({ onScrollTo }) => {
   return (
     <section
       id="hero"
-      className="relative pt-28 sm:pt-32 pb-10 sm:pb-14 overflow-hidden bg-[#050507]"
+      className="relative pt-36 lg:pt-32 pb-10 sm:pb-14 overflow-hidden bg-[#050507]"
     >
       {/* Animated Architectural Grid & Dual Orbiting Spotlights */}
       <div className="absolute inset-0 bg-architectural-grid opacity-75 pointer-events-none" />

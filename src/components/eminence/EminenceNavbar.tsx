@@ -112,7 +112,7 @@ export const EminenceNavbar: FC<EminenceNavbarProps> = ({ onNavigateSection }) =
           </button>
 
           {/* Center Floating Glass Pill Menu with Dynamic Scroll-Spy Highlight */}
-          <nav className="hidden md:flex items-center space-x-1 px-1.5 py-1.5 rounded-full bg-zinc-950/85 backdrop-blur-xl border border-white/15 shadow-2xl">
+          <nav className="hidden lg:flex items-center space-x-1 px-1.5 py-1.5 rounded-full bg-zinc-950/85 backdrop-blur-xl border border-white/15 shadow-2xl">
             {SECTION_NAV_ITEMS.map((item) => {
               const isActive = activeSection === item.id;
               return (
@@ -158,7 +158,7 @@ export const EminenceNavbar: FC<EminenceNavbarProps> = ({ onNavigateSection }) =
               type="button"
               onClick={() => setMobileOpen(!mobileOpen)}
               aria-label="Toggle Menu"
-              className="md:hidden p-2 rounded-full bg-zinc-950/90 border border-white/15 text-white cursor-pointer"
+              className="lg:hidden p-2 rounded-full bg-zinc-950/90 border border-white/15 text-white cursor-pointer"
             >
               {mobileOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
             </button>
@@ -168,7 +168,7 @@ export const EminenceNavbar: FC<EminenceNavbarProps> = ({ onNavigateSection }) =
         {/* Mobile Synced Horizontal Sliding Pill Bar */}
         <div
           ref={mobileStripRef}
-          className="md:hidden mt-2.5 max-w-6xl mx-auto flex items-center space-x-1.5 px-2 py-1.5 rounded-full bg-zinc-950/85 backdrop-blur-xl border border-white/12 overflow-x-auto no-scrollbar pointer-events-auto"
+          className="lg:hidden mt-2.5 max-w-6xl mx-auto flex items-center space-x-1.5 px-2 py-1.5 rounded-full bg-zinc-950/85 backdrop-blur-xl border border-white/12 overflow-x-auto no-scrollbar pointer-events-auto"
         >
           {SECTION_NAV_ITEMS.map((item) => {
             const isActive = activeSection === item.id;
@@ -192,7 +192,7 @@ export const EminenceNavbar: FC<EminenceNavbarProps> = ({ onNavigateSection }) =
 
         {/* Mobile Full Drawer */}
         {mobileOpen && (
-          <div className="md:hidden mt-2.5 max-w-6xl mx-auto p-4 rounded-3xl bg-zinc-950/95 backdrop-blur-xl border border-white/15 shadow-2xl space-y-1.5 pointer-events-auto animate-fade-up">
+          <div className="lg:hidden mt-2.5 max-w-6xl mx-auto p-4 rounded-3xl bg-zinc-950/95 backdrop-blur-xl border border-white/15 shadow-2xl space-y-1.5 pointer-events-auto animate-fade-up">
             {SECTION_NAV_ITEMS.map((item) => {
               const isActive = activeSection === item.id;
               return (
