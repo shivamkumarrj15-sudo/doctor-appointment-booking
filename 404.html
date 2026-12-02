@@ -1,21 +1,19 @@
-<!DOCTYPE html>
-<html>
+<!doctype html>
+<html lang="en">
   <head>
-    <meta charset="utf-8">
-    <title>Appointment Booking</title>
-    <script type="text/javascript">
-      // Single Page App redirect for GitHub Pages
-      var pathSegmentsToKeep = 1;
-      var l = window.location;
-      l.replace(
-        l.protocol + '//' + l.hostname + (l.port ? ':' + l.port : '') +
-        l.pathname.split('/').slice(0, 1 + pathSegmentsToKeep).join('/') + '/?/' +
-        l.pathname.slice(1).split('/').slice(pathSegmentsToKeep).join('/').replace(/&/g, '~and~') +
-        (l.search ? '&' + l.search.slice(1).replace(/&/g, '~and~') : '') +
-        l.hash
-      );
+    <meta charset="utf-8" />
+    <title>Predator — Routing</title>
+    <script>
+      (function () {
+        var host = window.location.hostname.toLowerCase();
+        var prefix = host.split('.')[0];
+        var map = {
+          contact: './contact.html',
+          admin: './admin.html'
+        };
+        window.location.replace(map[prefix] || './index.html');
+      })();
     </script>
   </head>
-  <body>
-  </body>
+  <body></body>
 </html>
