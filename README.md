@@ -1,35 +1,18 @@
-# Eminence — House of New Generation of Influence
+# Predator (`predator.qzz.io`) — Websites, Automation, AI SEO & Performance Growth
 
-**Eminence** is a digital production and creator partnership agency crafting bespoke visual packaging, retention post-production, creative direction, and commercial brand sponsorships for modern media ventures and flagship creators.
+Built with **React 19 + TypeScript + Vite + Tailwind CSS v4** using strict multi-entry bundle isolation (`index.html`, `contact.html`, `admin.html`).
 
----
+## Architecture (Main Website + Strictly Two Unlisted Subdomains)
 
-## Core Capabilities
-
-- **Sponsorships**: Commercial matchmaking, rate negotiation, native creator integrations, and ROI reporting.
-- **Thumbnail Design**: Data-driven A/B visual packaging engineered for high click-through rates (CTR).
-- **Video Editing**: Retention-focused post-production, kinetic motion graphics, and broadcast sound design.
-- **Digital Content & Creative Services**: Channel visual systems, launch assets, and production workflow engineering.
-
-## Communication Channels
-
-- **Main Inquiries & Partnerships**: `contact@eminence.com`
-- **Client Support Desk**: `support@eminence.com`
-
----
-
-## Tech Stack
-
-- **Frontend**: React 19 + TypeScript + Vite
-- **Styling**: Tailwind CSS v4 (Obsidian Dark UI + GPU-accelerated scroll animations)
-- **Icons**: Lucide React
-- **Linting**: `oxlint`
+- **Main Website (`index.html` / `predator.qzz.io`)** — Clean, deduplicated public site presenting the 4 core services (`Website Development`, `Email & WhatsApp Automation`, `Performance Marketing`, and `Google Map SEO & Business Profile Management` including `"Rank It"`). Clicking **Website Development** expands the **Basic**, **Standard**, and **Advanced** plans below (`Simple SEO` & `Custom Domain` included across all plans, `Charge: 0` placeholder). Non-web-dev services expand concise explanations. Includes AI-SEO metadata/JSON-LD, direct Gmail/WhatsApp inquiry channels (no email required for WhatsApp, optional Name defaulting to `unknown`), and inline client feedback (`"Give feedback, and you'll receive a 1–2% offer."`). Neither `contact` nor `admin` subdomain details appear on the Main Website.
+- **Contact & Support Team Subdomain (`contact.html` / `contact.predator.qzz.io`)** — Dedicated internal desk receiving real-time notifications whenever a visitor submits an inquiry via Website Email or WhatsApp (with `unknown` name fallback and extracted AI-SEO & Simple-SEO keywords), enabling team verification, reply notes, and status reporting into CRM.
+- **Operator Admin Subdomain (`admin.html` / `admin.predator.qzz.io`)** — Isolated operator console managing CRM Leads, Contact Team Notifications, Photo Banner Cropper & 5–10s Timed Video Ads, AI-SEO & Simple-SEO Keyword Analytics, Per-Channel Email & WhatsApp config, DigitalPlat DNS records, Email Auto-Reply logs, Google Sheets sync, and multi-sheet `.xls` export.
 
 ## Scripts
 
 ```bash
 npm install
-npm run dev      # Start local development server
-npm run build    # Type-check & build production bundle
-npm run lint     # Run linter
+npm run dev      # Local dev server
+npm run lint     # oxlint check
+npm run build    # Type-check & isolated multi-entry production build into dist/
 ```
