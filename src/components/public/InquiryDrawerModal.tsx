@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import type { FC, FormEvent } from 'react';
 import {
+  AlertTriangle,
   Check,
   CheckCircle2,
   Mail,
@@ -22,7 +23,7 @@ export const InquiryDrawerModal: FC = () => {
     brandName,
     departmentEmail,
     departmentWhatsApp,
-    hasLiveWebhook,
+    isBackendConfigured,
     inquiryModalMode,
     closeInquiry,
     selectedServices,
@@ -35,9 +36,14 @@ export const InquiryDrawerModal: FC = () => {
 
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
+  const [phone, setPhone] = useState('');
   const [notes, setNotes] = useState('');
+  const [honeypot, setHoneypot] = useState('');
   const [isComplaint, setIsComplaint] = useState(false);
+  const [privacyConsent, setPrivacyConsent] = useState(true);
+  const [submitting, setSubmitting] = useState(false);
   const [statusMessage, setStatusMessage] = useState('');
+  const [errorMessage, setErrorMessage] = useState('');
 
   useEffect(() => {
     if (!inquiryModalMode) return undefined;
@@ -50,12 +56,11 @@ export const InquiryDrawerModal: FC = () => {
 
   if (!inquiryModalMode) return null;
 
-  const visitorDisplay = name.trim() || 'unknown';
+  const visitorDisplay = name.trim() || 'Unknown Visitor';
   const planLabel = selectedPlan ? selectedPlan.toUpperCase() : 'Not Selected';
   const servicesLabel =
     selectedServices.length > 0 ? selectedServices.join(', ') : 'General Inquiry';
 
-  // --- WHATSAPP ONLY MODAL (NO EMAIL UI!) ---
   if (inquiryModalMode === 'whatsapp') {
     const waUrl = buildWhatsAppUrl(departmentWhatsApp, {
       brandName,
@@ -69,20 +74,45 @@ export const InquiryDrawerModal: FC = () => {
 
     const handleWaSubmit = async (e: FormEvent) => {
       e.preventDefault();
-      if (waUrl) {
-        window.open(waUrl, '_blank', 'noopener,noreferrer');
-      }
-      await submitInquiry({
+      if (submitting) return;
+      setSubmitting(true);
+      setStatusMessage('');
+      setErrorMessage('');
+
+      const res = await submitInquiry({
         name: name.trim() || undefined,
-        channel: 'WhatsApp',
+        phone: phone.trim() || undefined,
+        channel: 'WEBSITE_WHATSAPP',
         isComplaint,
         notes: notes.trim() || `WhatsApp inquiry | Plan: ${planLabel} | Services: ${servicesLabel}`,
+        privacyConsentAccepted: privacyConsent,
+        honeypot,
       });
-      setStatusMessage(
-        waUrl
-          ? 'WhatsApp launched directly! Automatic greeting & team notification logged.'
-          : 'WhatsApp request logged for our team (Admin can add your WhatsApp chat number in Domains & Team setup for direct app launch).'
-      );
+
+      setSubmitting(false);
+      if (waUrl) {
+        const linkWithTicket = buildWhatsAppUrl(departmentWhatsApp, {
+          brandName,
+          name: visitorDisplay,
+          services: selectedServices,
+          plan: selectedPlan ? selectedPlan.toUpperCase() : null,
+          requirements: selectedRequirements,
+          notes: notes.trim(),
+          ticketNumber: res.ticketNumber,
+          source: 'Predator WhatsApp Direct',
+        });
+        window.open(linkWithTicket || waUrl, '_blank', 'noopener,noreferrer');
+      }
+
+      if (res.ok && res.ticketNumber) {
+        setStatusMessage(
+          `Saved to central CRM as Ticket ${res.ticketNumber} and launched WhatsApp.`
+        );
+      } else {
+        setErrorMessage(
+          `Not Synced to CRM (${res.error || 'Backend unreachable'}). Stored locally as Unsynced Draft for retry.`
+        );
+      }
     };
 
     return (
@@ -101,7 +131,7 @@ export const InquiryDrawerModal: FC = () => {
               <div>
                 <h2 className="text-base font-black text-white">WhatsApp Direct</h2>
                 <p className="text-[11px] text-emerald-400">
-                  No email needed · Opens WhatsApp directly with auto-reply
+                  No email needed · Logs CRM ticket &amp; opens WhatsApp
                 </p>
               </div>
             </div>
@@ -118,30 +148,53 @@ export const InquiryDrawerModal: FC = () => {
           <form onSubmit={handleWaSubmit} className="space-y-3">
             <input
               type="text"
+              tabIndex={-1}
+              autoComplete="off"
+              value={honeypot}
+              onChange={(e) => setHoneypot(e.target.value)}
+              className="hidden"
+              aria-hidden="true"
+            />
+            <input
+              type="text"
               value={name}
               onChange={(e) => setName(e.target.value)}
-              placeholder="Your Name (optional — saved as unknown if blank)"
+              placeholder="Your Name (optional)"
+              className="w-full px-3 py-2.5 rounded-xl bg-zinc-900 border border-white/12 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-emerald-400"
+            />
+            <input
+              type="tel"
+              value={phone}
+              onChange={(e) => setPhone(e.target.value)}
+              placeholder="WhatsApp / Phone Number (optional)"
               className="w-full px-3 py-2.5 rounded-xl bg-zinc-900 border border-white/12 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-emerald-400"
             />
             <textarea
               rows={3}
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
-              placeholder="Quick note for WhatsApp (optional)..."
+              placeholder="Quick note for WhatsApp..."
               className="w-full px-3 py-2.5 rounded-xl bg-zinc-900 border border-white/12 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-emerald-400 resize-none"
             />
 
             <button
               type="submit"
-              className="w-full py-3 px-4 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-black text-xs inline-flex items-center justify-center space-x-2 cursor-pointer"
+              disabled={submitting}
+              className="w-full py-3 px-4 rounded-xl bg-emerald-500 hover:bg-emerald-400 disabled:opacity-60 text-zinc-950 font-black text-xs inline-flex items-center justify-center space-x-2 cursor-pointer"
             >
               <MessageCircle className="w-4 h-4" />
-              <span>{waUrl ? 'Open WhatsApp & Send Now' : 'Log WhatsApp Inquiry'}</span>
+              <span>{submitting ? 'Saving Ticket...' : 'Open WhatsApp & Save Ticket'}</span>
             </button>
 
             {statusMessage && (
               <p className="text-xs text-emerald-300 bg-emerald-500/10 border border-emerald-500/25 rounded-lg p-2.5">
                 {statusMessage}
+              </p>
+            )}
+            {errorMessage && (
+              <p className="text-xs text-amber-300 bg-amber-500/10 border border-amber-500/30 rounded-lg p-2.5 flex items-start space-x-1.5">
+                <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
+                <span>{errorMessage}</span>
               </p>
             )}
           </form>
@@ -150,13 +203,13 @@ export const InquiryDrawerModal: FC = () => {
     );
   }
 
-  // --- EMAIL ONLY INSTANT INQUIRY & AUTO-REPLY MODAL ---
   const subject = `[${brandName}] ${isComplaint ? 'Support / Issue' : 'Inquiry'} — ${visitorDisplay}`;
   const body = [
     `Hello ${brandName} Team,`,
     '',
     `Name: ${visitorDisplay}`,
     email.trim() ? `Reply Email: ${email.trim()}` : '',
+    phone.trim() ? `Phone: ${phone.trim()}` : '',
     `Selected Plan: ${planLabel}`,
     `Selected Services: ${servicesLabel}`,
     selectedRequirements.length ? `Requirements: ${selectedRequirements.join(', ')}` : '',
@@ -170,22 +223,42 @@ export const InquiryDrawerModal: FC = () => {
 
   const handleEmailSubmit = async (e: FormEvent) => {
     e.preventDefault();
+    if (submitting) return;
+    setSubmitting(true);
+    setStatusMessage('');
+    setErrorMessage('');
+
     const res = await submitInquiry({
       name: name.trim() || undefined,
       email: email.trim() || undefined,
-      channel: isComplaint ? 'Support Complaint' : 'Website Email',
+      phone: phone.trim() || undefined,
+      channel: 'WEBSITE_EMAIL',
       isComplaint,
       notes: notes.trim() || `Plan: ${planLabel} | Services: ${servicesLabel}`,
+      privacyConsentAccepted: privacyConsent,
+      honeypot,
     });
-    setStatusMessage(
-      email.trim()
-        ? `Inquiry ${res.leadId} saved! ${
-            res.mode === 'webhook'
-              ? 'Automatic email reply sent to your inbox.'
-              : 'Auto-reply logged locally (connect Apps Script / SMTP backend in Admin for live Gmail delivery).'
-          }`
-        : `Inquiry ${res.leadId} saved cleanly (name stored as ${visitorDisplay}).`
-    );
+
+    setSubmitting(false);
+
+    if (!res.ok || !res.ticketNumber) {
+      setErrorMessage(
+        `Save Failed (Not Synced to Central CRM): ${res.error || 'Database unreachable.'}`
+      );
+      return;
+    }
+
+    let ackNote = '';
+    if (res.acknowledgementStatus === 'SENT' || res.acknowledgementStatus === 'ACCEPTED') {
+      ackNote = ' Confirmation email sent to your inbox.';
+    } else if (res.acknowledgementStatus === 'FAILED') {
+      ackNote = ` Email confirmation failed (${res.acknowledgementError || 'retry queued'}).`;
+    } else if (res.acknowledgementStatus === 'NOT_CONFIGURED') {
+      ackNote = ' Outbound email provider is not connected yet; ticket is queued in CRM.';
+    }
+
+    setStatusMessage(`Saved Successfully — Ticket ${res.ticketNumber}.${ackNote}`);
+    setNotes('');
   };
 
   return (
@@ -200,10 +273,10 @@ export const InquiryDrawerModal: FC = () => {
           <div>
             <h2 className="text-lg font-extrabold text-white flex items-center space-x-2">
               <Mail className="w-4 h-4 text-sky-400" />
-              <span>Instant Email Inquiry &amp; Auto-Reply</span>
+              <span>Central Inquiry &amp; Support Ticket</span>
             </h2>
             <p className="text-xs text-zinc-400 mt-0.5">
-              Enter your email to test or receive an instant automated reply + team review.
+              Every verified submission creates a tracked support ticket in central CRM.
             </p>
           </div>
           <button
@@ -217,6 +290,16 @@ export const InquiryDrawerModal: FC = () => {
         </div>
 
         <form onSubmit={handleEmailSubmit} className="space-y-4">
+          <input
+            type="text"
+            tabIndex={-1}
+            autoComplete="off"
+            value={honeypot}
+            onChange={(e) => setHoneypot(e.target.value)}
+            className="hidden"
+            aria-hidden="true"
+          />
+
           <div>
             <span className="block text-[11px] font-semibold uppercase tracking-wider text-zinc-400 mb-1.5">
               Requirements &amp; Services
@@ -262,48 +345,69 @@ export const InquiryDrawerModal: FC = () => {
             </div>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
             <input
               type="text"
               value={name}
               onChange={(e) => setName(e.target.value)}
-              placeholder="Name (optional — unknown if blank)"
+              placeholder="Name (optional)"
               className="w-full px-3 py-2.5 rounded-xl bg-zinc-900 border border-white/12 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-white"
             />
             <input
               type="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              placeholder="Your Email (for instant auto-reply)"
+              placeholder="Your Email"
+              className="w-full px-3 py-2.5 rounded-xl bg-zinc-900 border border-white/12 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-white"
+            />
+            <input
+              type="tel"
+              value={phone}
+              onChange={(e) => setPhone(e.target.value)}
+              placeholder="Phone (optional)"
               className="w-full px-3 py-2.5 rounded-xl bg-zinc-900 border border-white/12 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-white"
             />
           </div>
 
           <textarea
-            rows={2}
+            rows={3}
+            required
             value={notes}
             onChange={(e) => setNotes(e.target.value)}
-            placeholder="Describe your pricing question, website scope, complaint, or automation workflow..."
+            placeholder="Describe your pricing question, website scope, complaint, or automation requirement..."
             className="w-full px-3 py-2 rounded-xl bg-zinc-900 border border-white/12 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-white resize-none"
           />
 
-          <label className="inline-flex items-center space-x-2 text-xs text-zinc-300 cursor-pointer">
-            <input
-              type="checkbox"
-              checked={isComplaint}
-              onChange={(e) => setIsComplaint(e.target.checked)}
-              className="accent-amber-400"
-            />
-            <span>Mark as Customer Support / Complaint issue</span>
-          </label>
+          <div className="space-y-2 text-xs text-zinc-300">
+            <label className="inline-flex items-center space-x-2 cursor-pointer block">
+              <input
+                type="checkbox"
+                checked={isComplaint}
+                onChange={(e) => setIsComplaint(e.target.checked)}
+                className="accent-amber-400"
+              />
+              <span>Mark as Customer Support / Complaint issue</span>
+            </label>
+            <label className="inline-flex items-center space-x-2 cursor-pointer block text-[11px] text-zinc-400">
+              <input
+                type="checkbox"
+                checked={privacyConsent}
+                onChange={(e) => setPrivacyConsent(e.target.checked)}
+                required
+                className="accent-emerald-500"
+              />
+              <span>I agree to Predator storing my inquiry in CRM to respond to my request.</span>
+            </label>
+          </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
             <button
               type="submit"
-              className="py-3 px-4 rounded-xl bg-white hover:bg-zinc-200 text-black font-black text-xs inline-flex items-center justify-center space-x-1.5 cursor-pointer"
+              disabled={submitting}
+              className="py-3 px-4 rounded-xl bg-white hover:bg-zinc-200 disabled:opacity-60 text-black font-black text-xs inline-flex items-center justify-center space-x-1.5 cursor-pointer"
             >
               <Send className="w-3.5 h-3.5" />
-              <span>Instant Inquiry &amp; Auto-Reply</span>
+              <span>{submitting ? 'Creating Ticket...' : 'Submit CRM Ticket'}</span>
             </button>
 
             <a
@@ -322,8 +426,12 @@ export const InquiryDrawerModal: FC = () => {
               Open Phone Mail App
             </a>
             <span className="inline-flex items-center space-x-1">
-              <ShieldCheck className="w-3 h-3 text-emerald-400" />
-              <span>{hasLiveWebhook ? 'Live Auto-Reply Active' : 'Local CRM Queue Mode'}</span>
+              <ShieldCheck
+                className={`w-3 h-3 ${isBackendConfigured ? 'text-emerald-400' : 'text-amber-400'}`}
+              />
+              <span>
+                {isBackendConfigured ? 'Central Supabase CRM Connected' : 'Backend Not Connected'}
+              </span>
             </span>
           </div>
 
@@ -331,6 +439,13 @@ export const InquiryDrawerModal: FC = () => {
             <div className="p-3 rounded-xl bg-emerald-500/12 border border-emerald-500/30 text-xs text-emerald-300 flex items-start space-x-2">
               <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5" />
               <span>{statusMessage}</span>
+            </div>
+          )}
+
+          {errorMessage && (
+            <div className="p-3 rounded-xl bg-rose-500/15 border border-rose-500/35 text-xs text-rose-200 flex items-start space-x-2">
+              <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5 text-rose-400" />
+              <span>{errorMessage}</span>
             </div>
           )}
         </form>

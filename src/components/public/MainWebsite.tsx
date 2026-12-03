@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import type { FC, FormEvent } from 'react';
 import {
   AlertCircle,
+  AlertTriangle,
   ArrowRight,
   Award,
   Briefcase,
@@ -16,6 +17,7 @@ import {
   Mail,
   MapPin,
   MessageCircle,
+  RefreshCw,
   Send,
   ShieldCheck,
   Sparkles,
@@ -51,7 +53,7 @@ export const MainWebsite: FC = () => {
     primaryDomain,
     departmentEmail,
     departmentWhatsApp,
-    hasLiveWebhook,
+    isBackendConfigured,
     selectedServices,
     toggleService,
     selectedRequirements,
@@ -61,6 +63,9 @@ export const MainWebsite: FC = () => {
     openEmailInquiry,
     reviews,
     reviewAnalytics,
+    unsyncedDrafts,
+    retryUnsyncedDraft,
+    discardUnsyncedDraft,
     submitFeedback,
     submitInquiry,
   } = usePublic();
@@ -70,20 +75,25 @@ export const MainWebsite: FC = () => {
 
   // WhatsApp-only card state
   const [waName, setWaName] = useState('');
+  const [waPhone, setWaPhone] = useState('');
   const [waNote, setWaNote] = useState('');
-  const [waStatus, setWaStatus] = useState('');
+  const [waStatus, setWaStatus] = useState<{ ok: boolean; msg: string } | null>(null);
+  const [waBusy, setWaBusy] = useState(false);
 
   // Email-only inquiry state
   const [emailName, setEmailName] = useState('');
   const [emailAddr, setEmailAddr] = useState('');
+  const [emailPhone, setEmailPhone] = useState('');
   const [emailNote, setEmailNote] = useState('');
   const [emailComplaint, setEmailComplaint] = useState(false);
-  const [emailStatus, setEmailStatus] = useState('');
+  const [privacyConsent, setPrivacyConsent] = useState(true);
+  const [honeypot, setHoneypot] = useState('');
+  const [emailBusy, setEmailBusy] = useState(false);
+  const [emailStatus, setEmailStatus] = useState<{ ok: boolean; msg: string } | null>(null);
 
   // Feedback form state (Strict Permanent Name + 2-3 Meaningful Lines Validation)
   const [fbName, setFbName] = useState('');
   const [fbRole, setFbRole] = useState('');
-  const [fbEmail, setFbEmail] = useState('');
   const [fbRating, setFbRating] = useState(5);
   const [fbRecommend, setFbRecommend] = useState(true);
   const [fbMessage, setFbMessage] = useState('');
@@ -126,7 +136,7 @@ export const MainWebsite: FC = () => {
 
   const quickWaUrl = buildWhatsAppUrl(departmentWhatsApp, {
     brandName,
-    name: waName.trim() || 'unknown',
+    name: waName.trim() || undefined,
     services: selectedServices,
     plan: selectedPlan ? selectedPlan.toUpperCase() : null,
     requirements: selectedRequirements,
@@ -134,10 +144,16 @@ export const MainWebsite: FC = () => {
     source: `${primaryDomain} WhatsApp Direct`,
   });
 
-  const handleWhatsAppLog = (sourceNote?: string) => {
-    void submitInquiry({
+  const handleWhatsAppLog = async (sourceNote?: string) => {
+    if (waBusy) return;
+    setWaBusy(true);
+    setWaStatus(null);
+    const res = await submitInquiry({
       name: waName.trim() || undefined,
-      channel: 'WhatsApp',
+      phone: waPhone.trim() || undefined,
+      channel: 'WEBSITE_WHATSAPP',
+      privacyConsentAccepted: true,
+      honeypot,
       notes:
         sourceNote ||
         waNote.trim() ||
@@ -145,37 +161,69 @@ export const MainWebsite: FC = () => {
           selectedPlan ? selectedPlan.toUpperCase() : 'Not Selected'
         } | Services: ${selectedServices.join(', ') || 'General'}`,
     });
-    setWaStatus('Opened WhatsApp and saved your inquiry automatically to Admin CRM.');
-    setTimeout(() => setWaStatus(''), 4500);
+    setWaBusy(false);
+
+    if (res.ok && res.ticketNumber) {
+      setWaStatus({
+        ok: true,
+        msg: `Saved Successfully — Ticket ${res.ticketNumber} created in CRM & WhatsApp launched.`,
+      });
+    } else {
+      setWaStatus({
+        ok: false,
+        msg: `WhatsApp launched, but central CRM sync failed (${res.error || 'Not Connected'}). Stored below as an Unsynced Draft.`,
+      });
+    }
   };
 
   const handleDirectEmail = async (e: FormEvent) => {
     e.preventDefault();
+    if (emailBusy) return;
+    setEmailBusy(true);
+    setEmailStatus(null);
+
     const res = await submitInquiry({
       name: emailName.trim() || undefined,
       email: emailAddr.trim() || undefined,
-      channel: emailComplaint ? 'Support Complaint' : 'Website Email',
+      phone: emailPhone.trim() || undefined,
+      channel: 'WEBSITE_EMAIL',
       isComplaint: emailComplaint,
+      privacyConsentAccepted: privacyConsent,
+      honeypot,
       notes:
         emailNote.trim() ||
         `Email Inquiry | Plan: ${selectedPlan ? selectedPlan.toUpperCase() : 'Not Selected'}`,
     });
-    setEmailStatus(
-      emailAddr.trim()
-        ? `Inquiry ${res.leadId} saved! ${
-            res.mode === 'webhook'
-              ? 'Instant confirmation reply sent to your email.'
-              : 'Logged cleanly in CRM & Contact Desk (connect Apps Script / SMTP backend in Admin for live inbox replies).'
-          }`
-        : `Saved cleanly (${res.leadId}) as "${emailName.trim() || 'unknown'}". Add an email address above to test automatic inbox replies.`
-    );
+    setEmailBusy(false);
+
+    if (!res.ok || !res.ticketNumber) {
+      setEmailStatus({
+        ok: false,
+        msg: `Save Failed (Not Synced to Central CRM): ${res.error || 'Backend unreachable.'} Your input is retained below so you can retry.`,
+      });
+      return;
+    }
+
+    let ackSuffix = '';
+    if (res.acknowledgementStatus === 'SENT' || res.acknowledgementStatus === 'ACCEPTED') {
+      ackSuffix = ' Confirmation email sent to your inbox.';
+    } else if (res.acknowledgementStatus === 'FAILED') {
+      ackSuffix = ` Ticket saved cleanly, but confirmation email failed (${res.acknowledgementError || 'queued for retry'}).`;
+    } else if (res.acknowledgementStatus === 'NOT_CONFIGURED') {
+      ackSuffix = ' Email provider is not configured on backend yet; ticket is saved in central CRM.';
+    }
+
+    setEmailStatus({
+      ok: true,
+      msg: `Saved Successfully — Ticket ${res.ticketNumber}.${ackSuffix}`,
+    });
     setEmailNote('');
   };
 
   const gmailUrl = buildGmailComposeUrl(
     departmentEmail,
-    `[${brandName}] Inquiry — ${emailName.trim() || 'unknown'}`,
-    `Hello ${brandName} Team,\n\nName: ${emailName.trim() || 'unknown'}\nPlan: ${
+    `[${brandName}] Inquiry — ${emailName.trim() || 'Website Visitor'}`,
+    `Hello ${brandName} Team,\n\nName: ${emailName.trim() || 'Website Visitor'}\nPlan: ${
       selectedPlan?.toUpperCase() || 'Not Selected'
     }\nServices: ${selectedServices.join(', ') || 'General'}\nRequirements: ${
       selectedRequirements.join(', ') || 'None specified'
@@ -183,7 +231,7 @@ export const MainWebsite: FC = () => {
   );
   const mailtoUrl = buildMailtoUrl(
     departmentEmail,
-    `[${brandName}] Inquiry — ${emailName.trim() || 'unknown'}`,
+    `[${brandName}] Inquiry — ${emailName.trim() || 'Website Visitor'}`,
     emailNote.trim() || 'Please share pricing and next steps.'
   );
 
@@ -199,7 +247,6 @@ export const MainWebsite: FC = () => {
     const result = await submitFeedback({
       name: fbName,
       role: fbRole.trim() || 'Client',
-      email: fbEmail.trim() || undefined,
       rating: fbRating,
       recommend: fbRecommend,
       serviceTag: selectedServices[0] || 'Digital Services',
@@ -217,7 +264,6 @@ export const MainWebsite: FC = () => {
 
     setFbName('');
     setFbRole('');
-    setFbEmail('');
     setFbMessage('');
     setFbSubmitted(true);
     setTimeout(() => setFbSubmitted(false), 6500);
@@ -1010,7 +1056,7 @@ export const MainWebsite: FC = () => {
               </div>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <input
                 type="text"
                 required
@@ -1024,13 +1070,6 @@ export const MainWebsite: FC = () => {
                 value={fbRole}
                 onChange={(e) => setFbRole(e.target.value)}
                 placeholder="Business / Role (optional)"
-                className="px-3 py-2.5 rounded-xl bg-[#0B101B] border border-white/12 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-white"
-              />
-              <input
-                type="email"
-                value={fbEmail}
-                onChange={(e) => setFbEmail(e.target.value)}
-                placeholder="Email (optional, for credit note)"
                 className="px-3 py-2.5 rounded-xl bg-[#0B101B] border border-white/12 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-white"
               />
             </div>
@@ -1170,19 +1209,28 @@ export const MainWebsite: FC = () => {
                 </div>
               </div>
 
-              <input
-                type="text"
-                value={waName}
-                onChange={(e) => setWaName(e.target.value)}
-                placeholder="Your Name (optional — unknown if blank)"
-                className="w-full px-3 py-2.5 rounded-xl bg-[#0B101B] border border-white/12 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-emerald-400"
-              />
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <input
+                  type="text"
+                  value={waName}
+                  onChange={(e) => setWaName(e.target.value)}
+                  placeholder="Your Name (optional)"
+                  className="w-full px-3 py-2.5 rounded-xl bg-[#0B101B] border border-white/12 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-emerald-400"
+                />
+                <input
+                  type="tel"
+                  value={waPhone}
+                  onChange={(e) => setWaPhone(e.target.value)}
+                  placeholder="WhatsApp Number (optional)"
+                  className="w-full px-3 py-2.5 rounded-xl bg-[#0B101B] border border-white/12 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-emerald-400"
+                />
+              </div>
 
               <textarea
                 rows={3}
                 value={waNote}
                 onChange={(e) => setWaNote(e.target.value)}
-                placeholder="Quick note for WhatsApp (optional)..."
+                placeholder="Quick note for WhatsApp..."
                 className="w-full px-3 py-2.5 rounded-xl bg-[#0B101B] border border-white/12 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-emerald-400 resize-none"
               />
 
@@ -1191,17 +1239,23 @@ export const MainWebsite: FC = () => {
                   href={quickWaUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  onClick={() => handleWhatsAppLog()}
+                  onClick={() => void handleWhatsAppLog()}
                   className="w-full py-3 px-4 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-black text-xs inline-flex items-center justify-center space-x-2"
                 >
                   <MessageCircle className="w-4 h-4" />
-                  <span>Send via WhatsApp Now</span>
+                  <span>{waBusy ? 'Saving Ticket...' : 'Send via WhatsApp Now'}</span>
                 </a>
               )}
 
               {waStatus && (
-                <p className="text-xs text-emerald-300 bg-emerald-500/10 border border-emerald-500/25 rounded-lg p-3">
-                  {waStatus}
+                <p
+                  className={`text-xs rounded-lg p-3 border ${
+                    waStatus.ok
+                      ? 'text-emerald-300 bg-emerald-500/10 border-emerald-500/25'
+                      : 'text-amber-300 bg-amber-500/10 border-amber-500/30'
+                  }`}
+                >
+                  {waStatus.msg}
                 </p>
               )}
             </div>
@@ -1211,6 +1265,16 @@ export const MainWebsite: FC = () => {
               onSubmit={handleDirectEmail}
               className="lg:col-span-7 rounded-2xl bg-[#101624] border border-white/14 p-6 space-y-4"
             >
+              <input
+                type="text"
+                tabIndex={-1}
+                autoComplete="off"
+                value={honeypot}
+                onChange={(e) => setHoneypot(e.target.value)}
+                className="hidden"
+                aria-hidden="true"
+              />
+
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-center space-x-3">
                   <div className="w-10 h-10 rounded-xl bg-sky-500/15 border border-sky-400/30 text-sky-400 flex items-center justify-center">
@@ -1218,7 +1282,7 @@ export const MainWebsite: FC = () => {
                   </div>
                   <div>
                     <h3 className="text-base font-black text-white">
-                      Instant Email Inquiry &amp; Auto-Reply
+                      Central CRM Ticket &amp; Support Desk
                     </h3>
                     <p className="text-xs text-zinc-400">
                       Team Inbox: <span className="font-mono text-zinc-200">{departmentEmail}</span>
@@ -1228,72 +1292,84 @@ export const MainWebsite: FC = () => {
 
                 <span
                   className={`px-2.5 py-1 rounded-full text-[10px] font-bold ${
-                    hasLiveWebhook
+                    isBackendConfigured
                       ? 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/30'
-                      : 'bg-white/10 text-zinc-300'
+                      : 'bg-amber-500/15 text-amber-300 border border-amber-500/30'
                   }`}
                 >
-                  {hasLiveWebhook ? 'Live Auto-Reply Active' : 'CRM Queue Active'}
+                  {isBackendConfigured ? 'Central CRM Connected' : 'Backend Not Connected'}
                 </span>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <input
                   type="text"
                   value={emailName}
                   onChange={(e) => setEmailName(e.target.value)}
-                  placeholder="Name (optional — unknown if blank)"
+                  placeholder="Your Name (optional)"
                   className="w-full px-3 py-2.5 rounded-xl bg-[#0B101B] border border-white/12 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-white"
                 />
                 <input
                   type="email"
                   value={emailAddr}
                   onChange={(e) => setEmailAddr(e.target.value)}
-                  placeholder="Your Email (for instant auto-reply)"
+                  placeholder="Your Email (for reply)"
+                  className="w-full px-3 py-2.5 rounded-xl bg-[#0B101B] border border-white/12 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-white"
+                />
+                <input
+                  type="tel"
+                  value={emailPhone}
+                  onChange={(e) => setEmailPhone(e.target.value)}
+                  placeholder="Phone (optional)"
                   className="w-full px-3 py-2.5 rounded-xl bg-[#0B101B] border border-white/12 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-white"
                 />
               </div>
 
               <textarea
                 rows={3}
+                required
                 value={emailNote}
                 onChange={(e) => setEmailNote(e.target.value)}
                 placeholder="Ask about pricing, websites, SEO, complaints, or custom tool automation..."
                 className="w-full px-3 py-2.5 rounded-xl bg-[#0B101B] border border-white/12 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-white resize-none"
               />
 
-              <label className="inline-flex items-center space-x-2 text-xs text-zinc-300 cursor-pointer">
-                <input
-                  type="checkbox"
-                  checked={emailComplaint}
-                  onChange={(e) => setEmailComplaint(e.target.checked)}
-                  className="accent-amber-400"
-                />
-                <span>Flag as Customer Support / Complaint issue</span>
-              </label>
+              <div className="space-y-1.5 text-xs text-zinc-300">
+                <label className="inline-flex items-center space-x-2 cursor-pointer block">
+                  <input
+                    type="checkbox"
+                    checked={emailComplaint}
+                    onChange={(e) => setEmailComplaint(e.target.checked)}
+                    className="accent-amber-400"
+                  />
+                  <span>Flag as Customer Support / Complaint issue</span>
+                </label>
+                <label className="inline-flex items-center space-x-2 cursor-pointer block text-[11px] text-zinc-400">
+                  <input
+                    type="checkbox"
+                    checked={privacyConsent}
+                    onChange={(e) => setPrivacyConsent(e.target.checked)}
+                    required
+                    className="accent-emerald-500"
+                  />
+                  <span>I consent to Predator logging this request in central CRM to respond.</span>
+                </label>
+              </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                 <button
                   type="submit"
-                  className="py-3 px-4 rounded-xl bg-white hover:bg-zinc-200 text-black font-black text-xs inline-flex items-center justify-center space-x-1.5 cursor-pointer"
+                  disabled={emailBusy}
+                  className="py-3 px-4 rounded-xl bg-white hover:bg-zinc-200 disabled:opacity-60 text-black font-black text-xs inline-flex items-center justify-center space-x-1.5 cursor-pointer"
                 >
                   <Send className="w-3.5 h-3.5" />
-                  <span>Send &amp; Trigger Auto-Reply</span>
+                  <span>{emailBusy ? 'Saving Ticket...' : 'Submit CRM Ticket'}</span>
                 </button>
 
                 <a
                   href={gmailUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  onClick={() =>
-                    void submitInquiry({
-                      name: emailName.trim() || undefined,
-                      email: emailAddr.trim() || undefined,
-                      channel: emailComplaint ? 'Support Complaint' : 'Website Email',
-                      isComplaint: emailComplaint,
-                      notes: emailNote.trim() || 'Gmail compose launched',
-                    })
-                  }
                   className="py-3 px-4 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 border border-sky-400/30 text-sky-300 font-bold text-xs inline-flex items-center justify-center space-x-1.5"
                 >
                   <Mail className="w-3.5 h-3.5" />
@@ -1309,12 +1385,71 @@ export const MainWebsite: FC = () => {
               </a>
 
               {emailStatus && (
-                <p className="text-xs text-emerald-300 bg-emerald-500/10 border border-emerald-500/25 rounded-lg p-3">
-                  {emailStatus}
+                <p
+                  className={`text-xs rounded-lg p-3 border ${
+                    emailStatus.ok
+                      ? 'text-emerald-300 bg-emerald-500/10 border-emerald-500/25'
+                      : 'text-rose-200 bg-rose-500/15 border-rose-500/35'
+                  }`}
+                >
+                  {emailStatus.msg}
                 </p>
               )}
             </form>
           </div>
+
+          {unsyncedDrafts.length > 0 && (
+            <div className="rounded-2xl bg-[#19140E] border border-amber-500/40 p-5 space-y-3">
+              <div className="flex items-center justify-between gap-2 text-xs">
+                <span className="font-black text-amber-300 inline-flex items-center space-x-2">
+                  <AlertTriangle className="w-4 h-4 shrink-0" />
+                  <span>Unsynchronized Local Drafts ({unsyncedDrafts.length}) — Not Saved on Server Yet</span>
+                </span>
+              </div>
+              <div className="space-y-2">
+                {unsyncedDrafts.map((d) => (
+                  <div
+                    key={d.id}
+                    className="p-3 rounded-xl bg-[#0B101B] border border-white/10 flex flex-wrap items-center justify-between gap-2 text-xs"
+                  >
+                    <div className="space-y-0.5">
+                      <div className="font-bold text-white">
+                        {d.name || 'Visitor'} · {d.channel} ·{' '}
+                        <span className="text-amber-300 font-mono">UNSYNCED</span>
+                      </div>
+                      <div className="text-zinc-400 line-clamp-1">{d.notes}</div>
+                      <div className="text-[10px] text-rose-400">Error: {d.error}</div>
+                    </div>
+                    <div className="flex items-center space-x-2">
+                      <button
+                        type="button"
+                        onClick={async () => {
+                          const r = await retryUnsyncedDraft(d.id);
+                          if (r.ok && r.ticketNumber) {
+                            setEmailStatus({
+                              ok: true,
+                              msg: `Saved Successfully — Synced draft as Ticket ${r.ticketNumber}.`,
+                            });
+                          }
+                        }}
+                        className="px-3 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-black inline-flex items-center space-x-1 cursor-pointer"
+                      >
+                        <RefreshCw className="w-3 h-3" />
+                        <span>Retry Sync</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => discardUnsyncedDraft(d.id)}
+                        className="px-2.5 py-1.5 rounded-lg bg-white/10 text-zinc-300 hover:text-white cursor-pointer"
+                      >
+                        Discard
+                      </button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
         </div>
       </section>
 

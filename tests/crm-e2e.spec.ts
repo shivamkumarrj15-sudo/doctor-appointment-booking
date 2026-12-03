@@ -1,0 +1,180 @@
+import { spawn, type ChildProcess } from 'node:child_process';
+import { expect, test } from '@playwright/test';
+import type { PGlite } from '@electric-sql/pglite';
+import { createBootstrappedPostgres } from './helpers/pgliteHarness.ts';
+import { startLocalSupabaseTestServer } from './helpers/localSupabaseTestServer.ts';
+
+let pg: PGlite;
+let supaServer: Awaited<ReturnType<typeof startLocalSupabaseTestServer>>;
+let previewProc: ChildProcess;
+const PREVIEW_PORT = 4179;
+const BASE_URL = `http://127.0.0.1:${PREVIEW_PORT}`;
+
+async function waitForPreviewReady(url: string) {
+  for (let i = 0; i < 40; i++) {
+    try {
+      const r = await fetch(url);
+      if (r.ok) return;
+    } catch {
+      // retry
+    }
+    await new Promise((r) => setTimeout(r, 250));
+  }
+  throw new Error('Vite preview failed to start');
+}
+
+test.beforeAll(async () => {
+  pg = await createBootstrappedPostgres();
+  supaServer = await startLocalSupabaseTestServer(pg, { failEmailInitially: true });
+
+  previewProc = spawn(
+    process.platform === 'win32' ? 'npx.cmd' : 'npx',
+    ['vite', 'preview', '--port', String(PREVIEW_PORT), '--strictPort', '--host', '127.0.0.1'],
+    { stdio: 'ignore', shell: process.platform === 'win32' }
+  );
+  await waitForPreviewReady(`${BASE_URL}/index.html`);
+});
+
+test.afterAll(async () => {
+  if (previewProc) previewProc.kill();
+  if (supaServer) await supaServer.close();
+  if (pg) await pg.close();
+});
+
+test('E2E-01 (TEST 20, TEST 21, Unconfigured Mode): Public site works cleanly, 0 console/network errors, mobile 390px zero overflow, portals require config', async ({
+  browser,
+}) => {
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  const page = await ctx.newPage();
+
+  const consoleErrors: string[] = [];
+  const failedRequests: string[] = [];
+  page.on('console', (m) => {
+    if (m.type() === 'error') consoleErrors.push(m.text());
+  });
+  page.on('requestfailed', (req) => failedRequests.push(req.url()));
+
+  await page.goto(`${BASE_URL}/index.html`, { waitUntil: 'networkidle' });
+  await expect(page).toHaveTitle(/Predator/i);
+  await expect(page.getByText('Website Development', { exact: false }).first()).toBeVisible();
+
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1);
+  expect(overflow).toBe(false);
+
+  // Tablet viewport check
+  await page.setViewportSize({ width: 768, height: 1024 });
+  const tabletOverflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1);
+  expect(tabletOverflow).toBe(false);
+
+  // Without runtime Supabase config, contact.html & admin.html MUST clearly say NOT CONNECTED (zero default passcode bypass!)
+  await page.goto(`${BASE_URL}/contact.html`, { waitUntil: 'networkidle' });
+  await expect(page.getByText('SUPABASE NOT CONNECTED')).toBeVisible();
+
+  await page.goto(`${BASE_URL}/admin.html`, { waitUntil: 'networkidle' });
+  await expect(page.getByText('SUPABASE NOT CONNECTED')).toBeVisible();
+
+  expect(consoleErrors).toEqual([]);
+  expect(failedRequests).toEqual([]);
+  await ctx.close();
+});
+
+test('E2E-02 to E2E-05 (TEST 01, 13, 14, 15, 17, 18, 22, 24): Multi-browser intake -> Contact Portal 3-panel accountability -> WhatsApp Not Connected -> Admin CRM & Retry -> Agent 403 block', async ({
+  browser,
+}) => {
+  const injectRuntime = async (page: import('@playwright/test').Page) => {
+    await page.addInitScript((cfg) => {
+      (window as unknown as { __PREDATOR_RUNTIME_CONFIG__: typeof cfg }).__PREDATOR_RUNTIME_CONFIG__ = cfg;
+    }, { supabaseUrl: supaServer.url, supabaseAnonKey: supaServer.anonKey });
+  };
+
+  // --- BROWSER CONTEXT A: Public Visitor Submits Website Inquiry ---
+  const visitorCtx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+  const visitorPage = await visitorCtx.newPage();
+  await injectRuntime(visitorPage);
+
+  await visitorPage.goto(`${BASE_URL}/index.html`, { waitUntil: 'networkidle' });
+  const emailSection = visitorPage.locator('#contact form');
+  await emailSection.getByPlaceholder('Your Name (optional)').fill('Neha Kapoor');
+  await emailSection.getByPlaceholder('Your Email (for reply)').fill('neha@kapoorfoods.in');
+  await emailSection.getByPlaceholder('Phone (optional)').fill('+91 9811122334');
+  await emailSection
+    .getByPlaceholder('Ask about pricing, websites, SEO, complaints, or custom tool automation...')
+    .fill('Need Advanced Website + WhatsApp Automation with pricing breakdown.');
+
+  await emailSection.getByRole('button', { name: /Submit CRM Ticket/i }).click();
+  await expect(visitorPage.getByText(/Saved Successfully — Ticket PRD-/i)).toBeVisible();
+  // Because mock SMTP was set to failEmailInitially: true, confirmation email failure must be honestly reported!
+  await expect(visitorPage.getByText(/confirmation email failed/i)).toBeVisible();
+  await visitorCtx.close();
+
+  // --- BROWSER CONTEXT B: Separate Browser Session logs into Contact Portal via Supabase Auth ---
+  const teamCtx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+  const teamPage = await teamCtx.newPage();
+  await injectRuntime(teamPage);
+
+  await teamPage.goto(`${BASE_URL}/contact.html`, { waitUntil: 'networkidle' });
+  await teamPage.getByLabel('Staff Email').fill('manager@predator.qzz.io');
+  await teamPage.getByLabel('Password').fill('ManagerPass!2026');
+  await teamPage.getByRole('button', { name: /Sign In via Supabase Auth/i }).click();
+
+  // Ticket created in Browser A must appear centrally in Browser B! (TEST 17)
+  await expect(teamPage.getByText('Neha Kapoor').first()).toBeVisible();
+  await teamPage.getByText('Neha Kapoor').first().click();
+
+  // WhatsApp composer MUST display honest NOT CONNECTED banner (TEST 24)
+  await teamPage.getByRole('button', { name: 'WhatsApp', exact: true }).click();
+  await expect(teamPage.getByText(/WhatsApp Business Platform: NOT CONNECTED/i)).toBeVisible();
+
+  // Trying to mark ticket RESOLVED while mandatory accountability fields are empty -> DB blocks it cleanly (TEST 13)
+  const rightPanel = teamPage.getByLabel('Ticket Properties and Support Accountability');
+  await rightPanel.locator('select').nth(1).selectOption('RESOLVED');
+  await rightPanel.getByRole('button', { name: /Submit Complete Update/i }).click();
+  await expect(teamPage.getByText(/Validation Error/i)).toBeVisible();
+
+  // Fill remaining Part 8 accountability fields -> resolves cleanly
+  await rightPanel.getByPlaceholder('e.g., Audited site scope & sent pricing breakdown').fill('Reviewed scope and prepared quote');
+  await rightPanel.getByPlaceholder('Exact response sent to customer...').fill('Shared Advanced Website quote and WhatsApp roadmap.');
+  await rightPanel.locator('select').nth(4).selectOption('RESOLVED_SATISFIED');
+  await rightPanel.getByPlaceholder('e.g., Follow up on proposal Friday').fill('Close onboarding checklist');
+  await rightPanel.getByRole('button', { name: /Submit Complete Update/i }).click();
+  await expect(teamPage.getByText(/Saved Successfully — Status: RESOLVED/i)).toBeVisible();
+
+  // Refresh page -> records persist from central Supabase Postgres (TEST 18)
+  await teamPage.reload({ waitUntil: 'networkidle' });
+  await teamPage.getByRole('button', { name: /All Tickets/i }).click();
+  await expect(teamPage.getByText('Neha Kapoor').first()).toBeVisible();
+
+  // Sign out, sign into Admin Console as ADMIN -> view Customer Master Profile & Retry Failed Job (TEST 14 & 22)
+  await teamPage.getByRole('button', { name: /Sign Out/i }).click();
+  await expect(teamPage.getByRole('button', { name: /Sign In via Supabase Auth/i })).toBeVisible();
+
+  await teamPage.goto(`${BASE_URL}/admin.html`, { waitUntil: 'networkidle' });
+  await teamPage.getByLabel('Staff Email').fill('admin@predator.qzz.io');
+  await teamPage.getByLabel('Password').fill('AdminPass!2026');
+  await teamPage.getByRole('button', { name: /Sign In via Supabase Auth/i }).click();
+
+  await expect(teamPage.getByText('Central CRM Executive Overview')).toBeVisible();
+
+  // Customer Master Profile check (TEST 14)
+  await teamPage.getByRole('button', { name: /Customer Profiles/i }).click();
+  await teamPage.getByText('Neha Kapoor').first().click();
+  await expect(teamPage.getByText(/MASTER CUSTOMER PROFILE/i)).toBeVisible();
+  await expect(teamPage.getByText(/Complete Customer Communication & Audit Timeline/i)).toBeVisible();
+  await teamPage.getByRole('button', { name: 'Close customer profile' }).click();
+
+  // Failed outbound job visible & retryable once email recovers (TEST 22)
+  await teamPage.getByRole('button', { name: /Integrations & Jobs/i }).click();
+  await expect(teamPage.getByText('FAILED (tries: 1/5)')).toBeVisible();
+  supaServer.setFailEmail(false);
+  await teamPage.getByRole('button', { name: /Retry Job/i }).first().click();
+  await expect(teamPage.getByText(/Job retried/i)).toBeVisible();
+
+  // Sign out & try signing into admin.html as SUPPORT_AGENT -> blocked 403 (TEST 15)
+  await teamPage.getByRole('button', { name: /Sign Out/i }).click();
+  await teamPage.getByLabel('Staff Email').fill('agenta@predator.qzz.io');
+  await teamPage.getByLabel('Password').fill('AgentAPass!2026');
+  await teamPage.getByRole('button', { name: /Sign In via Supabase Auth/i }).click();
+  await expect(teamPage.getByText(/Access Restricted \(403\)/i)).toBeVisible();
+
+  await teamCtx.close();
+});

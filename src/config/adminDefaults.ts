@@ -1,18 +1,5 @@
 import type { DomainDnsRecord } from '../types/platform';
 
-export const DEFAULT_ADMIN_PASSCODE =
-  (import.meta.env.VITE_ADMIN_PASSCODE as string | undefined)?.trim() ||
-  'predator-admin-2026';
-
-export const DEFAULT_TEAM_PASSCODE =
-  (import.meta.env.VITE_TEAM_PASSCODE as string | undefined)?.trim() ||
-  'predator-team-2026';
-
-export function verifyContactTeamPasscode(input: string): boolean {
-  const clean = input.trim();
-  return clean === DEFAULT_TEAM_PASSCODE || clean === DEFAULT_ADMIN_PASSCODE;
-}
-
 export const RECOMMENDED_DIGITALPLAT_DOMAINS = [
   'predator.qzz.io',
   'predatorhq.dpdns.org',
@@ -38,7 +25,7 @@ export const DEFAULT_DNS_RECORDS: DomainDnsRecord[] = [
     host: 'contact.predator.qzz.io',
     target: 'predator.qzz.io',
     sslStatus: 'TLS 1.3 Active',
-    purpose: 'Protected Contact & Customer Support Team Portal (Auth Gated)',
+    purpose: 'Authenticated Contact & Customer Support CRM Portal (Supabase Auth)',
   },
   {
     id: 'dns-admin',
@@ -47,6 +34,6 @@ export const DEFAULT_DNS_RECORDS: DomainDnsRecord[] = [
     host: 'admin.predator.qzz.io',
     target: 'predator.qzz.io',
     sslStatus: 'TLS 1.3 Active',
-    purpose: 'Protected Operator Admin, CRM & Ads Console (Auth Gated)',
+    purpose: 'Authenticated Admin CRM, SLA & Operations Console (Supabase Auth)',
   },
 ];

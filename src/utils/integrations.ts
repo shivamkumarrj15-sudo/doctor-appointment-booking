@@ -1,4 +1,4 @@
-import type { AdminConfig, ClientReview, PublicSubdomainKey } from '../types/platform';
+import type { PublicSubdomainKey } from '../types/platform';
 
 export function sanitizeSafeUrl(raw: string | undefined): string {
   const trimmed = (raw || '').trim();
@@ -24,6 +24,7 @@ export function buildWhatsAppUrl(
     plan?: string | null;
     requirements?: string[];
     notes?: string;
+    ticketNumber?: string;
     source: string;
   }
 ): string | null {
@@ -33,9 +34,10 @@ export function buildWhatsAppUrl(
   const lines: string[] = [
     `Hello ${payload.brandName} Team,`,
     '',
+    payload.ticketNumber ? `Ticket Ref: ${payload.ticketNumber}` : '',
     `Plan: ${payload.plan || 'Need Recommendation'}`,
     `Services: ${payload.services.length > 0 ? payload.services.join(', ') : 'Digital Services Inquiry'}`,
-  ];
+  ].filter(Boolean);
 
   if (payload.requirements && payload.requirements.length > 0) {
     lines.push(`Requirements: ${payload.requirements.join(', ')}`);
@@ -74,14 +76,14 @@ export function buildSubdomainLink(
 ): string {
   if (typeof window === 'undefined') return `./${entryFile}`;
   const host = window.location.hostname.toLowerCase();
-  const isLocalOrGithub =
+  const isLocalOrHosted =
     host === 'localhost' ||
     host === '127.0.0.1' ||
     host.endsWith('.github.io') ||
     host.endsWith('.pages.dev') ||
     host.endsWith('.vercel.app');
 
-  if (isLocalOrGithub) {
+  if (isLocalOrHosted) {
     return `./${entryFile}`;
   }
 
@@ -89,99 +91,4 @@ export function buildSubdomainLink(
   return subdomain === 'main'
     ? `https://${cleanRoot}/`
     : `https://${subdomain}.${cleanRoot}/`;
-}
-
-export function hasRemoteAutomationEndpoint(config: AdminConfig): boolean {
-  const url =
-    config.appsScriptWebhookUrl.trim() ||
-    (import.meta.env.VITE_AUTOMATION_WEBHOOK_URL as string | undefined)?.trim() ||
-    '';
-  return Boolean(url);
-}
-
-export async function dispatchBackendEvent(
-  config: AdminConfig,
-  eventType:
-    | 'visit'
-    | 'feedback'
-    | 'lead'
-    | 'team_status'
-    | 'ad_impression'
-    | 'ad_click'
-    | 'test_auto_reply',
-  payload: Record<string, unknown>
-): Promise<{ ok: boolean; mode: 'webhook' | 'local'; note: string }> {
-  const url =
-    config.appsScriptWebhookUrl.trim() ||
-    (import.meta.env.VITE_AUTOMATION_WEBHOOK_URL as string | undefined)?.trim() ||
-    '';
-
-  if (!url) {
-    return {
-      ok: true,
-      mode: 'local',
-      note: 'Saved in local CRM store. Connect your Apps Script Web App or SMTP Backend URL in Admin Settings for real outbound email delivery.',
-    };
-  }
-
-  try {
-    const res = await fetch(url, {
-      method: 'POST',
-      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: JSON.stringify({
-        eventType,
-        brandName: config.brandName,
-        routingEmail: config.personalRoutingEmail,
-        contactTeamEmails: config.contactTeamEmails,
-        customerSupportEmail: config.customerSupportEmail,
-        whatsappNumber: config.personalWhatsAppNumber,
-        autoReplyFromEmail: config.autoReplyFromEmail,
-        autoResponderEnabled: config.autoResponderEnabled,
-        autoReplySubject: config.autoReplySubject,
-        autoReplyBody: config.autoReplyBody,
-        timestamp: new Date().toISOString(),
-        payload,
-      }),
-    });
-
-    if (!res.ok) {
-      return {
-        ok: false,
-        mode: 'webhook',
-        note: 'Webhook responded with an error; saved safely in local CRM backup.',
-      };
-    }
-
-    return {
-      ok: true,
-      mode: 'webhook',
-      note: 'Delivered to webhook/Apps Script & automated reply triggered.',
-    };
-  } catch {
-    return {
-      ok: false,
-      mode: 'local',
-      note: 'Endpoint unreachable; saved cleanly in local CRM store.',
-    };
-  }
-}
-
-export async function fetchSheetReviews(
-  config: AdminConfig
-): Promise<{ reviews?: ClientReview[]; totalVisitors?: number } | null> {
-  const url =
-    config.appsScriptWebhookUrl.trim() ||
-    (import.meta.env.VITE_AUTOMATION_WEBHOOK_URL as string | undefined)?.trim() ||
-    '';
-
-  if (!url) return null;
-
-  try {
-    const sep = url.includes('?') ? '&' : '?';
-    const res = await fetch(`${url}${sep}action=state`);
-    if (!res.ok) return null;
-    return (await res.json()) as { reviews?: ClientReview[]; totalVisitors?: number };
-  } catch {
-    return null;
-  }
 }

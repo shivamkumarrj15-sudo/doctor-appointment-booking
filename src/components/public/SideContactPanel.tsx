@@ -1,15 +1,9 @@
 import { useState } from 'react';
 import type { FC } from 'react';
-import { CheckCircle2, Mail, MessageCircle } from 'lucide-react';
+import { AlertTriangle, CheckCircle2, Mail, MessageCircle } from 'lucide-react';
 import { usePublic } from '../../context/PublicContext';
 import { buildWhatsAppUrl } from '../../utils/integrations';
 
-/**
- * Two cleanly separated sidebar buttons:
- * - WhatsApp: Opens WhatsApp desktop/mobile directly to the configured owner WhatsApp number
- *   while saving the lead to Admin CRM & alerting the team automatically (zero Email mixing).
- * - Email: Opens the dedicated Email-only inquiry modal.
- */
 export const SideContactPanel: FC = () => {
   const {
     brandName,
@@ -22,7 +16,7 @@ export const SideContactPanel: FC = () => {
     submitInquiry,
   } = usePublic();
 
-  const [waToast, setWaToast] = useState(false);
+  const [toast, setToast] = useState<{ ok: boolean; msg: string } | null>(null);
 
   const waUrl = buildWhatsAppUrl(departmentWhatsApp, {
     brandName,
@@ -32,27 +26,45 @@ export const SideContactPanel: FC = () => {
     source: 'Direct WhatsApp Sidebar',
   });
 
-  const handleWhatsAppLog = () => {
-    void submitInquiry({
-      channel: 'WhatsApp',
+  const handleWhatsAppLog = async () => {
+    const res = await submitInquiry({
+      channel: 'WEBSITE_WHATSAPP',
+      privacyConsentAccepted: true,
       notes: `Direct WhatsApp launch | Plan: ${
         selectedPlan ? selectedPlan.toUpperCase() : 'Not Selected'
       } | Services: ${selectedServices.join(', ') || 'General'}`,
     });
-    setWaToast(true);
-    setTimeout(() => setWaToast(false), 3800);
+
+    if (res.ok && res.ticketNumber) {
+      setToast({ ok: true, msg: `Ticket ${res.ticketNumber} saved & WhatsApp launched.` });
+    } else {
+      setToast({
+        ok: false,
+        msg: 'WhatsApp opened, but CRM sync failed (saved as Unsynced Draft).',
+      });
+    }
+    setTimeout(() => setToast(null), 5000);
   };
 
   return (
     <>
-      {waToast && (
-        <div className="fixed top-20 right-4 z-50 px-4 py-2.5 rounded-xl bg-emerald-500 text-zinc-950 font-extrabold text-xs shadow-2xl flex items-center space-x-2 animate-fade-up">
-          <CheckCircle2 className="w-4 h-4 shrink-0" />
-          <span>WhatsApp launched &amp; saved automatically in Admin CRM!</span>
+      {toast && (
+        <div
+          className={`fixed top-20 right-4 z-50 px-4 py-2.5 rounded-xl font-extrabold text-xs shadow-2xl flex items-center space-x-2 animate-fade-up ${
+            toast.ok
+              ? 'bg-emerald-500 text-zinc-950'
+              : 'bg-amber-500 text-zinc-950'
+          }`}
+        >
+          {toast.ok ? (
+            <CheckCircle2 className="w-4 h-4 shrink-0" />
+          ) : (
+            <AlertTriangle className="w-4 h-4 shrink-0" />
+          )}
+          <span>{toast.msg}</span>
         </div>
       )}
 
-      {/* Desktop Right-Edge Separated Channel Sidebar */}
       <aside
         aria-label="WhatsApp and Email Quick Launchers"
         className="hidden md:flex fixed right-3 top-1/2 -translate-y-1/2 z-30 flex-col items-center p-1.5 rounded-2xl bg-[#101624]/95 backdrop-blur-xl border border-white/12 shadow-2xl space-y-2"
@@ -62,7 +74,7 @@ export const SideContactPanel: FC = () => {
             href={waUrl}
             target="_blank"
             rel="noopener noreferrer"
-            onClick={handleWhatsAppLog}
+            onClick={() => void handleWhatsAppLog()}
             title="Message directly on WhatsApp App"
             className="w-14 py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-zinc-950 flex flex-col items-center space-y-1 transition-all hover:scale-[1.03]"
           >
@@ -92,14 +104,13 @@ export const SideContactPanel: FC = () => {
         </button>
       </aside>
 
-      {/* Mobile Bottom Dual-Channel Bar */}
       <div className="md:hidden fixed bottom-0 inset-x-0 z-30 px-3 pt-2 pb-[max(0.6rem,env(safe-area-inset-bottom))] bg-[#090D16]/95 backdrop-blur-xl border-t border-white/12 flex items-center gap-2">
         {waUrl ? (
           <a
             href={waUrl}
             target="_blank"
             rel="noopener noreferrer"
-            onClick={handleWhatsAppLog}
+            onClick={() => void handleWhatsAppLog()}
             className="flex-1 py-2.5 px-3 rounded-xl bg-emerald-500 text-zinc-950 font-black text-xs flex items-center justify-center space-x-1.5"
           >
             <MessageCircle className="w-4 h-4" />

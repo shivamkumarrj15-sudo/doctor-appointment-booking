@@ -27,7 +27,14 @@ jobs:
       - name: Lint Project
         run: npm run lint
 
+      - name: Run Automated PostgreSQL CRM & Integration Tests
+        run: npm test
+
       - name: Build Project
+        env:
+          VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_ANON_KEY: ${{ secrets.VITE_SUPABASE_ANON_KEY }}
+          VITE_TURNSTILE_SITE_KEY: ${{ secrets.VITE_TURNSTILE_SITE_KEY }}
         run: npm run build
 
       - name: Deploy to GitHub Pages

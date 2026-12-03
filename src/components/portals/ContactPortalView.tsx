@@ -1,820 +1,715 @@
-import { useState } from 'react';
-import type { FC, FormEvent } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import type { FC } from 'react';
 import {
   AlertTriangle,
   ArrowLeft,
-  BellRing,
-  Calendar,
+  BarChart3,
+  Bell,
+  CalendarClock,
+  CheckCheck,
   CheckCircle2,
-  ClipboardCheck,
-  Clock,
-  Filter,
-  Lock,
+  Inbox,
+  LayoutDashboard,
+  Layers,
   LogOut,
-  Search,
+  Plus,
+  RefreshCw,
   ShieldAlert,
-  Sparkles,
   UserCheck,
+  UserMinus,
+  Users,
 } from 'lucide-react';
-import { verifyContactTeamPasscode } from '../../config/adminDefaults';
-import { usePublic } from '../../context/PublicContext';
-import type { CrmLead, TeamNotificationItem } from '../../types/platform';
-import { buildSubdomainLink } from '../../utils/integrations';
-import { STORAGE_KEYS } from '../../utils/storageKeys';
+import { supabase } from '../../lib/supabaseClient';
+import {
+  getStaffSessionState,
+  listCustomers,
+  listIntegrations,
+  listNotifications,
+  listStaffProfiles,
+  listTickets,
+  markAllNotificationsRead,
+  markNotificationRead,
+  signOutStaff,
+  subscribeToCrmRealtime,
+} from '../../services/crmService';
+import type { StaffSessionState } from '../../services/crmService';
+import type {
+  CrmNotificationRecord,
+  CustomerRecord,
+  IntegrationStatusRecord,
+  StaffProfile,
+  TicketPriority,
+  TicketRecord,
+  TicketStatus,
+} from '../../types/platform';
+import { AuthGateCard } from '../crm/AuthGateCard';
+import { CustomerProfileDrawer } from '../crm/CustomerProfileDrawer';
+import { FollowUpManagerPanel } from '../crm/FollowUpManagerPanel';
+import { NewManualTicketModal } from '../crm/NewManualTicketModal';
+import { TicketWorkspacePanels } from '../crm/TicketWorkspacePanels';
 
-interface CaseDraft {
-  assignedHandlerEmail: string;
-  clientRequirement: string;
-  solutionProvided: string;
-  feedbackGiven: string;
-  resolved: boolean;
-}
+type PortalNavTab =
+  | 'overview'
+  | 'inbox'
+  | 'all'
+  | 'mine'
+  | 'unassigned'
+  | 'complaints'
+  | 'follow_ups'
+  | 'customers'
+  | 'notifications'
+  | 'performance';
 
 export const ContactPortalView: FC = () => {
-  const {
-    brandName,
-    primaryDomain,
-    contactTeamEmails,
-    customerSupportEmail,
-    teamNotifications,
-    updateTeamCase,
-  } = usePublic();
-
-  const [isTeamAuthed, setIsTeamAuthed] = useState<boolean>(() => {
-    try {
-      return (
-        sessionStorage.getItem(STORAGE_KEYS.teamAuth) === '1' ||
-        sessionStorage.getItem(STORAGE_KEYS.adminAuth) === '1'
-      );
-    } catch {
-      return false;
-    }
+  const [session, setSession] = useState<StaffSessionState>({
+    configured: false,
+    authenticated: false,
+    profile: null,
   });
-  const [passInput, setPassInput] = useState('');
-  const [authError, setAuthError] = useState('');
+  const [sessionLoading, setSessionLoading] = useState(true);
 
-  // Filters requested by security/UX audit: Search, Date, Status, Assigned Team Member
-  const [searchQuery, setSearchQuery] = useState('');
-  const [statusFilter, setStatusFilter] = useState<string>('all');
-  const [memberFilter, setMemberFilter] = useState<string>('all');
-  const [dateFilter, setDateFilter] = useState<string>('all');
-  const [mountTimeMs] = useState<number>(() => Date.now());
+  const refreshSession = useCallback(async () => {
+    const s = await getStaffSessionState();
+    setSession(s);
+    setSessionLoading(false);
+  }, []);
 
-  const [drafts, setDrafts] = useState<Record<string, CaseDraft>>({});
-  const [cardErrors, setCardErrors] = useState<Record<string, string>>({});
-  const [globalNotice, setGlobalNotice] = useState('');
+  useEffect(() => {
+    let active = true;
+    void getStaffSessionState().then((s) => {
+      if (!active) return;
+      setSession(s);
+      setSessionLoading(false);
+    });
+    if (!supabase) return () => { active = false; };
+    const { data: sub } = supabase.auth.onAuthStateChange(() => {
+      void getStaffSessionState().then((s) => {
+        if (active) {
+          setSession(s);
+          setSessionLoading(false);
+        }
+      });
+    });
+    return () => {
+      active = false;
+      sub.subscription.unsubscribe();
+    };
+  }, []);
 
-  // Manual Arrived Email / Discussion Form
-  const [newName, setNewName] = useState('');
-  const [newEmail, setNewEmail] = useState('');
-  const [newChannel, setNewChannel] = useState<CrmLead['channel']>('Prior Email Discussion');
-  const [newIsComplaint, setNewIsComplaint] = useState(false);
-  const [newHandler, setNewHandler] = useState('');
-  const [newRequirement, setNewRequirement] = useState('');
-  const [newSolution, setNewSolution] = useState('');
-  const [newFeedback, setNewFeedback] = useState('');
-  const [newResolved, setNewResolved] = useState(false);
-  const [newError, setNewError] = useState('');
-  const [newSuccess, setNewSuccess] = useState('');
-
-  const mainHomeUrl = buildSubdomainLink('main', 'index.html', primaryDomain);
-
-  const handleTeamLogin = (e: FormEvent) => {
-    e.preventDefault();
-    if (verifyContactTeamPasscode(passInput)) {
-      setIsTeamAuthed(true);
-      setAuthError('');
-      setPassInput('');
-      try {
-        sessionStorage.setItem(STORAGE_KEYS.teamAuth, '1');
-      } catch {
-        // Ignore session errors
-      }
-    } else {
-      setAuthError('Invalid team or operator passcode.');
-    }
-  };
-
-  const handleTeamLogout = () => {
-    setIsTeamAuthed(false);
-    try {
-      sessionStorage.removeItem(STORAGE_KEYS.teamAuth);
-    } catch {
-      // Ignore session errors
-    }
-  };
-
-  // Authentication Gate — zero internal emails or client records render until verified
-  if (!isTeamAuthed) {
+  if (!session.configured || !session.authenticated || !session.profile) {
     return (
-      <div className="min-h-screen bg-[#070B12] text-white flex flex-col items-center justify-center p-4">
-        <div className="w-full max-w-md rounded-2xl bg-[#101624] border border-white/15 p-7 shadow-2xl space-y-5">
-          <div className="flex items-center space-x-3">
-            <div className="w-11 h-11 rounded-xl bg-emerald-500/15 border border-emerald-400/30 flex items-center justify-center shrink-0">
-              <Lock className="w-5 h-5 text-emerald-400" />
-            </div>
-            <div>
-              <h1 className="text-lg font-black text-white">{brandName} Team Portal</h1>
-              <p className="text-xs text-zinc-400">
-                Authorized Contact &amp; Customer Support team access only
-              </p>
-            </div>
-          </div>
-
-          <form onSubmit={handleTeamLogin} className="space-y-4">
-            <div>
-              <label htmlFor="team-pass" className="block text-xs font-semibold text-zinc-300 mb-1.5">
-                Team Passcode
-              </label>
-              <input
-                id="team-pass"
-                type="password"
-                required
-                value={passInput}
-                onChange={(e) => setPassInput(e.target.value)}
-                placeholder="Enter team or admin passcode"
-                className="w-full px-3.5 py-2.5 rounded-xl bg-[#0B101B] border border-white/15 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-emerald-400"
-              />
-            </div>
-
-            {authError && <p className="text-xs text-rose-400">{authError}</p>}
-
-            <button
-              type="submit"
-              className="w-full py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-black text-xs cursor-pointer transition-colors"
-            >
-              Sign In to Team Desk
-            </button>
-          </form>
-
-          <div className="pt-2 border-t border-white/10 text-center">
-            <a
-              href={mainHomeUrl}
-              className="inline-flex items-center space-x-1.5 text-xs text-zinc-400 hover:text-white"
-            >
-              <ArrowLeft className="w-3.5 h-3.5" />
-              <span>Return to {brandName} Website</span>
-            </a>
-          </div>
-        </div>
-      </div>
+      <AuthGateCard
+        portalTitle="Predator Customer Support CRM"
+        portalSubtitle="Sign in with your Supabase Agent, Manager, or Admin account"
+        session={session}
+        loading={sessionLoading}
+        onAuthenticated={() => void refreshSession()}
+      />
     );
   }
 
-  const teamRoster = [
-    ...contactTeamEmails.map((em, i) => ({
-      email: em,
-      role: `Contact Team Owner ${i + 1}`,
-    })),
-    { email: customerSupportEmail, role: 'Customer Support Desk' },
-  ].filter((r) => r.email && r.email.trim());
+  return (
+    <AuthenticatedContactWorkspace
+      activeUser={session.profile}
+      onSignedOut={() => void refreshSession()}
+    />
+  );
+};
 
-  const getDraft = (item: TeamNotificationItem): CaseDraft =>
-    drafts[item.id] ?? {
-      assignedHandlerEmail: item.assignedHandlerEmail || '',
-      clientRequirement: item.clientRequirement || item.summary || '',
-      solutionProvided: item.solutionProvided || '',
-      feedbackGiven:
-        item.feedbackGiven && item.feedbackGiven !== 'None Yet' ? item.feedbackGiven : '',
-      resolved: item.status === 'Resolved',
+const AuthenticatedContactWorkspace: FC<{
+  activeUser: StaffProfile;
+  onSignedOut: () => void;
+}> = ({ activeUser, onSignedOut }) => {
+  const [navTab, setNavTab] = useState<PortalNavTab>('inbox');
+  const [tickets, setTickets] = useState<TicketRecord[]>([]);
+  const [totalTickets, setTotalTickets] = useState(0);
+  const [selectedTicketId, setSelectedTicketId] = useState<string | null>(null);
+  const [staffList, setStaffList] = useState<StaffProfile[]>([]);
+  const [customers, setCustomers] = useState<CustomerRecord[]>([]);
+  const [customerSearch, setCustomerSearch] = useState('');
+  const [notifications, setNotifications] = useState<CrmNotificationRecord[]>([]);
+  const [integrations, setIntegrations] = useState<IntegrationStatusRecord[]>([]);
+
+  // Filters
+  const [searchQuery, setSearchQuery] = useState('');
+  const [statusFilter, setStatusFilter] = useState<TicketStatus | 'ALL'>('ALL');
+  const [priorityFilter, setPriorityFilter] = useState<TicketPriority | 'ALL'>('ALL');
+  const [assigneeFilter, setAssigneeFilter] = useState('ALL');
+  const [sortOrder, setSortOrder] = useState<'newest' | 'oldest'>('newest');
+  const [page, setPage] = useState(1);
+  const pageSize = 25;
+
+  const [refreshSignal, setRefreshSignal] = useState(0);
+  const [loadError, setLoadError] = useState('');
+
+  // Modals / Drawers
+  const [newTicketOpen, setNewTicketOpen] = useState(false);
+  const [activeCustomerId, setActiveCustomerId] = useState<string | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    const viewMap: Record<
+      string,
+      'inbox' | 'all' | 'mine' | 'unassigned' | 'complaints' | undefined
+    > = {
+      inbox: 'inbox',
+      all: 'all',
+      mine: 'mine',
+      unassigned: 'unassigned',
+      complaints: 'complaints',
+      overview: 'all',
+      performance: 'all',
     };
 
-  const patchDraft = (item: TeamNotificationItem, patch: Partial<CaseDraft>) => {
-    const base = getDraft(item);
-    setDrafts((prev) => ({
-      ...prev,
-      [item.id]: { ...base, ...patch },
-    }));
-  };
+    const run = async () => {
+      try {
+        const [tickRes, profRes, notifRes, custRes] = await Promise.all([
+          listTickets({
+            view: viewMap[navTab] || 'inbox',
+            currentUserId: activeUser.id,
+            search: searchQuery,
+            status: statusFilter,
+            priority: priorityFilter,
+            assigneeId: assigneeFilter,
+            sort: sortOrder,
+            limit: pageSize,
+            offset: (page - 1) * pageSize,
+          }),
+          listStaffProfiles(),
+          listNotifications(activeUser.id),
+          navTab === 'customers' ? listCustomers(customerSearch) : Promise.resolve([]),
+        ]);
 
-  const handleExistingCaseSubmit = (item: TeamNotificationItem, saveAsPartial: boolean) => {
-    const draft = getDraft(item);
-    const result = updateTeamCase({
-      id: item.id,
-      assignedHandlerEmail: draft.assignedHandlerEmail,
-      clientRequirement: draft.clientRequirement,
-      solutionProvided: draft.solutionProvided,
-      feedbackGiven: draft.feedbackGiven || 'None Yet',
-      resolved: draft.resolved,
-      saveAsPartial,
-    });
+        if (!active) return;
+        setTickets(tickRes.tickets);
+        setTotalTickets(tickRes.total);
+        setStaffList(profRes);
+        setNotifications(notifRes);
+        setLoadError('');
+        if (navTab === 'customers') {
+          setCustomers(custRes);
+        }
+        if (!selectedTicketId && tickRes.tickets.length > 0) {
+          setSelectedTicketId(tickRes.tickets[0].id);
+        }
 
-    if (!result.ok) {
-      setCardErrors((prev) => ({
-        ...prev,
-        [item.id]: result.error || 'Required fields missing.',
-      }));
-      return;
-    }
-
-    setCardErrors((prev) => {
-      const next = { ...prev };
-      delete next[item.id];
-      return next;
-    });
-    setGlobalNotice(
-      saveAsPartial
-        ? `Case ${item.id} saved as Partial Info (missing fields flagged to Admin).`
-        : `Case ${item.id} submitted cleanly by ${draft.assignedHandlerEmail} to Admin CRM.`
-    );
-    setTimeout(() => setGlobalNotice(''), 5000);
-  };
-
-  const submitNewClientDiscussion = (e: FormEvent, saveAsPartial: boolean) => {
-    e.preventDefault();
-    const res = updateTeamCase({
-      userName: newName.trim() || undefined,
-      userEmail: newEmail.trim() || undefined,
-      channel: newChannel,
-      isComplaint: newIsComplaint || newChannel === 'Support Complaint',
-      assignedHandlerEmail: newHandler,
-      clientRequirement: newRequirement,
-      solutionProvided: newSolution,
-      feedbackGiven: newFeedback.trim() || 'None Yet',
-      resolved: newResolved,
-      saveAsPartial,
-    });
-
-    if (!res.ok) {
-      setNewError(res.error || 'Complete required fields before submitting.');
-      setNewSuccess('');
-      return;
-    }
-
-    setNewError('');
-    const recordedName = newName.trim() || 'unknown';
-    setNewSuccess(
-      saveAsPartial
-        ? `Logged partial client "${recordedName}" (${newChannel}) — Admin sees missing fields.`
-        : `Client "${recordedName}" (${newChannel}) saved & attributed to ${newHandler} in Admin CRM.`
-    );
-    setNewName('');
-    setNewEmail('');
-    setNewRequirement('');
-    setNewSolution('');
-    setNewFeedback('');
-    setNewResolved(false);
-    setTimeout(() => setNewSuccess(''), 6000);
-  };
-
-  const filteredNotifications = teamNotifications.filter((item) => {
-    const q = searchQuery.trim().toLowerCase();
-    if (q) {
-      const hay = `${item.userName} ${item.userEmail || ''} ${item.leadId} ${item.clientRequirement || ''} ${item.solutionProvided || ''} ${item.assignedHandlerEmail || ''}`.toLowerCase();
-      if (!hay.includes(q)) return false;
-    }
-
-    if (statusFilter !== 'all' && item.status !== statusFilter) {
-      return false;
-    }
-
-    if (memberFilter === 'unassigned') {
-      if (item.assignedHandlerEmail) return false;
-    } else if (memberFilter !== 'all') {
-      if ((item.assignedHandlerEmail || '').toLowerCase() !== memberFilter.toLowerCase()) {
-        return false;
+        if (activeUser.role === 'ADMIN') {
+          const ints = await listIntegrations();
+          if (active) setIntegrations(ints);
+        }
+      } catch (err) {
+        if (active) {
+          setLoadError(err instanceof Error ? err.message : 'Failed loading CRM workspace.');
+        }
       }
-    }
+    };
 
-    if (dateFilter !== 'all') {
-      const ageHours = (mountTimeMs - new Date(item.createdAt).getTime()) / (1000 * 60 * 60);
-      if (dateFilter === 'today' && ageHours > 24) return false;
-      if (dateFilter === 'week' && ageHours > 24 * 7) return false;
-    }
+    void run();
+    return () => {
+      active = false;
+    };
+  }, [
+    activeUser.id,
+    activeUser.role,
+    assigneeFilter,
+    customerSearch,
+    navTab,
+    page,
+    priorityFilter,
+    refreshSignal,
+    searchQuery,
+    selectedTicketId,
+    sortOrder,
+    statusFilter,
+  ]);
 
-    return true;
-  });
+  useEffect(() => {
+    return subscribeToCrmRealtime(() => {
+      setRefreshSignal((s) => s + 1);
+    });
+  }, []);
 
-  const pendingOrPartialCount = teamNotifications.filter(
-    (n) => n.isPartial || n.status === 'Pending Team Action' || n.status === 'Partial Info'
-  ).length;
+  const myPerf = useMemo(() => {
+    const mine = tickets.filter((t) => t.assigned_to === activeUser.id);
+    const open = mine.filter((t) => !['RESOLVED', 'CLOSED'].includes(t.status)).length;
+    const resolved = mine.filter((t) => ['RESOLVED', 'CLOSED'].includes(t.status)).length;
+    const overdue = mine.filter((t) => t.is_overdue && !['RESOLVED', 'CLOSED'].includes(t.status)).length;
+    const replied = mine.filter((t) => t.first_human_response_at);
+    const avgMin = replied.length
+      ? Math.round(
+          replied.reduce(
+            (sum, t) =>
+              sum +
+              Math.max(
+                0,
+                (new Date(t.first_human_response_at!).getTime() - new Date(t.created_at).getTime()) /
+                  60_000
+              ),
+            0
+          ) / replied.length
+        )
+      : 0;
+    return { assigned: mine.length, open, resolved, overdue, avgFirstReplyMin: avgMin };
+  }, [activeUser.id, tickets]);
+
+  const supportEmailInt = integrations.find((i) => i.integration_key === 'support_email');
+  const waInt = integrations.find((i) => i.integration_key === 'whatsapp_business');
+  const unreadNotifs = notifications.filter((n) => !n.read_status).length;
+
+  const navItems: Array<{
+    id: PortalNavTab;
+    label: string;
+    icon: FC<{ className?: string }>;
+    badge?: number;
+    hideForAgent?: boolean;
+  }> = [
+    { id: 'overview', label: 'Overview', icon: LayoutDashboard },
+    { id: 'inbox', label: 'Inbox', icon: Inbox },
+    { id: 'all', label: 'All Tickets', icon: Layers },
+    { id: 'mine', label: 'Assigned to Me', icon: UserCheck },
+    { id: 'unassigned', label: 'Unassigned', icon: UserMinus, hideForAgent: activeUser.role === 'SUPPORT_AGENT' },
+    { id: 'complaints', label: 'Complaints', icon: ShieldAlert },
+    { id: 'follow_ups', label: 'Follow-ups', icon: CalendarClock },
+    { id: 'customers', label: 'Customers', icon: Users },
+    { id: 'notifications', label: 'Notifications', icon: Bell, badge: unreadNotifs || undefined },
+    { id: 'performance', label: 'My Performance', icon: BarChart3 },
+  ];
+
+  const isTicketWorkspaceTab = ['inbox', 'all', 'mine', 'unassigned', 'complaints'].includes(navTab);
 
   return (
-    <div className="min-h-screen bg-[#090D16] text-white flex flex-col">
-      {/* Authenticated Portal Navbar */}
-      <header className="sticky top-0 z-30 bg-[#0A0E17]/95 backdrop-blur-xl border-b border-white/10">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 h-15 flex items-center justify-between gap-3">
+    <div className="min-h-screen bg-[#070B12] text-white flex flex-col text-xs">
+      {/* Top CRM Header */}
+      <header className="sticky top-0 z-30 bg-[#0A0F1A]/95 backdrop-blur-xl border-b border-white/10">
+        <div className="max-w-[1440px] mx-auto px-4 py-2.5 flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center space-x-3">
-            <img src="./brand-mark.svg" alt={brandName} className="w-7 h-7 rounded-md" />
-            <span className="text-sm font-black text-white">{brandName}</span>
-            <span className="hidden sm:inline-flex items-center px-2.5 py-0.5 rounded-md bg-emerald-500/12 border border-emerald-500/25 text-[11px] font-mono text-emerald-300">
-              Authorized Contact &amp; Support Team
-            </span>
+            <img src="./brand-mark.svg" alt="Predator" className="w-7 h-7 rounded-md" />
+            <div>
+              <div className="font-black text-sm text-white">Predator Support CRM</div>
+              <div className="text-[10px] font-mono text-zinc-400">
+                {activeUser.full_name} · {activeUser.role} ·{' '}
+                <span className="text-emerald-400">Realtime Active</span>
+              </div>
+            </div>
           </div>
 
-          <div className="flex items-center space-x-2">
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setNewTicketOpen(true)}
+              className="px-3 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-black inline-flex items-center space-x-1 cursor-pointer"
+            >
+              <Plus className="w-3.5 h-3.5" />
+              <span>New Ticket</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setRefreshSignal((s) => s + 1)}
+              className="px-2.5 py-1.5 rounded-lg bg-white/8 hover:bg-white/15 text-zinc-200 inline-flex items-center space-x-1 cursor-pointer"
+            >
+              <RefreshCw className="w-3.5 h-3.5" />
+              <span>Sync</span>
+            </button>
+
+            {activeUser.role === 'ADMIN' && (
+              <a
+                href="./admin.html"
+                className="px-2.5 py-1.5 rounded-lg bg-sky-500/15 hover:bg-sky-500/25 border border-sky-400/30 text-sky-300 font-bold"
+              >
+                Admin CRM
+              </a>
+            )}
+
             <a
-              href={mainHomeUrl}
-              className="px-3 py-1.5 rounded-lg bg-white/8 hover:bg-white/15 text-xs font-semibold text-zinc-200 inline-flex items-center space-x-1"
+              href="./index.html"
+              className="px-2.5 py-1.5 rounded-lg bg-white/8 hover:bg-white/15 text-zinc-300 inline-flex items-center space-x-1"
             >
               <ArrowLeft className="w-3.5 h-3.5" />
-              <span>Main Website</span>
+              <span>Site</span>
             </a>
 
             <button
               type="button"
-              onClick={handleTeamLogout}
-              className="px-3 py-1.5 rounded-lg bg-[#101624] hover:bg-white/10 border border-white/12 text-xs font-semibold text-zinc-300 inline-flex items-center space-x-1 cursor-pointer"
+              onClick={() => void signOutStaff().then(onSignedOut)}
+              className="px-2.5 py-1.5 rounded-lg bg-[#101624] border border-white/12 text-zinc-300 hover:text-white inline-flex items-center space-x-1 cursor-pointer"
             >
               <LogOut className="w-3.5 h-3.5" />
-              <span>Lock Portal</span>
+              <span>Sign Out</span>
             </button>
           </div>
         </div>
+
+        {/* Navigation Tab Bar */}
+        <nav
+          aria-label="CRM Sections"
+          className="max-w-[1440px] mx-auto px-4 pb-2 flex items-center gap-1 overflow-x-auto"
+        >
+          {navItems
+            .filter((item) => !item.hideForAgent)
+            .map((item) => {
+              const Icon = item.icon;
+              const active = navTab === item.id;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => {
+                    setNavTab(item.id);
+                    setPage(1);
+                  }}
+                  className={`px-3 py-1.5 rounded-lg font-bold inline-flex items-center space-x-1.5 shrink-0 cursor-pointer ${
+                    active
+                      ? 'bg-white text-black'
+                      : 'text-zinc-400 hover:text-white hover:bg-white/[0.05]'
+                  }`}
+                >
+                  <Icon className="w-3.5 h-3.5" />
+                  <span>{item.label}</span>
+                  {typeof item.badge === 'number' && (
+                    <span className="px-1.5 py-0.2 rounded-full bg-amber-400 text-zinc-950 font-black text-[10px]">
+                      {item.badge}
+                    </span>
+                  )}
+                </button>
+              );
+            })}
+        </nav>
       </header>
 
-      <main className="flex-1 py-8 sm:py-10">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 space-y-6">
-          {/* Subdomain Summary & Team Owner Strip */}
-          <div className="rounded-2xl bg-[#101624] border border-white/12 p-6 space-y-5">
-            <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-              <div className="space-y-1.5">
-                <div className="inline-flex items-center space-x-2 text-xs font-mono text-emerald-400">
-                  <BellRing className="w-4 h-4" />
-                  <span>contact.{primaryDomain} — Protected Owner &amp; Support Desk</span>
-                </div>
-                <h1 className="text-2xl sm:text-3xl font-black text-white">
-                  Contact Team &amp; Customer Support Queue
-                </h1>
-                <p className="text-xs sm:text-sm text-zinc-400 max-w-2xl">
-                  Assign every incoming Website Email, WhatsApp message, complaint, and direct pricing inquiry to an authorized handler and document the exact solution provided.
-                </p>
-              </div>
+      <main className="flex-1 max-w-[1440px] w-full mx-auto px-4 py-5 space-y-5">
+        {loadError && (
+          <div className="p-3 rounded-xl bg-rose-500/15 border border-rose-500/35 text-rose-200 flex items-center space-x-2">
+            <AlertTriangle className="w-4 h-4 shrink-0" />
+            <span>{loadError}</span>
+          </div>
+        )}
 
-              <div className="flex items-center space-x-3 shrink-0">
-                <div className="px-4 py-2.5 rounded-xl bg-[#0B101B] border border-white/10 text-center">
-                  <div className="text-[10px] text-zinc-400 uppercase tracking-wider">Needs Update</div>
-                  <div className="text-xl font-black text-amber-400">{pendingOrPartialCount}</div>
+        {/* OVERVIEW */}
+        {navTab === 'overview' && (
+          <div className="space-y-5">
+            <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-6 gap-3">
+              <div className="p-4 rounded-2xl bg-[#101624] border border-white/12">
+                <div className="text-zinc-400">Visible Tickets</div>
+                <div className="text-2xl font-black text-white mt-1">{totalTickets}</div>
+              </div>
+              <div className="p-4 rounded-2xl bg-[#101624] border border-white/12">
+                <div className="text-zinc-400">Open Queue</div>
+                <div className="text-2xl font-black text-sky-400 mt-1">
+                  {tickets.filter((t) => !['RESOLVED', 'CLOSED'].includes(t.status)).length}
                 </div>
-                <div className="px-4 py-2.5 rounded-xl bg-[#0B101B] border border-white/10 text-center">
-                  <div className="text-[10px] text-zinc-400 uppercase tracking-wider">Total Cases</div>
-                  <div className="text-xl font-black text-white">{teamNotifications.length}</div>
+              </div>
+              <div className="p-4 rounded-2xl bg-[#101624] border border-amber-400/35">
+                <div className="text-amber-300 font-bold">Incomplete</div>
+                <div className="text-2xl font-black text-amber-400 mt-1">
+                  {tickets.filter((t) => t.completeness_status === 'INCOMPLETE').length}
+                </div>
+              </div>
+              <div className="p-4 rounded-2xl bg-[#101624] border border-rose-500/35">
+                <div className="text-rose-300 font-bold">Overdue (4h+)</div>
+                <div className="text-2xl font-black text-rose-400 mt-1">
+                  {tickets.filter((t) => t.is_overdue && !['RESOLVED', 'CLOSED'].includes(t.status)).length}
+                </div>
+              </div>
+              <div className="p-4 rounded-2xl bg-[#101624] border border-white/12">
+                <div className="text-zinc-400">Complaints</div>
+                <div className="text-2xl font-black text-white mt-1">
+                  {tickets.filter((t) => t.is_complaint).length}
+                </div>
+              </div>
+              <div className="p-4 rounded-2xl bg-[#101624] border border-white/12">
+                <div className="text-zinc-400">Resolved</div>
+                <div className="text-2xl font-black text-emerald-400 mt-1">
+                  {tickets.filter((t) => ['RESOLVED', 'CLOSED'].includes(t.status)).length}
                 </div>
               </div>
             </div>
 
-            <div className="pt-3 border-t border-white/10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 text-xs">
-              {teamRoster.map((member) => (
-                <div
-                  key={member.email}
-                  className="px-3 py-2 rounded-xl bg-[#0B101B] border border-white/10 flex flex-col"
+            <div className="rounded-2xl bg-[#101624] border border-white/12 p-5 space-y-3">
+              <div className="flex items-center justify-between">
+                <h2 className="font-black text-sm text-white">Priority Action Queue</h2>
+                <button
+                  type="button"
+                  onClick={() => setNavTab('inbox')}
+                  className="text-emerald-400 font-bold hover:underline cursor-pointer"
                 >
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-400">
-                    {member.role}
-                  </span>
-                  <span className="font-mono text-zinc-200 truncate">{member.email}</span>
-                </div>
+                  Open Inbox Workspace →
+                </button>
+              </div>
+              {tickets.slice(0, 6).map((t) => (
+                <button
+                  key={t.id}
+                  type="button"
+                  onClick={() => {
+                    setSelectedTicketId(t.id);
+                    setNavTab('inbox');
+                  }}
+                  className="w-full text-left p-3 rounded-xl bg-[#0B101B] hover:bg-white/[0.04] border border-white/8 flex flex-wrap items-center justify-between gap-2 cursor-pointer"
+                >
+                  <div>
+                    <span className="font-mono text-emerald-400 mr-2">{t.ticket_number}</span>
+                    <span className="font-bold text-white">{t.customer?.full_name}</span>
+                    <span className="text-zinc-400 ml-2">— {t.subject}</span>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <span className="px-2 py-0.5 rounded bg-white/10">{t.status}</span>
+                    <span
+                      className={`px-2 py-0.5 rounded font-bold ${
+                        t.completeness_status === 'COMPLETE'
+                          ? 'bg-emerald-500/20 text-emerald-300'
+                          : 'bg-amber-400/20 text-amber-300'
+                      }`}
+                    >
+                      {t.completeness_status}
+                    </span>
+                  </div>
+                </button>
               ))}
             </div>
           </div>
+        )}
 
-          {/* Search & Multi-Filter Bar (Search, Date, Status, Assigned Member) */}
-          <div className="rounded-2xl bg-[#101624] border border-white/12 p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
-            <div className="relative">
-              <Search className="w-3.5 h-3.5 text-zinc-400 absolute left-3 top-1/2 -translate-y-1/2" />
+        {/* THREE-PANEL WORKSPACE VIEWS */}
+        {isTicketWorkspaceTab && (
+          <TicketWorkspacePanels
+            tickets={tickets}
+            totalTickets={totalTickets}
+            selectedTicketId={selectedTicketId}
+            onSelectTicket={setSelectedTicketId}
+            currentUser={activeUser}
+            staffList={staffList}
+            emailConnected={Boolean(supportEmailInt?.connected)}
+            emailProviderLabel={supportEmailInt?.provider_name || 'Check Admin Integration Settings'}
+            whatsappConnected={Boolean(waInt?.connected)}
+            searchQuery={searchQuery}
+            onSearchChange={(q) => {
+              setSearchQuery(q);
+              setPage(1);
+            }}
+            statusFilter={statusFilter}
+            onStatusFilterChange={(s) => {
+              setStatusFilter(s);
+              setPage(1);
+            }}
+            priorityFilter={priorityFilter}
+            onPriorityFilterChange={(p) => {
+              setPriorityFilter(p);
+              setPage(1);
+            }}
+            assigneeFilter={assigneeFilter}
+            onAssigneeFilterChange={(a) => {
+              setAssigneeFilter(a);
+              setPage(1);
+            }}
+            sortOrder={sortOrder}
+            onSortOrderChange={setSortOrder}
+            page={page}
+            pageSize={pageSize}
+            onPageChange={setPage}
+            onOpenCustomerProfile={(cid) => setActiveCustomerId(cid)}
+            onTicketMutated={() => setRefreshSignal((s) => s + 1)}
+            refreshSignal={refreshSignal}
+          />
+        )}
+
+        {/* FOLLOW-UPS */}
+        {navTab === 'follow_ups' && (
+          <FollowUpManagerPanel
+            currentUserId={activeUser.id}
+            onOpenTicket={(tid) => {
+              setSelectedTicketId(tid);
+              setNavTab('all');
+            }}
+            refreshSignal={refreshSignal}
+          />
+        )}
+
+        {/* CUSTOMERS DIRECTORY */}
+        {navTab === 'customers' && (
+          <div className="space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <h2 className="text-lg font-black text-white">Customer Master Directory</h2>
               <input
-                type="text"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Search client, ID, requirement..."
-                className="w-full pl-8 pr-3 py-2 rounded-xl bg-[#0B101B] border border-white/12 text-white placeholder-zinc-500"
+                type="search"
+                value={customerSearch}
+                onChange={(e) => setCustomerSearch(e.target.value)}
+                placeholder="Search customer ref, name, email, phone..."
+                className="px-3.5 py-2 rounded-xl bg-[#101624] border border-white/12 text-white w-72"
               />
             </div>
 
-            <div className="relative flex items-center">
-              <Filter className="w-3.5 h-3.5 text-zinc-400 absolute left-3 pointer-events-none" />
-              <select
-                value={statusFilter}
-                onChange={(e) => setStatusFilter(e.target.value)}
-                className="w-full pl-8 pr-3 py-2 rounded-xl bg-[#0B101B] border border-white/12 text-white"
-              >
-                <option value="all">All Statuses</option>
-                <option value="Pending Team Action">Pending Team Action</option>
-                <option value="Partial Info">Partial Info</option>
-                <option value="Reported to Admin">Reported to Admin</option>
-                <option value="Resolved">Resolved</option>
-              </select>
-            </div>
-
-            <div className="relative flex items-center">
-              <UserCheck className="w-3.5 h-3.5 text-zinc-400 absolute left-3 pointer-events-none" />
-              <select
-                value={memberFilter}
-                onChange={(e) => setMemberFilter(e.target.value)}
-                className="w-full pl-8 pr-3 py-2 rounded-xl bg-[#0B101B] border border-white/12 text-white"
-              >
-                <option value="all">All Assigned Members</option>
-                <option value="unassigned">Unassigned Only</option>
-                {teamRoster.map((r) => (
-                  <option key={r.email} value={r.email}>
-                    {r.email}
-                  </option>
+            {customers.length === 0 ? (
+              <div className="rounded-2xl bg-[#101624] border border-white/10 p-8 text-center text-zinc-400">
+                No accessible customer profiles found.
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+                {customers.map((c) => (
+                  <button
+                    key={c.id}
+                    type="button"
+                    onClick={() => setActiveCustomerId(c.id)}
+                    className="text-left p-4 rounded-2xl bg-[#101624] hover:bg-white/[0.04] border border-white/12 space-y-1.5 cursor-pointer"
+                  >
+                    <div className="flex justify-between items-center">
+                      <span className="font-mono text-[10px] text-emerald-400">
+                        {c.customer_reference}
+                      </span>
+                      <span className="px-2 py-0.5 rounded bg-white/8 text-[10px]">{c.customer_status}</span>
+                    </div>
+                    <div className="font-black text-sm text-white">{c.full_name}</div>
+                    <div className="text-zinc-400 font-mono truncate">{c.email || c.phone || 'No email/phone'}</div>
+                    <div className="text-[10px] text-zinc-500">
+                      Last contact: {new Date(c.last_contact_at).toLocaleString()}
+                    </div>
+                  </button>
                 ))}
-              </select>
-            </div>
-
-            <div className="relative flex items-center">
-              <Calendar className="w-3.5 h-3.5 text-zinc-400 absolute left-3 pointer-events-none" />
-              <select
-                value={dateFilter}
-                onChange={(e) => setDateFilter(e.target.value)}
-                className="w-full pl-8 pr-3 py-2 rounded-xl bg-[#0B101B] border border-white/12 text-white"
-              >
-                <option value="all">All Dates</option>
-                <option value="today">Last 24 Hours</option>
-                <option value="week">Last 7 Days</option>
-              </select>
-            </div>
+              </div>
+            )}
           </div>
+        )}
 
-          {globalNotice && (
-            <div className="px-4 py-3 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-xs font-semibold text-emerald-300 flex items-center space-x-2">
-              <CheckCircle2 className="w-4 h-4 shrink-0" />
-              <span>{globalNotice}</span>
+        {/* NOTIFICATIONS */}
+        {navTab === 'notifications' && (
+          <div className="space-y-4">
+            <div className="flex items-center justify-between">
+              <h2 className="text-lg font-black text-white">Notifications ({unreadNotifs} unread)</h2>
+              <button
+                type="button"
+                onClick={() =>
+                  void markAllNotificationsRead(activeUser.id).then(() =>
+                    setRefreshSignal((s) => s + 1)
+                  )
+                }
+                className="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/18 text-white font-bold inline-flex items-center space-x-1.5 cursor-pointer"
+              >
+                <CheckCheck className="w-3.5 h-3.5" />
+                <span>Mark All Read</span>
+              </button>
             </div>
-          )}
 
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-            {/* LEFT: Filtered Arrived Clients Queue */}
-            <div className="lg:col-span-7 space-y-4">
-              <h2 className="text-base font-extrabold text-white flex items-center space-x-2">
-                <ClipboardCheck className="w-4 h-4 text-emerald-400" />
-                <span>
-                  Arrived Clients &amp; Support Cases ({filteredNotifications.length})
-                </span>
-              </h2>
-
-              {filteredNotifications.length === 0 ? (
-                <div className="rounded-2xl bg-[#101624] border border-white/10 p-8 text-center text-xs text-zinc-400">
-                  No cases match the current filters.
-                </div>
-              ) : (
-                filteredNotifications.map((item) => {
-                  const draft = getDraft(item);
-                  const err = cardErrors[item.id];
-                  return (
-                    <div
-                      key={item.id}
-                      className={`rounded-2xl border p-5 space-y-3.5 ${
-                        item.adminRequestedFollowUp
-                          ? 'bg-[#171412] border-amber-400/60 shadow-lg'
-                          : 'bg-[#101624] border-white/12'
-                      }`}
-                    >
-                      {item.adminRequestedFollowUp && (
-                        <div className="px-3 py-2 rounded-lg bg-amber-500/15 border border-amber-400/35 text-xs font-bold text-amber-300 flex items-center space-x-2">
-                          <AlertTriangle className="w-4 h-4 shrink-0" />
-                          <span>
-                            Admin Requested Update: Missing {item.missingFields.join(', ')}. Please complete below!
-                          </span>
-                        </div>
-                      )}
-
-                      <div className="flex flex-wrap items-center justify-between gap-2">
-                        <div className="flex flex-wrap items-center gap-2">
-                          <span className="font-mono text-[11px] text-zinc-500">{item.leadId}</span>
-                          <span
-                            className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
-                              item.channel === 'WhatsApp'
-                                ? 'bg-emerald-500/15 text-emerald-300'
-                                : item.isComplaint || item.channel === 'Support Complaint'
-                                ? 'bg-rose-500/15 text-rose-300'
-                                : 'bg-sky-500/15 text-sky-300'
-                            }`}
-                          >
-                            {item.channel}
-                          </span>
-                          <span className="text-sm font-black text-white">
-                            Client: {item.userName}
-                          </span>
-                          {item.timeSpentOnSiteSec > 0 && (
-                            <span className="inline-flex items-center space-x-1 text-[10px] font-mono text-zinc-400">
-                              <Clock className="w-3 h-3" />
-                              <span>{item.timeSpentOnSiteSec}s</span>
-                            </span>
-                          )}
-                        </div>
-
-                        <span
-                          className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold ${
-                            item.status === 'Resolved'
-                              ? 'bg-emerald-500 text-zinc-950'
-                              : item.status === 'Reported to Admin'
-                              ? 'bg-sky-500 text-zinc-950'
-                              : 'bg-amber-400/20 text-amber-300 border border-amber-400/30'
-                          }`}
-                        >
-                          {item.status}
+            {notifications.length === 0 ? (
+              <div className="rounded-2xl bg-[#101624] border border-white/10 p-8 text-center text-zinc-400">
+                No notifications yet.
+              </div>
+            ) : (
+              <div className="space-y-2.5">
+                {notifications.map((n) => (
+                  <div
+                    key={n.id}
+                    className={`p-4 rounded-2xl border flex flex-wrap items-center justify-between gap-3 ${
+                      n.read_status
+                        ? 'bg-[#0C101B] border-white/8 text-zinc-400'
+                        : 'bg-[#101624] border-amber-400/40 text-white'
+                    }`}
+                  >
+                    <div className="space-y-0.5">
+                      <div className="font-bold flex items-center space-x-2">
+                        <span className="px-2 py-0.5 rounded bg-white/10 font-mono text-[10px]">
+                          {n.notification_type}
                         </span>
+                        <span>{n.title}</span>
                       </div>
-
-                      {item.isPartial && item.missingFields.length > 0 && (
-                        <div className="text-[11px] text-amber-300 font-medium">
-                          Missing: {item.missingFields.join(', ')}
-                        </div>
+                      <p className="text-zinc-300">{n.message}</p>
+                      <div className="text-[10px] text-zinc-500 font-mono">
+                        {new Date(n.created_at).toLocaleString()}
+                      </div>
+                    </div>
+                    <div className="flex items-center space-x-2">
+                      {n.ticket_id && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setSelectedTicketId(n.ticket_id);
+                            setNavTab('all');
+                            void markNotificationRead(n.id);
+                          }}
+                          className="px-3 py-1.5 rounded-lg bg-emerald-500 text-zinc-950 font-black cursor-pointer"
+                        >
+                          Open Ticket
+                        </button>
                       )}
-
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-                        <div>
-                          <label className="block text-[11px] font-bold text-zinc-300 mb-1">
-                            Handled By (Required)
-                          </label>
-                          <select
-                            value={draft.assignedHandlerEmail}
-                            onChange={(e) =>
-                              patchDraft(item, { assignedHandlerEmail: e.target.value })
-                            }
-                            className="w-full px-3 py-2 rounded-xl bg-[#0B101B] border border-white/15 text-xs text-white"
-                          >
-                            <option value="">-- Select Team Owner / Support --</option>
-                            {teamRoster.map((r) => (
-                              <option key={r.email} value={r.email}>
-                                {r.email} ({r.role})
-                              </option>
-                            ))}
-                          </select>
-                        </div>
-
-                        <div>
-                          <label className="block text-[11px] font-bold text-zinc-300 mb-1">
-                            Feedback Given (If Any)
-                          </label>
-                          <input
-                            type="text"
-                            value={draft.feedbackGiven}
-                            onChange={(e) =>
-                              patchDraft(item, { feedbackGiven: e.target.value })
-                            }
-                            placeholder="e.g., Happy with timeline / None yet"
-                            className="w-full px-3 py-2 rounded-xl bg-[#0B101B] border border-white/15 text-xs text-white"
-                          />
-                        </div>
-                      </div>
-
-                      <div className="space-y-2.5 text-xs">
-                        <div>
-                          <label className="block text-[11px] font-bold text-zinc-300 mb-1">
-                            Client Requirement / Complaint (Required)
-                          </label>
-                          <input
-                            type="text"
-                            value={draft.clientRequirement}
-                            onChange={(e) =>
-                              patchDraft(item, { clientRequirement: e.target.value })
-                            }
-                            className="w-full px-3 py-2 rounded-xl bg-[#0B101B] border border-white/15 text-xs text-white"
-                          />
-                        </div>
-
-                        <div>
-                          <label className="block text-[11px] font-bold text-zinc-300 mb-1">
-                            Solution / Response Provided (Required for Complete Submit)
-                          </label>
-                          <textarea
-                            rows={2}
-                            value={draft.solutionProvided}
-                            onChange={(e) =>
-                              patchDraft(item, { solutionProvided: e.target.value })
-                            }
-                            placeholder="What exact answer, price discussion, or fix did you provide?"
-                            className="w-full px-3 py-2 rounded-xl bg-[#0B101B] border border-white/15 text-xs text-white resize-none"
-                          />
-                        </div>
-                      </div>
-
-                      <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
-                        <label className="inline-flex items-center space-x-2 text-xs text-zinc-300 cursor-pointer">
-                          <input
-                            type="checkbox"
-                            checked={draft.resolved}
-                            onChange={(e) => patchDraft(item, { resolved: e.target.checked })}
-                            className="accent-emerald-500"
-                          />
-                          <span>Issue / Inquiry Resolved</span>
-                        </label>
-
-                        <div className="flex flex-wrap gap-2">
-                          <button
-                            type="button"
-                            onClick={() => handleExistingCaseSubmit(item, true)}
-                            className="px-3 py-2 rounded-xl bg-white/10 hover:bg-white/15 text-zinc-200 font-bold text-xs cursor-pointer"
-                          >
-                            Save Partial Info
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => handleExistingCaseSubmit(item, false)}
-                            className="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-black text-xs cursor-pointer"
-                          >
-                            Complete &amp; Submit to Admin
-                          </button>
-                        </div>
-                      </div>
-
-                      {err && (
-                        <div className="p-2.5 rounded-xl bg-rose-500/15 border border-rose-500/35 text-xs text-rose-300 flex items-start space-x-2">
-                          <ShieldAlert className="w-4 h-4 shrink-0 mt-0.5" />
-                          <span>{err}</span>
-                        </div>
-                      )}
-
-                      {(item.aiSeoKeywords.length > 0 || item.simpleSeoKeywords.length > 0) && (
-                        <div className="flex flex-wrap gap-1 pt-1 text-[10px]">
-                          {item.aiSeoKeywords.map((kw) => (
-                            <span
-                              key={`ai-${kw}`}
-                              className="inline-flex items-center space-x-1 px-2 py-0.5 rounded bg-violet-500/15 text-violet-300"
-                            >
-                              <Sparkles className="w-2.5 h-2.5" />
-                              <span>AI-SEO: {kw}</span>
-                            </span>
-                          ))}
-                        </div>
+                      {!n.read_status && (
+                        <button
+                          type="button"
+                          onClick={() =>
+                            void markNotificationRead(n.id).then(() =>
+                              setRefreshSignal((s) => s + 1)
+                            )
+                          }
+                          className="px-2.5 py-1.5 rounded-lg bg-white/10 text-zinc-200 cursor-pointer"
+                        >
+                          Mark Read
+                        </button>
                       )}
                     </div>
-                  );
-                })
-              )}
-            </div>
-
-            {/* RIGHT: Log Arrived Email / Discussion Client */}
-            <form
-              onSubmit={(e) => submitNewClientDiscussion(e, false)}
-              className="lg:col-span-5 rounded-2xl bg-[#101624] border border-white/14 p-5 sm:p-6 space-y-4 lg:sticky lg:top-20"
-            >
-              <div className="flex items-start space-x-2.5">
-                <UserCheck className="w-5 h-5 text-emerald-400 shrink-0 mt-0.5" />
-                <div>
-                  <h2 className="text-base font-black text-white">
-                    Log Arrived Email / Discussion Client
-                  </h2>
-                  <p className="text-xs text-zinc-400 mt-0.5">
-                    Record clients who emailed or spoke with your team directly. Leave Name blank to save as <code className="text-emerald-300">unknown</code>.
-                  </p>
-                </div>
+                  </div>
+                ))}
               </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-                <div>
-                  <label className="block text-zinc-300 font-semibold mb-1">
-                    Client Name (Optional)
-                  </label>
-                  <input
-                    type="text"
-                    value={newName}
-                    onChange={(e) => setNewName(e.target.value)}
-                    placeholder="Defaults to unknown if blank"
-                    className="w-full px-3 py-2 rounded-xl bg-[#0B101B] border border-white/12 text-white"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-zinc-300 font-semibold mb-1">
-                    Client Email (Optional)
-                  </label>
-                  <input
-                    type="email"
-                    value={newEmail}
-                    onChange={(e) => setNewEmail(e.target.value)}
-                    placeholder="client@example.com"
-                    className="w-full px-3 py-2 rounded-xl bg-[#0B101B] border border-white/12 text-white"
-                  />
-                </div>
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-                <div>
-                  <label className="block text-zinc-300 font-semibold mb-1">
-                    Arrival Channel
-                  </label>
-                  <select
-                    value={newChannel}
-                    onChange={(e) => setNewChannel(e.target.value as CrmLead['channel'])}
-                    className="w-full px-3 py-2 rounded-xl bg-[#0B101B] border border-white/12 text-white"
-                  >
-                    <option value="Prior Email Discussion">Prior Email Discussion</option>
-                    <option value="Website Email">Website Email</option>
-                    <option value="WhatsApp">WhatsApp</option>
-                    <option value="Support Complaint">Support Complaint</option>
-                  </select>
-                </div>
-
-                <div>
-                  <label className="block text-zinc-300 font-semibold mb-1">
-                    Handled By (Required) *
-                  </label>
-                  <select
-                    value={newHandler}
-                    onChange={(e) => setNewHandler(e.target.value)}
-                    className="w-full px-3 py-2 rounded-xl bg-[#0B101B] border border-white/12 text-white"
-                  >
-                    <option value="">-- Select Owner / Support --</option>
-                    {teamRoster.map((r) => (
-                      <option key={r.email} value={r.email}>
-                        {r.email}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-              </div>
-
-              <div className="space-y-3 text-xs">
-                <div>
-                  <label className="block text-zinc-300 font-semibold mb-1">
-                    Client Requirement / Pricing Topic (Required) *
-                  </label>
-                  <textarea
-                    rows={2}
-                    value={newRequirement}
-                    onChange={(e) => setNewRequirement(e.target.value)}
-                    placeholder="e.g., Asked website development pricing & WhatsApp integration..."
-                    className="w-full px-3 py-2 rounded-xl bg-[#0B101B] border border-white/12 text-white resize-none"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-zinc-300 font-semibold mb-1">
-                    Solution / Reply Provided (Required for Complete Submit) *
-                  </label>
-                  <textarea
-                    rows={2}
-                    value={newSolution}
-                    onChange={(e) => setNewSolution(e.target.value)}
-                    placeholder="e.g., Shared Standard plan details and scheduled follow-up..."
-                    className="w-full px-3 py-2 rounded-xl bg-[#0B101B] border border-white/12 text-white resize-none"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-zinc-300 font-semibold mb-1">
-                    Feedback Received (Optional)
-                  </label>
-                  <input
-                    type="text"
-                    value={newFeedback}
-                    onChange={(e) => setNewFeedback(e.target.value)}
-                    placeholder="e.g., Client liked response speed"
-                    className="w-full px-3 py-2 rounded-xl bg-[#0B101B] border border-white/12 text-white"
-                  />
-                </div>
-              </div>
-
-              <div className="flex flex-wrap items-center gap-4 text-xs text-zinc-300">
-                <label className="inline-flex items-center space-x-2 cursor-pointer">
-                  <input
-                    type="checkbox"
-                    checked={newIsComplaint}
-                    onChange={(e) => setNewIsComplaint(e.target.checked)}
-                    className="accent-rose-400"
-                  />
-                  <span>Support Complaint</span>
-                </label>
-
-                <label className="inline-flex items-center space-x-2 cursor-pointer">
-                  <input
-                    type="checkbox"
-                    checked={newResolved}
-                    onChange={(e) => setNewResolved(e.target.checked)}
-                    className="accent-emerald-500"
-                  />
-                  <span>Case Resolved</span>
-                </label>
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                <button
-                  type="submit"
-                  className="py-2.5 px-4 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-black text-xs cursor-pointer"
-                >
-                  Complete &amp; Update Admin
-                </button>
-
-                <button
-                  type="button"
-                  onClick={(e) => submitNewClientDiscussion(e, true)}
-                  className="py-2.5 px-4 rounded-xl bg-white/10 hover:bg-white/15 text-white font-bold text-xs cursor-pointer"
-                >
-                  Save as Partial Info
-                </button>
-              </div>
-
-              {newError && (
-                <div className="p-3 rounded-xl bg-rose-500/15 border border-rose-500/35 text-xs text-rose-300 flex items-start space-x-2">
-                  <ShieldAlert className="w-4 h-4 shrink-0 mt-0.5" />
-                  <span>{newError}</span>
-                </div>
-              )}
-
-              {newSuccess && (
-                <div className="p-3 rounded-xl bg-emerald-500/15 border border-emerald-500/35 text-xs text-emerald-300 flex items-start space-x-2">
-                  <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5" />
-                  <span>{newSuccess}</span>
-                </div>
-              )}
-            </form>
+            )}
           </div>
-        </div>
+        )}
+
+        {/* MY PERFORMANCE */}
+        {navTab === 'performance' && (
+          <div className="space-y-4">
+            <h2 className="text-lg font-black text-white">
+              My Verified Support Performance ({activeUser.full_name})
+            </h2>
+            <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
+              <div className="p-4 rounded-2xl bg-[#101624] border border-white/12">
+                <div className="text-zinc-400">Assigned Total</div>
+                <div className="text-2xl font-black text-white mt-1">{myPerf.assigned}</div>
+              </div>
+              <div className="p-4 rounded-2xl bg-[#101624] border border-white/12">
+                <div className="text-zinc-400">Open</div>
+                <div className="text-2xl font-black text-sky-400 mt-1">{myPerf.open}</div>
+              </div>
+              <div className="p-4 rounded-2xl bg-[#101624] border border-white/12">
+                <div className="text-zinc-400">Overdue</div>
+                <div className="text-2xl font-black text-rose-400 mt-1">{myPerf.overdue}</div>
+              </div>
+              <div className="p-4 rounded-2xl bg-[#101624] border border-white/12">
+                <div className="text-zinc-400">Resolved</div>
+                <div className="text-2xl font-black text-emerald-400 mt-1">{myPerf.resolved}</div>
+              </div>
+              <div className="p-4 rounded-2xl bg-[#101624] border border-white/12">
+                <div className="text-zinc-400">Avg Human Reply</div>
+                <div className="text-2xl font-black text-white mt-1">{myPerf.avgFirstReplyMin}m</div>
+              </div>
+            </div>
+            <p className="text-zinc-400 inline-flex items-center space-x-1.5">
+              <CheckCircle2 className="w-4 h-4 text-emerald-400" />
+              <span>
+                Calculated dynamically from real database timestamps (excluding automated receipts).
+              </span>
+            </p>
+          </div>
+        )}
       </main>
+
+      <NewManualTicketModal
+        open={newTicketOpen}
+        currentUser={activeUser}
+        staffList={staffList}
+        onClose={() => setNewTicketOpen(false)}
+        onCreated={(ticket) => {
+          setSelectedTicketId(ticket.id);
+          setNavTab('all');
+          setRefreshSignal((s) => s + 1);
+        }}
+      />
+
+      <CustomerProfileDrawer
+        customerId={activeCustomerId}
+        userRole={activeUser.role}
+        onClose={() => setActiveCustomerId(null)}
+        onOpenTicket={(tid) => {
+          setActiveCustomerId(null);
+          setSelectedTicketId(tid);
+          setNavTab('all');
+        }}
+      />
     </div>
   );
 };

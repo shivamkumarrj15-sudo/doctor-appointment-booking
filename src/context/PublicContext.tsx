@@ -13,85 +13,63 @@ import {
   SEED_ADS,
   SEED_REVIEWS,
 } from '../config/siteData';
+import {
+  invokePublicEdgeFunction,
+  isSupabaseConfigured,
+  supabase,
+} from '../lib/supabaseClient';
 import type {
-  AdminConfig,
   ClientReview,
-  CrmLead,
-  CrmTelemetry,
-  EmailAutomationLog,
-  ManagementActivityLog,
   PlanTierId,
   PublicSubdomainKey,
-  SeoKeywordCounts,
-  TeamNotificationItem,
+  UnsyncedPublicDraft,
   WebsiteAd,
 } from '../types/platform';
 import { computeReviewAnalytics } from '../utils/analytics';
 import type { ReviewAnalytics } from '../utils/analytics';
-import {
-  dispatchBackendEvent,
-  fetchSheetReviews,
-  hasRemoteAutomationEndpoint,
-} from '../utils/integrations';
-import {
-  analyzeSeoKeywords,
-  INITIAL_SEO_KEYWORD_COUNTS,
-  mergeKeywordCounts,
-} from '../utils/seoAnalyzer';
-import { BROADCAST_CHANNEL_NAME, STORAGE_KEYS } from '../utils/storageKeys';
 import { validateFeedbackQuality } from '../utils/feedbackValidator';
+import { STORAGE_KEYS } from '../utils/storageKeys';
 
-function readJson<T>(key: string, fallback: T): T {
+function readDrafts(): UnsyncedPublicDraft[] {
   try {
-    const raw = localStorage.getItem(key);
-    return raw ? (JSON.parse(raw) as T) : fallback;
+    const raw = localStorage.getItem(STORAGE_KEYS.unsyncedDrafts);
+    return raw ? (JSON.parse(raw) as UnsyncedPublicDraft[]) : [];
   } catch {
-    return fallback;
+    return [];
   }
 }
 
-function writeJson<T>(key: string, val: T): void {
+function writeDrafts(drafts: UnsyncedPublicDraft[]): void {
   try {
-    localStorage.setItem(key, JSON.stringify(val));
+    localStorage.setItem(STORAGE_KEYS.unsyncedDrafts, JSON.stringify(drafts));
   } catch {
-    // Ignore storage quota errors
+    // Non-critical UI draft storage
   }
-}
-
-function computeMissingFields(input: {
-  assignedHandlerEmail?: string;
-  clientRequirement?: string;
-  solutionProvided?: string;
-}): string[] {
-  const missing: string[] = [];
-  if (!input.assignedHandlerEmail?.trim()) missing.push('Handler Email');
-  if (!input.clientRequirement?.trim()) missing.push('Client Requirement');
-  if (!input.solutionProvided?.trim()) missing.push('Solution Provided');
-  return missing;
 }
 
 export type InquiryModalMode = 'email' | 'whatsapp' | null;
 
-interface SubmitInquiryInput {
+export interface SubmitInquiryInput {
   name?: string;
   email?: string;
-  channel: CrmLead['channel'];
+  phone?: string;
+  companyName?: string;
+  channel: 'WEBSITE_EMAIL' | 'WEBSITE_WHATSAPP';
   isComplaint?: boolean;
   notes: string;
+  privacyConsentAccepted?: boolean;
+  turnstileToken?: string;
+  honeypot?: string;
 }
 
-interface TeamCaseUpdateInput {
-  id?: string;
-  userName?: string;
-  userEmail?: string;
-  channel?: CrmLead['channel'];
-  isComplaint?: boolean;
-  assignedHandlerEmail: string;
-  clientRequirement: string;
-  solutionProvided: string;
-  feedbackGiven?: string;
-  resolved: boolean;
-  saveAsPartial?: boolean;
+export interface SubmitInquiryResponse {
+  ok: boolean;
+  ticketNumber?: string;
+  ticketId?: string;
+  acknowledgementStatus?: 'SENT' | 'ACCEPTED' | 'FAILED' | 'NOT_CONFIGURED' | 'NOT_REQUESTED';
+  acknowledgementError?: string;
+  error?: string;
+  draftSavedId?: string;
 }
 
 interface PublicContextValue {
@@ -100,16 +78,12 @@ interface PublicContextValue {
   primaryDomain: string;
   departmentEmail: string;
   departmentWhatsApp: string;
-  contactTeamEmails: [string, string, string];
-  customerSupportEmail: string;
-  hasLiveWebhook: boolean;
+  isBackendConfigured: boolean;
   timeSpentSec: number;
   selectedServices: string[];
   toggleService: (title: string) => void;
   selectedRequirements: string[];
   toggleRequirement: (req: string) => void;
-  activeServiceId: string | null;
-  setActiveServiceId: (id: string | null) => void;
   selectedPlan: PlanTierId | null;
   setSelectedPlan: (plan: PlanTierId | null) => void;
   inquiryModalMode: InquiryModalMode;
@@ -121,22 +95,18 @@ interface PublicContextValue {
   activeAds: WebsiteAd[];
   oneMinutePopupShown: boolean;
   markOneMinutePopupShown: () => void;
-  teamNotifications: TeamNotificationItem[];
-  updateTeamCase: (input: TeamCaseUpdateInput) => { ok: boolean; error?: string; missingFields?: string[] };
+  unsyncedDrafts: UnsyncedPublicDraft[];
+  retryUnsyncedDraft: (draftId: string) => Promise<SubmitInquiryResponse>;
+  discardUnsyncedDraft: (draftId: string) => void;
   submitFeedback: (input: {
     name: string;
     role?: string;
-    email?: string;
     rating: number;
     recommend: boolean;
     serviceTag?: string;
     message: string;
-  }) => Promise<{ ok: boolean; review?: ClientReview; error?: string }>;
-  submitInquiry: (input: SubmitInquiryInput) => Promise<{
-    leadId: string;
-    mode: 'webhook' | 'local';
-    autoReplyNote: string;
-  }>;
+  }) => Promise<{ ok: boolean; error?: string }>;
+  submitInquiry: (input: SubmitInquiryInput) => Promise<SubmitInquiryResponse>;
   trackAdImpression: (adId: string) => void;
   trackAdClick: (adId: string) => void;
 }
@@ -147,29 +117,10 @@ export const PublicProvider: FC<{
   subdomain: PublicSubdomainKey;
   children: ReactNode;
 }> = ({ subdomain, children }) => {
-  const [config, setConfig] = useState<AdminConfig>(() =>
-    readJson<AdminConfig>(STORAGE_KEYS.config, DEFAULT_ADMIN_CONFIG)
-  );
-  const [telemetry, setTelemetry] = useState<CrmTelemetry>(() =>
-    readJson<CrmTelemetry>(STORAGE_KEYS.telemetry, {
-      totalVisitors: 142,
-      uniqueSessions: 108,
-      totalFeedbacks: SEED_REVIEWS.length,
-      totalLeads: 0,
-      autoRepliesSent: 0,
-      totalTimeSpentSec: 12400,
-      avgTimeSpentSec: 87,
-      lastVisitorAt: new Date().toISOString(),
-    })
-  );
-  const [reviews, setReviews] = useState<ClientReview[]>(() =>
-    readJson<ClientReview[]>(STORAGE_KEYS.reviews, SEED_REVIEWS)
-  );
-  const [ads, setAds] = useState<WebsiteAd[]>(() =>
-    readJson<WebsiteAd[]>(STORAGE_KEYS.ads, SEED_ADS)
-  );
-  const [teamNotifications, setTeamNotifications] = useState<TeamNotificationItem[]>(() =>
-    readJson<TeamNotificationItem[]>(STORAGE_KEYS.teamNotifications, [])
+  const [reviews, setReviews] = useState<ClientReview[]>(SEED_REVIEWS);
+  const [ads, setAds] = useState<WebsiteAd[]>(SEED_ADS);
+  const [unsyncedDrafts, setUnsyncedDrafts] = useState<UnsyncedPublicDraft[]>(() =>
+    readDrafts()
   );
   const [oneMinutePopupShown, setOneMinutePopupShown] = useState<boolean>(() => {
     try {
@@ -181,42 +132,95 @@ export const PublicProvider: FC<{
 
   const [selectedServices, setSelectedServices] = useState<string[]>([]);
   const [selectedRequirements, setSelectedRequirements] = useState<string[]>([]);
-  const [activeServiceId, setActiveServiceId] = useState<string | null>(null);
   const [selectedPlan, setSelectedPlan] = useState<PlanTierId | null>(null);
   const [inquiryModalMode, setInquiryModalMode] = useState<InquiryModalMode>(null);
   const [timeSpentSec, setTimeSpentSec] = useState<number>(0);
 
-  const sessionStartRef = useRef<number>(Date.now());
-  const lastFlushedSecRef = useRef<number>(0);
+  const sessionStartRef = useRef<number>(0);
+  const sessionIdRef = useRef<string>('sess-init');
+  const submittingRef = useRef<boolean>(false);
 
-  const notifySync = useCallback(() => {
-    try {
-      if (typeof BroadcastChannel !== 'undefined') {
-        const bc = new BroadcastChannel(BROADCAST_CHANNEL_NAME);
-        bc.postMessage({ type: 'sync' });
-        bc.close();
+  // Load verified public reviews & active ads from central Supabase PostgreSQL
+  useEffect(() => {
+    const sb = supabase;
+    if (!sb || !isSupabaseConfigured) return undefined;
+
+    let active = true;
+    const loadPublicData = async () => {
+      const [revRes, adRes] = await Promise.all([
+        sb
+          .from('client_reviews')
+          .select('*')
+          .eq('verified', true)
+          .order('created_at', { ascending: false })
+          .limit(30),
+        sb
+          .from('website_ads')
+          .select('*')
+          .eq('active', true)
+          .order('created_at', { ascending: false })
+          .limit(10),
+      ]);
+
+      if (!active) return;
+
+      if (!revRes.error && revRes.data && revRes.data.length > 0) {
+        const mapped = (revRes.data as Array<Record<string, unknown>>).map((r) => ({
+          id: String(r.id),
+          name: String(r.name),
+          role: String(r.role || 'Client'),
+          rating: Number(r.rating),
+          recommend: Boolean(r.recommend),
+          serviceTag: String(r.service_tag || 'Digital Services'),
+          message: String(r.message),
+          timeSpentOnSiteSec: Number(r.time_spent_on_site_sec || 0),
+          autoRewardPercent: 2 as const,
+          rewardStatus: 'Auto-Credited 2%' as const,
+          verified: Boolean(r.verified),
+          createdAt: String(r.created_at),
+        }));
+        setReviews(mapped);
       }
-    } catch {
-      // Ignore broadcast channel errors
-    }
-  }, []);
 
-  useEffect(() => {
-    if (typeof BroadcastChannel === 'undefined') return undefined;
-    const bc = new BroadcastChannel(BROADCAST_CHANNEL_NAME);
-    bc.onmessage = () => {
-      setConfig(readJson<AdminConfig>(STORAGE_KEYS.config, DEFAULT_ADMIN_CONFIG));
-      setReviews(readJson<ClientReview[]>(STORAGE_KEYS.reviews, SEED_REVIEWS));
-      setAds(readJson<WebsiteAd[]>(STORAGE_KEYS.ads, SEED_ADS));
-      setTeamNotifications(
-        readJson<TeamNotificationItem[]>(STORAGE_KEYS.teamNotifications, [])
-      );
+      if (!adRes.error && adRes.data) {
+        const mappedAds = (adRes.data as Array<Record<string, unknown>>).map((a) => ({
+          id: String(a.id),
+          adType: (a.ad_type === 'video' ? 'video' : 'photo') as 'photo' | 'video',
+          placement: (a.placement === 'bottom' ? 'bottom' : 'front') as 'front' | 'bottom',
+          showOneMinutePopup: Boolean(a.show_one_minute_popup),
+          adTopic: a.ad_topic ? String(a.ad_topic) : undefined,
+          businessDetails: a.business_details ? String(a.business_details) : undefined,
+          generatedByAi: Boolean(a.generated_by_ai),
+          headlineText: String(a.headline_text),
+          overlayText: String(a.overlay_text),
+          ctaLabel: a.cta_label ? String(a.cta_label) : undefined,
+          targetUrl: String(a.target_url || '#services'),
+          imageDataUrl: a.image_data_url ? String(a.image_data_url) : undefined,
+          videoUrl: a.video_url ? String(a.video_url) : undefined,
+          videoDurationSec: Number(a.video_duration_sec || 8),
+          active: Boolean(a.active),
+          impressions: Number(a.impressions || 0),
+          clicks: Number(a.clicks || 0),
+          createdAt: String(a.created_at),
+        }));
+        setAds(mappedAds);
+      }
     };
-    return () => bc.close();
+
+    void loadPublicData();
+    return () => {
+      active = false;
+    };
   }, []);
 
-  // Track visit + accumulate time spent on site accurately
+  // Track dwell time cleanly in-memory & send anonymous VISIT ping if Supabase is configured
   useEffect(() => {
+    if (typeof crypto !== 'undefined' && crypto.randomUUID && sessionIdRef.current === 'sess-init') {
+      sessionIdRef.current = crypto.randomUUID();
+    } else if (sessionIdRef.current === 'sess-init') {
+      sessionIdRef.current = `sess-${Date.now()}`;
+    }
+
     try {
       const existingStart = Number(sessionStorage.getItem(STORAGE_KEYS.sessionStart) || 0);
       const startMs = existingStart > 0 ? existingStart : Date.now();
@@ -224,88 +228,25 @@ export const PublicProvider: FC<{
       sessionStorage.setItem(STORAGE_KEYS.sessionStart, String(startMs));
 
       const alreadyVisited = sessionStorage.getItem(STORAGE_KEYS.sessionVisit) === '1';
-      if (!alreadyVisited) {
+      if (!alreadyVisited && supabase && isSupabaseConfigured) {
         sessionStorage.setItem(STORAGE_KEYS.sessionVisit, '1');
-        const returning = localStorage.getItem(STORAGE_KEYS.knownVisitor) === '1';
-        localStorage.setItem(STORAGE_KEYS.knownVisitor, '1');
-
-        const current = readJson<CrmTelemetry>(STORAGE_KEYS.telemetry, {
-          totalVisitors: 142,
-          uniqueSessions: 108,
-          totalFeedbacks: reviews.length,
-          totalLeads: 0,
-          autoRepliesSent: 0,
-          totalTimeSpentSec: 12400,
-          avgTimeSpentSec: 87,
-          lastVisitorAt: new Date().toISOString(),
+        void supabase.from('site_analytics_events').insert({
+          event_type: 'VISIT',
+          session_id: sessionIdRef.current,
+          subdomain,
+          dwell_sec: 0,
         });
-
-        const nextTotal = current.totalVisitors + 1;
-        const next: CrmTelemetry = {
-          ...current,
-          totalVisitors: nextTotal,
-          uniqueSessions: returning ? current.uniqueSessions : current.uniqueSessions + 1,
-          avgTimeSpentSec: Math.round((current.totalTimeSpentSec || 0) / Math.max(1, nextTotal)),
-          lastVisitorAt: new Date().toISOString(),
-        };
-        writeJson(STORAGE_KEYS.telemetry, next);
-        setTelemetry(next);
-        void dispatchBackendEvent(config, 'visit', { subdomain, returning });
-        notifySync();
       }
     } catch {
-      // Ignore sessionStorage errors
+      // Ignore sessionStorage restriction errors
     }
 
-    const flushTime = () => {
-      const elapsed = Math.max(0, Math.round((Date.now() - sessionStartRef.current) / 1000));
-      setTimeSpentSec(elapsed);
-      const delta = Math.max(0, elapsed - lastFlushedSecRef.current);
-      if (delta >= 5) {
-        lastFlushedSecRef.current = elapsed;
-        const cur = readJson<CrmTelemetry>(STORAGE_KEYS.telemetry, {
-          totalVisitors: 142,
-          uniqueSessions: 108,
-          totalFeedbacks: SEED_REVIEWS.length,
-          totalLeads: 0,
-          autoRepliesSent: 0,
-          totalTimeSpentSec: 12400,
-          avgTimeSpentSec: 87,
-          lastVisitorAt: new Date().toISOString(),
-        });
-        const newSum = (cur.totalTimeSpentSec || 0) + delta;
-        const avg = Math.round(newSum / Math.max(1, cur.totalVisitors || 1));
-        const nextTel: CrmTelemetry = {
-          ...cur,
-          totalTimeSpentSec: newSum,
-          avgTimeSpentSec: avg,
-        };
-        writeJson(STORAGE_KEYS.telemetry, nextTel);
-        setTelemetry(nextTel);
-      }
-    };
+    const timer = setInterval(() => {
+      setTimeSpentSec(Math.max(0, Math.round((Date.now() - sessionStartRef.current) / 1000)));
+    }, 5000);
 
-    const timer = setInterval(flushTime, 10000);
-    window.addEventListener('pagehide', flushTime);
-    return () => {
-      flushTime();
-      clearInterval(timer);
-      window.removeEventListener('pagehide', flushTime);
-    };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
-  useEffect(() => {
-    let active = true;
-    void fetchSheetReviews(config).then((remote) => {
-      if (!active || !remote?.reviews?.length) return;
-      setReviews(remote.reviews);
-      writeJson(STORAGE_KEYS.reviews, remote.reviews);
-    });
-    return () => {
-      active = false;
-    };
-  }, [config]);
+    return () => clearInterval(timer);
+  }, [subdomain]);
 
   const toggleService = useCallback((title: string) => {
     setSelectedServices((prev) =>
@@ -336,519 +277,225 @@ export const PublicProvider: FC<{
     async (input: {
       name: string;
       role?: string;
-      email?: string;
       rating: number;
       recommend: boolean;
       serviceTag?: string;
       message: string;
-    }) => {
+    }): Promise<{ ok: boolean; error?: string }> => {
       const check = validateFeedbackQuality(input.name || '', input.message || '');
       if (!check.ok) {
         return { ok: false, error: check.reason };
       }
 
-      const id = `REV-${Math.floor(200 + Math.random() * 899)}`;
-      const createdAt = new Date().toISOString();
-      const safeName = input.name.trim();
+      if (!supabase || !isSupabaseConfigured) {
+        return {
+          ok: false,
+          error: 'Central database is not configured yet. Review could not be saved.',
+        };
+      }
+
+      const id = `REV-${crypto.randomUUID().slice(0, 8).toUpperCase()}`;
       const elapsedSec = Math.max(
         1,
         Math.round((Date.now() - sessionStartRef.current) / 1000)
       );
 
-      const res = await dispatchBackendEvent(config, 'feedback', {
-        reviewId: id,
-        name: safeName,
+      const { error } = await supabase.from('client_reviews').insert({
+        id,
+        name: input.name.trim(),
         role: input.role?.trim() || 'Client',
-        email: input.email?.trim() || '',
         rating: input.rating,
         recommend: input.recommend,
-        serviceTag: input.serviceTag || 'Digital Services',
+        service_tag: input.serviceTag || 'Digital Services',
         message: input.message.trim(),
-        timeSpentOnSiteSec: elapsedSec,
-        autoRewardPercent: 2,
+        time_spent_on_site_sec: elapsedSec,
+        auto_reward_percent: 2,
+        reward_status: 'Auto-Credited 2%',
+        verified: false,
       });
 
-      const newReview: ClientReview = {
-        id,
-        name: safeName,
-        role: input.role?.trim() || 'Client',
-        rating: input.rating,
-        recommend: input.recommend,
-        serviceTag: input.serviceTag || 'Digital Services',
-        message: input.message.trim(),
-        timeSpentOnSiteSec: elapsedSec,
-        autoRewardPercent: 2,
-        rewardStatus: 'Auto-Credited 2%',
-        verified: true,
-        syncedToSheet: res.mode === 'webhook' && res.ok,
-        createdAt,
-      };
+      if (error) {
+        return { ok: false, error: error.message };
+      }
 
-      const nextReviews = [newReview, ...reviews];
-      setReviews(nextReviews);
-      writeJson(STORAGE_KEYS.reviews, nextReviews);
-
-      const seoAnalysis = analyzeSeoKeywords(input.message, [newReview.serviceTag]);
-      const currentKeywords = readJson<SeoKeywordCounts>(
-        STORAGE_KEYS.seoKeywordIndex,
-        INITIAL_SEO_KEYWORD_COUNTS
-      );
-      writeJson(
-        STORAGE_KEYS.seoKeywordIndex,
-        mergeKeywordCounts(currentKeywords, seoAnalysis)
-      );
-
-      const curTelemetry = readJson<CrmTelemetry>(STORAGE_KEYS.telemetry, telemetry);
-      const nextTelemetry: CrmTelemetry = {
-        ...curTelemetry,
-        totalFeedbacks: nextReviews.length,
-      };
-      writeJson(STORAGE_KEYS.telemetry, nextTelemetry);
-      setTelemetry(nextTelemetry);
-
-      notifySync();
-      return { ok: true, review: newReview };
+      return { ok: true };
     },
-    [config, notifySync, reviews, telemetry]
+    []
   );
 
   const submitInquiry = useCallback(
-    async (input: SubmitInquiryInput) => {
-      const leadId = `LD-${Math.floor(1000 + Math.random() * 8999)}`;
-      const createdAt = new Date().toISOString();
-      const cleanName = input.name?.trim() || 'unknown';
-      const cleanEmail = input.email?.trim() || '';
-      const planLabel = selectedPlan ? selectedPlan.toUpperCase() : 'Not Selected';
+    async (input: SubmitInquiryInput): Promise<SubmitInquiryResponse> => {
+      if (submittingRef.current) {
+        return { ok: false, error: 'Submission already in progress. Please wait.' };
+      }
+      submittingRef.current = true;
+
       const elapsedSec = Math.max(
         1,
         Math.round((Date.now() - sessionStartRef.current) / 1000)
       );
+      const planLabel = selectedPlan ? selectedPlan.toUpperCase() : null;
 
-      const reqText = [
-        selectedServices.length > 0 ? selectedServices.join(', ') : '',
-        selectedRequirements.length > 0 ? `Requirements: ${selectedRequirements.join(', ')}` : '',
-        selectedPlan ? `Plan: ${planLabel}` : '',
-        input.notes.trim(),
-      ]
-        .filter(Boolean)
-        .join(' | ');
-
-      const seoAnalysis = analyzeSeoKeywords(
-        `${input.notes} ${selectedRequirements.join(' ')}`,
-        selectedServices,
-        selectedPlan
-      );
-
-      const currentKeywords = readJson<SeoKeywordCounts>(
-        STORAGE_KEYS.seoKeywordIndex,
-        INITIAL_SEO_KEYWORD_COUNTS
-      );
-      writeJson(
-        STORAGE_KEYS.seoKeywordIndex,
-        mergeKeywordCounts(currentKeywords, seoAnalysis)
-      );
-
-      const initialMissing = computeMissingFields({
-        assignedHandlerEmail: undefined,
-        clientRequirement: reqText,
-        solutionProvided: undefined,
-      });
-
-      const res = await dispatchBackendEvent(config, 'lead', {
-        leadId,
-        name: cleanName,
-        email: cleanEmail,
-        channel: input.channel,
-        isComplaint: Boolean(input.isComplaint),
-        selectedServices,
-        selectedPlan: planLabel,
-        requirements: selectedRequirements,
-        clientRequirement: reqText || `${input.channel} inquiry`,
-        notes: input.notes.trim(),
-        timeSpentOnSiteSec: elapsedSec,
-        isPartial: true,
-        missingFields: initialMissing,
-        simpleSeoKeywords: seoAnalysis.simpleSeoKeywords,
-        aiSeoKeywords: seoAnalysis.aiSeoKeywords,
-      });
-
-      const autoReplyTriggered = Boolean(cleanEmail && config.autoResponderEnabled);
-      const lead: CrmLead = {
-        id: leadId,
-        name: cleanName,
-        email: cleanEmail || undefined,
-        channel: input.channel,
-        isComplaint: Boolean(input.isComplaint),
-        selectedServices:
-          selectedServices.length > 0 ? selectedServices : ['General Inquiry'],
-        selectedPlan: planLabel,
-        requirements: selectedRequirements,
-        notes: input.notes.trim() || `${input.channel} inquiry`,
-        timeSpentOnSiteSec: elapsedSec,
-        simpleSeoKeywords: seoAnalysis.simpleSeoKeywords,
-        aiSeoKeywords: seoAnalysis.aiSeoKeywords,
-        teamNotified: true,
-        clientRequirement: reqText || `${input.channel} inquiry`,
-        feedbackGiven: 'None Yet',
-        isPartial: true,
-        missingFields: initialMissing,
-        status: autoReplyTriggered ? 'Auto-Replied' : 'New',
-        autoReplySent: autoReplyTriggered,
-        syncedToSheet: res.mode === 'webhook' && res.ok,
-        createdAt,
-      };
-
-      const existingLeads = readJson<CrmLead[]>(STORAGE_KEYS.leads, []);
-      writeJson(STORAGE_KEYS.leads, [lead, ...existingLeads]);
-
-      const notification: TeamNotificationItem = {
-        id: `NTF-${Math.floor(1000 + Math.random() * 8999)}`,
-        leadId,
-        userName: cleanName,
-        userEmail: cleanEmail || undefined,
-        channel: input.channel,
-        isComplaint: Boolean(input.isComplaint),
-        timeSpentOnSiteSec: elapsedSec,
-        summary: reqText || `Client arrived via ${input.channel}`,
-        simpleSeoKeywords: seoAnalysis.simpleSeoKeywords,
-        aiSeoKeywords: seoAnalysis.aiSeoKeywords,
-        clientRequirement: reqText || `${input.channel} inquiry`,
-        feedbackGiven: 'None Yet',
-        isPartial: true,
-        missingFields: initialMissing,
-        status: 'Pending Team Action',
-        createdAt,
-      };
-      const nextNotifs = [
-        notification,
-        ...readJson<TeamNotificationItem[]>(STORAGE_KEYS.teamNotifications, []),
-      ];
-      writeJson(STORAGE_KEYS.teamNotifications, nextNotifs);
-      setTeamNotifications(nextNotifs);
-
-      const activityLogs = readJson<ManagementActivityLog[]>(
-        STORAGE_KEYS.activityLogs,
-        []
-      );
-      writeJson(STORAGE_KEYS.activityLogs, [
-        {
-          id: `ACT-${Math.floor(1000 + Math.random() * 8999)}`,
-          desk: 'Contact & Support Team',
-          actor: cleanName,
-          action: `Client arrived via ${input.channel} (${elapsedSec}s on site). Awaiting team handler & solution.`,
-          targetId: leadId,
-          createdAt,
-        },
-        ...activityLogs,
-      ]);
-
-      const curTel = readJson<CrmTelemetry>(STORAGE_KEYS.telemetry, telemetry);
-      writeJson(STORAGE_KEYS.telemetry, {
-        ...curTel,
-        totalLeads: curTel.totalLeads + 1,
-        autoRepliesSent: autoReplyTriggered
-          ? curTel.autoRepliesSent + 1
-          : curTel.autoRepliesSent,
-      });
-
-      const logs = readJson<EmailAutomationLog[]>(STORAGE_KEYS.emailLogs, []);
-      const addedLogs: EmailAutomationLog[] = [
-        {
-          id: `EML-${Math.floor(1000 + Math.random() * 8999)}`,
-          direction: 'Team Notification',
-          recipientEmail: config.contactTeamEmails.filter(Boolean).join(', ') || config.departments.contact.email,
-          subject: `[Team Alert] ${cleanName} arrived via ${input.channel} [${leadId}]`,
-          status: res.mode === 'webhook' && res.ok ? 'Delivered via Webhook' : 'Queued (Local Store)',
-          createdAt,
-        },
-      ];
-      if (autoReplyTriggered && cleanEmail) {
-        addedLogs.unshift({
-          id: `EML-${Math.floor(1000 + Math.random() * 8999)}`,
-          direction: 'Auto-Reply',
-          recipientEmail: cleanEmail,
-          subject: `${config.autoReplySubject} [${leadId}]`,
-          status: res.mode === 'webhook' && res.ok ? 'Delivered via Webhook' : 'Queued (Local Store)',
-          createdAt,
+      try {
+        const res = await invokePublicEdgeFunction<{
+          ok?: boolean;
+          ticketId?: string;
+          ticketNumber?: string;
+          acknowledgementStatus?: SubmitInquiryResponse['acknowledgementStatus'];
+          acknowledgementError?: string;
+          error?: string;
+        }>('public-intake', {
+          name: input.name?.trim() || undefined,
+          email: input.email?.trim() || undefined,
+          phone: input.phone?.trim() || undefined,
+          companyName: input.companyName?.trim() || undefined,
+          selectedServices,
+          selectedPlan: planLabel,
+          requirements: selectedRequirements,
+          category: selectedServices[0] || 'General Inquiry',
+          isComplaint: Boolean(input.isComplaint),
+          channel: input.channel,
+          notes: input.notes.trim(),
+          timeSpentOnSiteSec: elapsedSec,
+          privacyConsentAccepted: Boolean(input.privacyConsentAccepted),
+          turnstileToken: input.turnstileToken,
+          honeypot: input.honeypot,
         });
-      }
-      writeJson(STORAGE_KEYS.emailLogs, [...addedLogs, ...logs]);
 
-      notifySync();
-      return {
-        leadId,
-        mode: res.mode,
-        autoReplyNote: res.note,
-      };
-    },
-    [config, notifySync, selectedPlan, selectedRequirements, selectedServices, telemetry]
-  );
+        if (!res.ok || !res.data?.ok || !res.data.ticketNumber) {
+          const errMsg = res.error || res.data?.error || 'Failed saving inquiry to central CRM.';
+          const draftId = `DRAFT-${Date.now()}`;
+          const draft: UnsyncedPublicDraft = {
+            id: draftId,
+            name: input.name?.trim() || undefined,
+            email: input.email?.trim() || undefined,
+            phone: input.phone?.trim() || undefined,
+            channel: input.channel,
+            isComplaint: Boolean(input.isComplaint),
+            selectedServices,
+            selectedPlan: planLabel,
+            requirements: selectedRequirements,
+            notes: input.notes.trim(),
+            privacyConsentAccepted: Boolean(input.privacyConsentAccepted),
+            timeSpentOnSiteSec: elapsedSec,
+            error: errMsg,
+            createdAt: new Date().toISOString(),
+          };
+          const next = [draft, ...unsyncedDrafts].slice(0, 5);
+          setUnsyncedDrafts(next);
+          writeDrafts(next);
+          return { ok: false, error: errMsg, draftSavedId: draftId };
+        }
 
-  // Strict Accountability Updater / Prior Discussion Logger in Contact Team Portal
-  const updateTeamCase = useCallback(
-    (input: TeamCaseUpdateInput): { ok: boolean; error?: string; missingFields?: string[] } => {
-      const missingFields = computeMissingFields({
-        assignedHandlerEmail: input.assignedHandlerEmail,
-        clientRequirement: input.clientRequirement,
-        solutionProvided: input.solutionProvided,
-      });
-
-      // Block complete submission when mandatory handler / requirement / solution details are omitted!
-      if (!input.saveAsPartial && missingFields.length > 0) {
         return {
-          ok: false,
-          missingFields,
-          error: `Submission blocked: Contact Team must fill ${missingFields.join(', ')} (or explicitly log as Partial Info).`,
+          ok: true,
+          ticketId: res.data.ticketId,
+          ticketNumber: res.data.ticketNumber,
+          acknowledgementStatus: res.data.acknowledgementStatus,
+          acknowledgementError: res.data.acknowledgementError,
+        };
+      } finally {
+        submittingRef.current = false;
+      }
+    },
+    [selectedPlan, selectedRequirements, selectedServices, unsyncedDrafts]
+  );
+
+  const retryUnsyncedDraft = useCallback(
+    async (draftId: string): Promise<SubmitInquiryResponse> => {
+      const draft = unsyncedDrafts.find((d) => d.id === draftId);
+      if (!draft) {
+        return { ok: false, error: 'Draft not found.' };
+      }
+      const res = await invokePublicEdgeFunction<{
+        ok?: boolean;
+        ticketId?: string;
+        ticketNumber?: string;
+        acknowledgementStatus?: SubmitInquiryResponse['acknowledgementStatus'];
+        acknowledgementError?: string;
+        error?: string;
+      }>('public-intake', {
+        name: draft.name,
+        email: draft.email,
+        phone: draft.phone,
+        selectedServices: draft.selectedServices,
+        selectedPlan: draft.selectedPlan,
+        requirements: draft.requirements,
+        isComplaint: draft.isComplaint,
+        channel: draft.channel,
+        notes: draft.notes,
+        privacyConsentAccepted: draft.privacyConsentAccepted,
+        timeSpentOnSiteSec: draft.timeSpentOnSiteSec,
+      });
+
+      if (res.ok && res.data?.ok && res.data.ticketNumber) {
+        const remaining = unsyncedDrafts.filter((d) => d.id !== draftId);
+        setUnsyncedDrafts(remaining);
+        writeDrafts(remaining);
+        return {
+          ok: true,
+          ticketId: res.data.ticketId,
+          ticketNumber: res.data.ticketNumber,
+          acknowledgementStatus: res.data.acknowledgementStatus,
+          acknowledgementError: res.data.acknowledgementError,
         };
       }
 
-      const isPartial = missingFields.length > 0;
-      const now = new Date().toISOString();
-      const safeName = input.userName?.trim() || 'unknown';
-      const channel = input.channel || 'Prior Email Discussion';
-      const nextStatus: TeamNotificationItem['status'] = isPartial
-        ? 'Partial Info'
-        : input.resolved
-        ? 'Resolved'
-        : 'Reported to Admin';
-
-      const nextLeadStatus: CrmLead['status'] = isPartial
-        ? 'Partial Info'
-        : input.resolved
-        ? 'Resolved'
-        : 'Team Checking';
-
-      const currentNotifs = readJson<TeamNotificationItem[]>(STORAGE_KEYS.teamNotifications, []);
-      const existing = input.id ? currentNotifs.find((n) => n.id === input.id) : undefined;
-
-      if (existing) {
-        const updatedNotifs = currentNotifs.map((item) =>
-          item.id === existing.id
-            ? {
-                ...item,
-                assignedHandlerEmail: input.assignedHandlerEmail.trim() || undefined,
-                clientRequirement: input.clientRequirement.trim() || item.clientRequirement,
-                solutionProvided: input.solutionProvided.trim() || undefined,
-                feedbackGiven: input.feedbackGiven?.trim() || 'None Yet',
-                isPartial,
-                missingFields,
-                adminRequestedFollowUp: isPartial ? item.adminRequestedFollowUp : false,
-                status: nextStatus,
-                teamNote: input.solutionProvided.trim() || 'Partial update saved',
-              }
-            : item
-        );
-        writeJson(STORAGE_KEYS.teamNotifications, updatedNotifs);
-        setTeamNotifications(updatedNotifs);
-
-        const leads = readJson<CrmLead[]>(STORAGE_KEYS.leads, []);
-        writeJson(
-          STORAGE_KEYS.leads,
-          leads.map((l) =>
-            l.id === existing.leadId
-              ? {
-                  ...l,
-                  assignedHandlerEmail: input.assignedHandlerEmail.trim() || undefined,
-                  clientRequirement: input.clientRequirement.trim() || l.clientRequirement,
-                  solutionProvided: input.solutionProvided.trim() || undefined,
-                  feedbackGiven: input.feedbackGiven?.trim() || 'None Yet',
-                  isPartial,
-                  missingFields,
-                  adminRequestedFollowUp: isPartial ? l.adminRequestedFollowUp : false,
-                  contactTeamReplyNote: input.solutionProvided.trim() || l.contactTeamReplyNote,
-                  status: nextLeadStatus,
-                }
-              : l
-          )
-        );
-
-        const logs = readJson<ManagementActivityLog[]>(STORAGE_KEYS.activityLogs, []);
-        writeJson(STORAGE_KEYS.activityLogs, [
-          {
-            id: `ACT-${Math.floor(1000 + Math.random() * 8999)}`,
-            desk: 'Contact & Support Team',
-            actor: input.assignedHandlerEmail.trim() || 'Unassigned Team Member',
-            action: `${nextStatus} (${existing.userName}) — ${
-              isPartial
-                ? `Missing: ${missingFields.join(', ')}`
-                : `Resolved/Reported: ${input.solutionProvided.trim()}`
-            }`,
-            targetId: existing.leadId,
-            createdAt: now,
-          },
-          ...logs,
-        ]);
-
-        void dispatchBackendEvent(config, 'team_status', {
-          leadId: existing.leadId,
-          userName: existing.userName,
-          channel: existing.channel,
-          assignedHandlerEmail: input.assignedHandlerEmail.trim(),
-          clientRequirement: input.clientRequirement.trim(),
-          solutionProvided: input.solutionProvided.trim(),
-          missingFields,
-          status: nextStatus,
-        });
-      } else {
-        // Creating a new Prior Email Discussion / Direct Team Log client
-        const leadId = `LD-${Math.floor(1000 + Math.random() * 8999)}`;
-        const notifId = `NTF-${Math.floor(1000 + Math.random() * 8999)}`;
-        const seoAnalysis = analyzeSeoKeywords(
-          `${input.clientRequirement} ${input.solutionProvided}`,
-          []
-        );
-
-        const newNotif: TeamNotificationItem = {
-          id: notifId,
-          leadId,
-          userName: safeName,
-          userEmail: input.userEmail?.trim() || undefined,
-          channel,
-          isComplaint: Boolean(input.isComplaint),
-          timeSpentOnSiteSec: 0,
-          summary: input.clientRequirement.trim() || `Client logged via ${channel}`,
-          simpleSeoKeywords: seoAnalysis.simpleSeoKeywords,
-          aiSeoKeywords: seoAnalysis.aiSeoKeywords,
-          assignedHandlerEmail: input.assignedHandlerEmail.trim() || undefined,
-          clientRequirement: input.clientRequirement.trim() || undefined,
-          solutionProvided: input.solutionProvided.trim() || undefined,
-          feedbackGiven: input.feedbackGiven?.trim() || 'None Yet',
-          isPartial,
-          missingFields,
-          status: nextStatus,
-          teamNote: input.solutionProvided.trim() || undefined,
-          createdAt: now,
-        };
-        const updatedNotifs = [newNotif, ...currentNotifs];
-        writeJson(STORAGE_KEYS.teamNotifications, updatedNotifs);
-        setTeamNotifications(updatedNotifs);
-
-        const newLead: CrmLead = {
-          id: leadId,
-          name: safeName,
-          email: input.userEmail?.trim() || undefined,
-          channel,
-          isComplaint: Boolean(input.isComplaint),
-          selectedServices: ['Team Logged Discussion'],
-          notes: input.clientRequirement.trim() || `Arrived via ${channel}`,
-          timeSpentOnSiteSec: 0,
-          simpleSeoKeywords: seoAnalysis.simpleSeoKeywords,
-          aiSeoKeywords: seoAnalysis.aiSeoKeywords,
-          teamNotified: true,
-          assignedHandlerEmail: input.assignedHandlerEmail.trim() || undefined,
-          clientRequirement: input.clientRequirement.trim() || undefined,
-          solutionProvided: input.solutionProvided.trim() || undefined,
-          feedbackGiven: input.feedbackGiven?.trim() || 'None Yet',
-          isPartial,
-          missingFields,
-          contactTeamReplyNote: input.solutionProvided.trim() || undefined,
-          status: nextLeadStatus,
-          autoReplySent: false,
-          syncedToSheet: false,
-          createdAt: now,
-        };
-        const leads = readJson<CrmLead[]>(STORAGE_KEYS.leads, []);
-        writeJson(STORAGE_KEYS.leads, [newLead, ...leads]);
-
-        const curTel = readJson<CrmTelemetry>(STORAGE_KEYS.telemetry, telemetry);
-        writeJson(STORAGE_KEYS.telemetry, {
-          ...curTel,
-          totalLeads: curTel.totalLeads + 1,
-        });
-
-        const logs = readJson<ManagementActivityLog[]>(STORAGE_KEYS.activityLogs, []);
-        writeJson(STORAGE_KEYS.activityLogs, [
-          {
-            id: `ACT-${Math.floor(1000 + Math.random() * 8999)}`,
-            desk: 'Contact & Support Team',
-            actor: input.assignedHandlerEmail.trim() || 'Contact Team',
-            action: `Logged arrived client "${safeName}" via ${channel} (${nextStatus})`,
-            targetId: leadId,
-            createdAt: now,
-          },
-          ...logs,
-        ]);
-
-        void dispatchBackendEvent(config, 'lead', {
-          leadId,
-          name: safeName,
-          email: input.userEmail?.trim() || '',
-          channel,
-          isComplaint: Boolean(input.isComplaint),
-          clientRequirement: input.clientRequirement.trim(),
-          solutionProvided: input.solutionProvided.trim(),
-          assignedHandlerEmail: input.assignedHandlerEmail.trim(),
-          feedbackGiven: input.feedbackGiven?.trim() || 'None Yet',
-          isPartial,
-          missingFields,
-          simpleSeoKeywords: seoAnalysis.simpleSeoKeywords,
-          aiSeoKeywords: seoAnalysis.aiSeoKeywords,
-        });
-      }
-
-      notifySync();
-      return { ok: true, missingFields };
+      return {
+        ok: false,
+        error: res.error || res.data?.error || 'Retry failed.',
+      };
     },
-    [config, notifySync, telemetry]
+    [unsyncedDrafts]
   );
 
-  const trackAdImpression = useCallback(
-    (adId: string) => {
-      setAds((prev) => {
-        const updated = prev.map((a) =>
-          a.id === adId ? { ...a, impressions: a.impressions + 1 } : a
-        );
-        writeJson(STORAGE_KEYS.ads, updated);
-        return updated;
-      });
-      void dispatchBackendEvent(config, 'ad_impression', { adId });
+  const discardUnsyncedDraft = useCallback(
+    (draftId: string) => {
+      const remaining = unsyncedDrafts.filter((d) => d.id !== draftId);
+      setUnsyncedDrafts(remaining);
+      writeDrafts(remaining);
     },
-    [config]
+    [unsyncedDrafts]
   );
 
-  const trackAdClick = useCallback(
-    (adId: string) => {
-      setAds((prev) => {
-        const updated = prev.map((a) =>
-          a.id === adId ? { ...a, clicks: a.clicks + 1 } : a
-        );
-        writeJson(STORAGE_KEYS.ads, updated);
-        return updated;
-      });
-      void dispatchBackendEvent(config, 'ad_click', { adId });
-    },
-    [config]
-  );
+  const trackAdImpression = useCallback((adId: string) => {
+    if (!supabase || !isSupabaseConfigured) return;
+    void supabase.rpc('increment_ad_metric', { p_ad_id: adId, p_kind: 'impression' });
+  }, []);
 
-  const department = config.departments[subdomain] || config.departments.main;
-  const effectiveWhatsApp =
-    department.whatsappNumber.trim() || config.personalWhatsAppNumber.trim();
-  const effectiveEmail = department.email.trim() || config.personalRoutingEmail;
+  const trackAdClick = useCallback((adId: string) => {
+    if (!supabase || !isSupabaseConfigured) return;
+    void supabase.rpc('increment_ad_metric', { p_ad_id: adId, p_kind: 'click' });
+  }, []);
 
-  const activeAds = useMemo(() => ads.filter((a) => a.active), [ads]);
+  const dept = DEFAULT_ADMIN_CONFIG.departments[subdomain] || DEFAULT_ADMIN_CONFIG.departments.main;
+
   const reviewAnalytics = useMemo(
-    () => computeReviewAnalytics(reviews, telemetry),
-    [reviews, telemetry]
+    () =>
+      computeReviewAnalytics(reviews, {
+        totalVisitors: Math.max(reviews.length, 1),
+        totalFeedbacks: reviews.length,
+        totalLeads: 0,
+        autoRepliesSent: 0,
+        totalTimeSpentSec: 0,
+        avgTimeSpentSec: 0,
+        lastVisitorAt: '',
+      }),
+    [reviews]
   );
-
-  const hasLiveWebhook = useMemo(() => hasRemoteAutomationEndpoint(config), [config]);
 
   const value: PublicContextValue = {
     subdomain,
-    brandName: config.brandName,
-    primaryDomain: config.primaryDomain,
-    departmentEmail: effectiveEmail,
-    departmentWhatsApp: effectiveWhatsApp,
-    contactTeamEmails: config.contactTeamEmails || DEFAULT_ADMIN_CONFIG.contactTeamEmails,
-    customerSupportEmail: config.customerSupportEmail || DEFAULT_ADMIN_CONFIG.customerSupportEmail,
-    hasLiveWebhook,
+    brandName: DEFAULT_ADMIN_CONFIG.brandName,
+    primaryDomain: DEFAULT_ADMIN_CONFIG.primaryDomain,
+    departmentEmail: dept.email,
+    departmentWhatsApp: dept.whatsappNumber,
+    isBackendConfigured: isSupabaseConfigured,
     timeSpentSec,
     selectedServices,
     toggleService,
     selectedRequirements,
     toggleRequirement,
-    activeServiceId,
-    setActiveServiceId,
     selectedPlan,
     setSelectedPlan,
     inquiryModalMode,
@@ -857,11 +504,12 @@ export const PublicProvider: FC<{
     closeInquiry,
     reviews,
     reviewAnalytics,
-    activeAds,
+    activeAds: ads,
     oneMinutePopupShown,
     markOneMinutePopupShown,
-    teamNotifications,
-    updateTeamCase,
+    unsyncedDrafts,
+    retryUnsyncedDraft,
+    discardUnsyncedDraft,
     submitFeedback,
     submitInquiry,
     trackAdImpression,

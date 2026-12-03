@@ -1,12 +1,9 @@
 import type {
   ClientReview,
-  CrmLead,
-  CrmTelemetry,
-  EmailAutomationLog,
-  ManagementActivityLog,
-  SeoKeywordCounts,
-  TeamNotificationItem,
-  WebsiteAd,
+  CustomerRecord,
+  FollowUpRecord,
+  OutboundJobRecord,
+  TicketRecord,
 } from '../types/platform';
 
 function escapeXml(value: unknown): string {
@@ -21,10 +18,7 @@ function escapeXml(value: unknown): string {
 function buildWorksheetXml(name: string, headers: string[], rows: unknown[][]): string {
   const safeName = name.slice(0, 31).replace(/[\\/?*[\]]/g, '_');
   const headerCells = headers
-    .map(
-      (h) =>
-        `<Cell ss:StyleID="Header"><Data ss:Type="String">${escapeXml(h)}</Data></Cell>`
-    )
+    .map((h) => `<Cell ss:StyleID="Header"><Data ss:Type="String">${escapeXml(h)}</Data></Cell>`)
     .join('');
 
   const dataRows = rows
@@ -42,146 +36,111 @@ function buildWorksheetXml(name: string, headers: string[], rows: unknown[][]): 
   return `<Worksheet ss:Name="${escapeXml(safeName)}"><Table><Row>${headerCells}</Row>${dataRows}</Table></Worksheet>`;
 }
 
-export function exportCrmToExcelWorkbook(data: {
+export function exportNormalizedCrmWorkbook(data: {
   brandName: string;
-  telemetry: CrmTelemetry;
-  leads: CrmLead[];
-  teamNotifications: TeamNotificationItem[];
+  customers: CustomerRecord[];
+  tickets: TicketRecord[];
+  followUps: FollowUpRecord[];
   reviews: ClientReview[];
-  activityLogs: ManagementActivityLog[];
-  emailLogs: EmailAutomationLog[];
-  ads: WebsiteAd[];
-  seoKeywords: SeoKeywordCounts;
+  outboundJobs: OutboundJobRecord[];
 }): void {
   const worksheets = [
     buildWorksheetXml(
-      'Executive_Telemetry',
-      ['Metric', 'Value', 'Notes'],
+      'CRM_Summary',
+      ['Metric', 'Value', 'Source'],
       [
-        ['Total Website Visitors', data.telemetry.totalVisitors, 'Auto-tracked'],
-        ['Unique Sessions', data.telemetry.uniqueSessions, 'Browser unique'],
-        ['Average Time On Site (sec)', data.telemetry.avgTimeSpentSec, 'Client engagement'],
-        ['Total CRM Clients / Leads', data.leads.length, 'Email + WhatsApp + Prior Discussion'],
-        ['Partial / Missing Team Updates', data.leads.filter((l) => l.isPartial).length, 'Needs team completion'],
-        ['Resolved Cases', data.leads.filter((l) => l.status === 'Resolved').length, 'Verified resolved'],
-        ['Total Feedbacks', data.telemetry.totalFeedbacks, 'Auto-updated'],
-        ['Automated Email Replies', data.telemetry.autoRepliesSent, 'Auto-Responder'],
+        ['Total Customers', data.customers.length, 'Supabase public.customers'],
+        ['Total Tickets', data.tickets.length, 'Supabase public.tickets'],
+        ['Open / Unresolved Tickets', data.tickets.filter((t) => !['RESOLVED', 'CLOSED'].includes(t.status)).length, 'Live DB query'],
+        ['Incomplete Accountability', data.tickets.filter((t) => t.completeness_status === 'INCOMPLETE').length, 'DB completeness trigger'],
+        ['Overdue SLA Breaches', data.tickets.filter((t) => t.is_overdue).length, 'Backend SLA monitor'],
+        ['Pending Follow-Ups', data.followUps.filter((f) => f.status === 'PENDING').length, 'Supabase public.follow_ups'],
+        ['Failed Outbound Jobs', data.outboundJobs.filter((j) => j.status === 'FAILED' || j.status === 'DEAD_LETTER').length, 'Outbox monitor'],
       ]
     ),
     buildWorksheetXml(
-      'Client_Tracker',
+      'Tickets',
       [
-        'Lead ID',
-        'Name',
+        'Ticket Number',
+        'Customer Name',
         'Email',
+        'Phone',
         'Channel',
-        'Complaint?',
-        'Time on Site (sec)',
-        'Plan / Requirement',
-        'Solution Provided',
-        'Handler Email',
-        'Feedback Given',
-        'Partial?',
-        'Missing Fields',
         'Status',
+        'Completeness',
+        'Priority',
+        'Assigned To',
+        'Overdue?',
+        'Customer Requirement',
+        'Action Taken',
+        'Actual Response',
+        'Outcome',
+        'Next Action',
+        'Missing Fields',
         'Created At',
       ],
-      data.leads.map((l) => [
-        l.id,
-        l.name,
-        l.email || '',
-        l.channel,
-        l.isComplaint ? 'Yes' : 'No',
-        l.timeSpentOnSiteSec,
-        l.clientRequirement || l.selectedPlan || l.selectedServices.join('; '),
-        l.solutionProvided || l.contactTeamReplyNote || '',
-        l.assignedHandlerEmail || 'Unassigned',
-        l.feedbackGiven || 'None',
-        l.isPartial ? 'Yes' : 'No',
-        l.missingFields.join(', '),
-        l.status,
-        l.createdAt,
-      ])
-    ),
-    buildWorksheetXml(
-      'Team_Notifications',
-      [
-        'Notification ID',
-        'Lead ID',
-        'Client Name',
-        'Channel',
-        'Handler Email',
-        'Requirement',
-        'Solution Provided',
-        'Missing Fields',
-        'Status',
-        'Created At',
-      ],
-      data.teamNotifications.map((t) => [
-        t.id,
-        t.leadId,
-        t.userName,
+      data.tickets.map((t) => [
+        t.ticket_number,
+        t.customer?.full_name || 'Unknown',
+        t.customer?.email || '',
+        t.customer?.phone || '',
         t.channel,
-        t.assignedHandlerEmail || 'Unassigned',
-        t.clientRequirement || t.summary,
-        t.solutionProvided || '',
-        t.missingFields.join(', '),
         t.status,
-        t.createdAt,
+        t.completeness_status,
+        t.priority,
+        t.assignee?.email || 'Unassigned',
+        t.is_overdue ? 'YES' : 'NO',
+        t.customer_requirement,
+        t.action_taken,
+        t.actual_response_provided,
+        t.customer_outcome,
+        t.next_action,
+        (t.missing_fields || []).join(', '),
+        t.created_at,
       ])
     ),
     buildWorksheetXml(
-      'Feedback_Reviews',
-      ['Review ID', 'Name', 'Role', 'Rating', 'Service Tag', 'Credit Status', 'Time On Site (sec)', 'Message', 'Created At'],
+      'Customers',
+      ['Customer Ref', 'Full Name', 'Email', 'Phone', 'Company', 'Status', 'Lead Source', 'First Contact', 'Last Contact'],
+      data.customers.map((c) => [
+        c.customer_reference,
+        c.full_name,
+        c.email || '',
+        c.phone || '',
+        c.company_name,
+        c.customer_status,
+        c.lead_source,
+        c.first_contact_at,
+        c.last_contact_at,
+      ])
+    ),
+    buildWorksheetXml(
+      'Follow_Ups',
+      ['Ticket', 'Customer', 'Reason', 'Channel', 'Next Action', 'Scheduled At', 'Status', 'Assignee'],
+      data.followUps.map((f) => [
+        f.ticket?.ticket_number || f.ticket_id,
+        f.customer?.full_name || f.customer_id,
+        f.reason,
+        f.channel,
+        f.next_action,
+        f.scheduled_at,
+        f.status,
+        f.assignee?.email || 'Unassigned',
+      ])
+    ),
+    buildWorksheetXml(
+      'Client_Reviews',
+      ['ID', 'Name', 'Rating', 'Service', 'Verified', 'Reward Status', 'Message', 'Created At'],
       data.reviews.map((r) => [
         r.id,
         r.name,
-        r.role,
         r.rating,
         r.serviceTag,
+        r.verified ? 'Yes' : 'No',
         r.rewardStatus,
-        r.timeSpentOnSiteSec ?? 0,
         r.message,
         r.createdAt,
       ])
-    ),
-    buildWorksheetXml(
-      'SEO_Keywords',
-      ['SEO Engine Type', 'Keyword', 'Count'],
-      [
-        ...Object.entries(data.seoKeywords.simpleSeo).map(([kw, count]) => [
-          'Simple SEO (Regular Search)',
-          kw,
-          count,
-        ]),
-        ...Object.entries(data.seoKeywords.aiSeo).map(([kw, count]) => [
-          'AI SEO (AI Search Engines)',
-          kw,
-          count,
-        ]),
-      ]
-    ),
-    buildWorksheetXml(
-      'Ads_&_Team_Logs',
-      ['Category', 'ID', 'Title / Action', 'Metric / Placement', 'Status', 'Timestamp'],
-      [
-        ...data.activityLogs.map((a) => [
-          a.desk,
-          a.id,
-          a.action,
-          a.actor,
-          a.targetId || '',
-          a.createdAt,
-        ]),
-        ...data.ads.map((ad) => [
-          `Ad (${ad.adType})`,
-          ad.id,
-          ad.headlineText,
-          `Placement: ${ad.placement} | Views: ${ad.impressions} | Clicks: ${ad.clicks}`,
-          ad.active ? 'Live' : 'Paused',
-          ad.createdAt,
-        ]),
-      ]
     ),
   ].join('');
 
@@ -198,13 +157,11 @@ export function exportCrmToExcelWorkbook(data: {
  ${worksheets}
 </Workbook>`;
 
-  const blob = new Blob([xml], {
-    type: 'application/vnd.ms-excel;charset=utf-8;',
-  });
+  const blob = new Blob([xml], { type: 'application/vnd.ms-excel;charset=utf-8;' });
   const url = URL.createObjectURL(blob);
   const link = document.createElement('a');
   link.href = url;
-  link.download = `${data.brandName.toLowerCase()}-crm-complete-backup.xls`;
+  link.download = `${data.brandName.toLowerCase()}-central-crm-export.xls`;
   link.click();
   URL.revokeObjectURL(url);
 }
