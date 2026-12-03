@@ -3,10 +3,15 @@ import type { FC, FormEvent } from 'react';
 import {
   AlertCircle,
   ArrowRight,
+  Award,
+  Briefcase,
   Check,
   CheckCircle2,
+  ChevronDown,
+  ChevronUp,
   Cpu,
   Globe,
+  HelpCircle,
   Layers,
   Mail,
   MapPin,
@@ -22,9 +27,12 @@ import {
 import {
   AUTOMATION_ARCHITECTURE_PILLARS,
   AUTOMATION_PRICING_BLOCKS,
+  CLIENT_FAQS,
   CORE_SERVICES,
+  DELIVERY_PROCESS_STEPS,
   PERFORMANCE_PLANS,
   REQUIREMENT_CHIPS,
+  SAMPLE_CASE_STUDIES,
   SERVICE_PLANS,
 } from '../../config/siteData';
 import { usePublic } from '../../context/PublicContext';
@@ -58,6 +66,7 @@ export const MainWebsite: FC = () => {
   } = usePublic();
 
   const [archTabId, setArchTabId] = useState<string>(AUTOMATION_ARCHITECTURE_PILLARS[0].id);
+  const [openFaqIdx, setOpenFaqIdx] = useState<number | null>(0);
 
   // WhatsApp-only card state
   const [waName, setWaName] = useState('');
@@ -71,7 +80,7 @@ export const MainWebsite: FC = () => {
   const [emailComplaint, setEmailComplaint] = useState(false);
   const [emailStatus, setEmailStatus] = useState('');
 
-  // Feedback form state (Strict Name + 2-3 Meaningful Lines Validation)
+  // Feedback form state (Strict Permanent Name + 2-3 Meaningful Lines Validation)
   const [fbName, setFbName] = useState('');
   const [fbRole, setFbRole] = useState('');
   const [fbEmail, setFbEmail] = useState('');
@@ -81,7 +90,7 @@ export const MainWebsite: FC = () => {
   const [fbError, setFbError] = useState('');
   const [fbSubmitted, setFbSubmitted] = useState(false);
 
-  // Scroll-reveal animation observer
+  // Smooth scroll-reveal observer
   useEffect(() => {
     const sections = document.querySelectorAll('.reveal-section');
     if (typeof IntersectionObserver === 'undefined') {
@@ -97,7 +106,7 @@ export const MainWebsite: FC = () => {
           }
         }
       },
-      { threshold: 0.08 }
+      { threshold: 0.06 }
     );
     sections.forEach((s) => obs.observe(s));
     return () => obs.disconnect();
@@ -115,7 +124,6 @@ export const MainWebsite: FC = () => {
     }
   };
 
-  // Direct WhatsApp URL built cleanly with owner destination number
   const quickWaUrl = buildWhatsAppUrl(departmentWhatsApp, {
     brandName,
     name: waName.trim() || 'unknown',
@@ -223,7 +231,7 @@ export const MainWebsite: FC = () => {
           <div className="lg:col-span-7 space-y-5 animate-fade-up">
             <div className="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-400/25 text-[11px] font-semibold text-emerald-300">
               <Zap className="w-3.5 h-3.5" />
-              <span>Digital Infrastructure for Growing Businesses</span>
+              <span>Predator Digital Systems · Engineering, Ads &amp; Automation</span>
             </div>
 
             <h1 className="text-3xl sm:text-5xl font-black tracking-tight leading-[1.08] text-white">
@@ -231,10 +239,10 @@ export const MainWebsite: FC = () => {
             </h1>
 
             <p className="text-sm sm:text-base text-zinc-300 leading-relaxed max-w-2xl">
-              Give visitors instant clarity on every plan, connect them straight to your WhatsApp or Gmail desk, and keep inquiries organized from first visit to resolution.
+              Clear deliverables, fixed timelines, and direct WhatsApp + Gmail lead automation designed so growing businesses never lose track of an inquiry.
             </p>
 
-            {/* Quick Section Anchors */}
+            {/* Quick Category Jump Links */}
             <div className="pt-1 flex flex-wrap gap-2">
               {CORE_SERVICES.map((svc) => (
                 <a
@@ -248,14 +256,6 @@ export const MainWebsite: FC = () => {
             </div>
 
             <div className="flex flex-wrap items-center gap-3 pt-2">
-              <a
-                href="#services"
-                className="px-5 py-3 rounded-xl bg-white hover:bg-zinc-200 text-black font-black text-xs sm:text-sm inline-flex items-center space-x-2 transition-transform hover:scale-[1.02]"
-              >
-                <span>View All Plans</span>
-                <ArrowRight className="w-4 h-4" />
-              </a>
-
               {quickWaUrl && (
                 <a
                   href={quickWaUrl}
@@ -265,13 +265,21 @@ export const MainWebsite: FC = () => {
                   className="px-5 py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-black text-xs sm:text-sm inline-flex items-center space-x-2 transition-transform hover:scale-[1.02]"
                 >
                   <MessageCircle className="w-4 h-4" />
-                  <span>Send via WhatsApp</span>
+                  <span>Chat on WhatsApp</span>
                 </a>
               )}
+
+              <a
+                href="#services"
+                className="px-5 py-3 rounded-xl bg-white hover:bg-zinc-200 text-black font-black text-xs sm:text-sm inline-flex items-center space-x-2 transition-transform hover:scale-[1.02]"
+              >
+                <span>View Services &amp; Plans</span>
+                <ArrowRight className="w-4 h-4" />
+              </a>
             </div>
           </div>
 
-          {/* Right Business Overview Card */}
+          {/* Right Delivery Credentials Overview */}
           <div className="lg:col-span-5 animate-fade-up">
             <div className="rounded-2xl bg-[#101624] border border-white/12 p-6 shadow-2xl space-y-5">
               <div className="flex items-center justify-between border-b border-white/10 pb-3.5">
@@ -290,9 +298,9 @@ export const MainWebsite: FC = () => {
                 <div className="p-3 rounded-xl bg-[#0B101B] border border-white/8 flex items-start space-x-3">
                   <Layers className="w-4 h-4 text-sky-400 mt-0.5 shrink-0" />
                   <div>
-                    <div className="font-bold text-white">Transparent Scope on Page One</div>
+                    <div className="font-bold text-white">Clear Deliverables &amp; Timelines</div>
                     <p className="text-zinc-400 mt-0.5">
-                      Every service tier and pricing range is laid out clearly upfront so visitors evaluate options effortlessly.
+                      Every tier clearly states target audience, build duration, revision count, and domain/hosting ownership.
                     </p>
                   </div>
                 </div>
@@ -302,7 +310,7 @@ export const MainWebsite: FC = () => {
                   <div>
                     <div className="font-bold text-white">Search &amp; AI Discovery Ready</div>
                     <p className="text-zinc-400 mt-0.5">
-                      Structured metadata and clean schema help customers discover your brand on Google Search and AI search tools.
+                      Structured metadata and clean Schema.org markup built for Google Search rankings and AI search engines.
                     </p>
                   </div>
                 </div>
@@ -310,9 +318,9 @@ export const MainWebsite: FC = () => {
                 <div className="p-3 rounded-xl bg-[#0B101B] border border-white/8 flex items-start space-x-3">
                   <ShieldCheck className="w-4 h-4 text-amber-400 mt-0.5 shrink-0" />
                   <div>
-                    <div className="font-bold text-white">End-to-End Inquiry Tracking</div>
+                    <div className="font-bold text-white">100% Client Ownership &amp; Tracking</div>
                     <p className="text-zinc-400 mt-0.5">
-                      Every WhatsApp message, email inquiry, and support request is recorded automatically for fast team follow-up.
+                      Full domain &amp; codebase ownership with automated WhatsApp/email logging until every inquiry is resolved.
                     </p>
                   </div>
                 </div>
@@ -325,7 +333,40 @@ export const MainWebsite: FC = () => {
       {/* FRONT SPONSORED AD SLOT */}
       <PredatorAdSlot placement="front" />
 
-      {/* SECTION 2: ALL SERVICES & PLANS OPEN BY DEFAULT */}
+      {/* SECTION 2: ABOUT COMPANY & CREDIBILITY BAR */}
+      <section id="about" className="border-b border-white/8 bg-[#0C111D] py-10 sm:py-12">
+        <div className="reveal-section max-w-6xl mx-auto px-4 sm:px-6 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+          <div className="lg:col-span-7 space-y-2.5">
+            <div className="inline-flex items-center space-x-1.5 text-[11px] font-bold uppercase tracking-widest text-emerald-400">
+              <Briefcase className="w-3.5 h-3.5" />
+              <span>About Predator Digital Systems</span>
+            </div>
+            <h2 className="text-xl sm:text-2xl font-black text-white">
+              Dedicated Web Engineering, Growth Marketing &amp; Automation Team
+            </h2>
+            <p className="text-xs sm:text-sm text-zinc-300 leading-relaxed">
+              We partner with local service businesses, clinics, D2C storefronts, and B2B founders to replace slow websites and manual lead tracking with fast production code, rank-ready local maps, and reliable WhatsApp + Gmail follow-up systems.
+            </p>
+          </div>
+
+          <div className="lg:col-span-5 grid grid-cols-3 gap-3 text-center">
+            <div className="p-4 rounded-xl bg-[#101624] border border-white/10">
+              <div className="text-lg sm:text-xl font-black text-white">4-Stage</div>
+              <div className="text-[11px] text-zinc-400 mt-0.5">Structured Delivery</div>
+            </div>
+            <div className="p-4 rounded-xl bg-[#101624] border border-white/10">
+              <div className="text-lg sm:text-xl font-black text-emerald-400">100%</div>
+              <div className="text-[11px] text-zinc-400 mt-0.5">Client Domain Ownership</div>
+            </div>
+            <div className="p-4 rounded-xl bg-[#101624] border border-white/10">
+              <div className="text-lg sm:text-xl font-black text-sky-400">Direct</div>
+              <div className="text-[11px] text-zinc-400 mt-0.5">WhatsApp &amp; Gmail Flow</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* SECTION 3: ALL 4 SERVICES & DETAILED PLANS OPEN BY DEFAULT */}
       <section id="services" className="max-w-6xl mx-auto px-4 sm:px-6 py-12 sm:py-16 space-y-10">
         <div className="reveal-section flex flex-col md:flex-row md:items-end justify-between gap-3">
           <div>
@@ -333,15 +374,15 @@ export const MainWebsite: FC = () => {
               Complete Service Catalog
             </p>
             <h2 className="text-2xl sm:text-3xl font-black tracking-tight text-white mt-1">
-              Services, Plans &amp; Transparent Pricing
+              Services, Scope &amp; Clear Package Comparison
             </h2>
           </div>
           <p className="text-xs text-zinc-400 max-w-sm">
-            Every tier is displayed below — click any plan card to attach it to your WhatsApp or Email inquiry.
+            Compare timelines, revisions, hosting ownership, and deliverables upfront. Click any plan to attach it to your inquiry.
           </p>
         </div>
 
-        {/* 01 · WEBSITE DEVELOPMENT (OPEN BY DEFAULT) */}
+        {/* 01 · WEBSITE DEVELOPMENT */}
         <div
           id="service-web-dev"
           className="reveal-section rounded-2xl bg-[#101624] border border-white/12 p-5 sm:p-7 space-y-5 shadow-xl"
@@ -357,7 +398,7 @@ export const MainWebsite: FC = () => {
                   Website Development — Basic, Standard &amp; Advanced
                 </h3>
                 <p className="text-xs text-zinc-400 mt-0.5">
-                  Every plan includes Simple SEO and Custom Domain setup. Final quote shared directly upon inquiry.
+                  All plans include Simple SEO + Custom Domain DNS setup. Final build quote confirmed after scope call.
                 </p>
               </div>
             </div>
@@ -390,7 +431,7 @@ export const MainWebsite: FC = () => {
                         </p>
                       </div>
                       <span
-                        className={`text-[10px] font-mono px-2 py-0.5 rounded ${
+                        className={`text-[10px] font-mono px-2 py-0.5 rounded shrink-0 ${
                           isPicked ? 'bg-black text-white' : 'bg-white/10 text-zinc-300'
                         }`}
                       >
@@ -405,6 +446,31 @@ export const MainWebsite: FC = () => {
                     >
                       {plan.summary}
                     </p>
+
+                    {/* Structured Buyer Clarity Matrix */}
+                    <div
+                      className={`p-3 rounded-lg border text-[11px] space-y-1.5 ${
+                        isPicked
+                          ? 'bg-zinc-100 border-zinc-300 text-zinc-800'
+                          : 'bg-[#101624] border-white/8 text-zinc-300'
+                      }`}
+                    >
+                      <div>
+                        <strong>Best For:</strong> {plan.bestFor}
+                      </div>
+                      <div>
+                        <strong>Timeline:</strong> {plan.deliveryDays}
+                      </div>
+                      <div>
+                        <strong>Revisions:</strong> {plan.revisions}
+                      </div>
+                      <div>
+                        <strong>Domain/Hosting:</strong> {plan.hostingDomain}
+                      </div>
+                      <div>
+                        <strong>Billing:</strong> {plan.billingType}
+                      </div>
+                    </div>
 
                     <ul className="space-y-1.5 pt-1">
                       {plan.deliverables.map((feat) => (
@@ -434,7 +500,7 @@ export const MainWebsite: FC = () => {
           </div>
         </div>
 
-        {/* 02 · PERFORMANCE MARKETING (OPEN BY DEFAULT) */}
+        {/* 02 · PERFORMANCE MARKETING */}
         <div
           id="service-performance-marketing"
           className="reveal-section rounded-2xl bg-[#101624] border border-white/12 p-5 sm:p-7 space-y-5 shadow-xl"
@@ -445,12 +511,14 @@ export const MainWebsite: FC = () => {
                 <TrendingUp className="w-5 h-5 text-emerald-400" />
               </div>
               <div>
-                <div className="text-[11px] font-mono text-emerald-400">02 · PERFORMANCE MARKETING</div>
+                <div className="text-[11px] font-mono text-emerald-400">
+                  02 · PERFORMANCE MARKETING
+                </div>
                 <h3 className="text-lg sm:text-xl font-black text-white">
                   Meta &amp; Google Ads — 10-Day, 20-Day &amp; 1-Month Sprints
                 </h3>
                 <p className="text-xs text-zinc-400 mt-0.5">
-                  Targeted lead acquisition campaigns tracked to real customer calls and messages. Pricing provided after goal check.
+                  Targeted lead generation sprints tracked directly to WhatsApp &amp; Email inquiries. No long-term lock-in.
                 </p>
               </div>
             </div>
@@ -483,7 +551,7 @@ export const MainWebsite: FC = () => {
                         </p>
                       </div>
                       <span
-                        className={`text-[10px] font-mono px-2 py-0.5 rounded ${
+                        className={`text-[10px] font-mono px-2 py-0.5 rounded shrink-0 ${
                           isPicked ? 'bg-black text-white' : 'bg-white/10 text-zinc-300'
                         }`}
                       >
@@ -498,6 +566,30 @@ export const MainWebsite: FC = () => {
                     >
                       {plan.summary}
                     </p>
+
+                    <div
+                      className={`p-3 rounded-lg border text-[11px] space-y-1.5 ${
+                        isPicked
+                          ? 'bg-zinc-100 border-zinc-300 text-zinc-800'
+                          : 'bg-[#101624] border-white/8 text-zinc-300'
+                      }`}
+                    >
+                      <div>
+                        <strong>Best For:</strong> {plan.bestFor}
+                      </div>
+                      <div>
+                        <strong>Cycle:</strong> {plan.deliveryDays}
+                      </div>
+                      <div>
+                        <strong>Optimization:</strong> {plan.revisions}
+                      </div>
+                      <div>
+                        <strong>Tracking:</strong> {plan.hostingDomain}
+                      </div>
+                      <div>
+                        <strong>Billing:</strong> {plan.billingType}
+                      </div>
+                    </div>
 
                     <ul className="space-y-1.5 pt-1">
                       {plan.deliverables.map((feat) => (
@@ -527,7 +619,7 @@ export const MainWebsite: FC = () => {
           </div>
         </div>
 
-        {/* 03 · GOOGLE MAP SEO & BUSINESS PROFILE MANAGEMENT (OPEN BY DEFAULT) */}
+        {/* 03 · GOOGLE MAP SEO & BUSINESS PROFILE MANAGEMENT */}
         <div
           id="service-google-map-seo"
           className="reveal-section rounded-2xl bg-[#101624] border border-amber-400/35 p-5 sm:p-7 space-y-5 shadow-xl"
@@ -543,7 +635,7 @@ export const MainWebsite: FC = () => {
                     03 · GOOGLE MAP SEO
                   </span>
                   <span className="px-2 py-0.5 rounded bg-amber-400 text-zinc-950 font-black text-[10px]">
-                    Rank It Included
+                    Rank It · 3–5 Days
                   </span>
                 </div>
                 <h3 className="text-lg sm:text-xl font-black text-white mt-0.5">
@@ -559,21 +651,21 @@ export const MainWebsite: FC = () => {
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
             <div className="p-4 rounded-xl bg-[#0B101B] border border-white/10 space-y-1.5">
-              <div className="font-bold text-white">Profile Optimization</div>
+              <div className="font-bold text-white">Who It Is For</div>
               <p className="text-zinc-400">
-                Accurate business categories, service descriptions, and location consistency signals.
+                Local shops, offices &amp; clinics wanting higher Google Map visibility in 3–5 days.
               </p>
             </div>
             <div className="p-4 rounded-xl bg-[#0B101B] border border-white/10 space-y-1.5">
               <div className="font-bold text-amber-300">&ldquo;Rank It&rdquo; Map Placement</div>
               <p className="text-zinc-400">
-                Local search visibility setup helping customers nearby call or message you first.
+                Business Profile setup, category alignment, geo-keyword tuning &amp; 1 revision pass.
               </p>
             </div>
             <div className="p-4 rounded-xl bg-[#0B101B] border border-white/10 space-y-1.5">
-              <div className="font-bold text-emerald-400">Flat 1,000 Setup</div>
+              <div className="font-bold text-emerald-400">100% One-Time Billing</div>
               <p className="text-zinc-400">
-                Clean one-time setup charge for getting Google Maps ranking configured cleanly.
+                Flat 1,000 setup fee with zero recurring subscription lock-in.
               </p>
             </div>
           </div>
@@ -606,7 +698,7 @@ export const MainWebsite: FC = () => {
           </div>
         </div>
 
-        {/* 04 · EMAIL, WHATSAPP & CUSTOM TOOL AUTOMATION (OPEN BY DEFAULT) */}
+        {/* 04 · EMAIL, WHATSAPP & WORKFLOW AUTOMATION */}
         <div
           id="service-automation"
           className="reveal-section rounded-2xl bg-[#101624] border border-white/12 p-5 sm:p-7 space-y-5 shadow-xl"
@@ -624,7 +716,7 @@ export const MainWebsite: FC = () => {
                   Automated Communication, Direct Email Routing &amp; Custom Tools
                 </h3>
                 <p className="text-xs text-zinc-400 mt-0.5">
-                  Choose individual automation modules with clear baseline pricing ranges below.
+                  One-time automation build fees with timeline and deliverables stated clearly on every module.
                 </p>
               </div>
             </div>
@@ -660,7 +752,7 @@ export const MainWebsite: FC = () => {
             ))}
           </div>
 
-          {/* Inline Requirement Selection Bar */}
+          {/* Requirement Selection Bar */}
           <div className="rounded-xl bg-[#0B101B] border border-white/10 p-4 space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <span className="text-xs font-bold text-white">
@@ -695,255 +787,360 @@ export const MainWebsite: FC = () => {
         </div>
       </section>
 
-      {/* SECTION 3: HOW OUR AUTOMATION SYSTEMS WORK */}
+      {/* SECTION 4: HOW WE WORK (4-STEP DELIVERY) & AUTOMATION ARCHITECTURE */}
       <section
-        id="automation-architecture"
+        id="process"
         className="border-y border-white/8 bg-[#0D121F] py-12 sm:py-16"
       >
-        <div className="reveal-section max-w-6xl mx-auto px-4 sm:px-6 space-y-8">
-          <div className="max-w-3xl space-y-2">
+        <div className="reveal-section max-w-6xl mx-auto px-4 sm:px-6 space-y-10">
+          <div className="space-y-2 max-w-3xl">
             <p className="text-[11px] font-bold uppercase tracking-widest text-sky-400">
-              How Our Automation Systems Work
+              How We Work
             </p>
             <h2 className="text-2xl sm:text-3xl font-black text-white">
-              Gmail, Direct Email Routing &amp; Any Business Tool Connected
+              From First Requirement to Live Production Launch
             </h2>
-            <p className="text-xs sm:text-sm text-zinc-400">
-              A closer look at how inquiries flow automatically across Gmail, WhatsApp, Google Sheets, and your internal operations tools.
-            </p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-            {AUTOMATION_ARCHITECTURE_PILLARS.map((pillar) => {
-              const selected = archTabId === pillar.id;
-              return (
-                <button
-                  key={pillar.id}
-                  type="button"
-                  onClick={() => setArchTabId(pillar.id)}
-                  className={`text-left p-4 rounded-xl border transition-all cursor-pointer ${
-                    selected
-                      ? 'bg-white text-black border-white shadow-lg'
-                      : 'bg-[#101624] text-zinc-300 border-white/10 hover:border-white/25'
-                  }`}
-                >
-                  <div
-                    className={`text-[10px] font-mono font-bold ${
-                      selected ? 'text-zinc-600' : 'text-emerald-400'
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            {DELIVERY_PROCESS_STEPS.map((st) => (
+              <div
+                key={st.step}
+                className="p-5 rounded-2xl bg-[#101624] border border-white/10 space-y-2.5"
+              >
+                <span className="inline-block font-mono text-xs font-black px-2.5 py-1 rounded bg-emerald-500/15 text-emerald-300">
+                  Step {st.step}
+                </span>
+                <h3 className="text-sm font-black text-white">{st.title}</h3>
+                <p className="text-xs text-zinc-400 leading-relaxed">{st.detail}</p>
+              </div>
+            ))}
+          </div>
+
+          {/* Interactive Technical Automation Pillars */}
+          <div id="automation-architecture" className="space-y-5 pt-4 border-t border-white/8">
+            <h3 className="text-lg sm:text-xl font-black text-white">
+              How Gmail, Direct Email Routing &amp; Any Business Tool Connect
+            </h3>
+
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+              {AUTOMATION_ARCHITECTURE_PILLARS.map((pillar) => {
+                const selected = archTabId === pillar.id;
+                return (
+                  <button
+                    key={pillar.id}
+                    type="button"
+                    onClick={() => setArchTabId(pillar.id)}
+                    className={`text-left p-4 rounded-xl border transition-all cursor-pointer ${
+                      selected
+                        ? 'bg-white text-black border-white shadow-lg'
+                        : 'bg-[#101624] text-zinc-300 border-white/10 hover:border-white/25'
                     }`}
                   >
-                    {pillar.label}
+                    <div
+                      className={`text-[10px] font-mono font-bold ${
+                        selected ? 'text-zinc-600' : 'text-emerald-400'
+                      }`}
+                    >
+                      {pillar.label}
+                    </div>
+                    <div className="text-sm font-black mt-1">{pillar.title}</div>
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className="rounded-2xl bg-[#101624] border border-white/12 p-6 space-y-4">
+              <div className="flex items-start space-x-3">
+                <div className="w-10 h-10 rounded-xl bg-sky-500/15 border border-sky-400/30 flex items-center justify-center shrink-0">
+                  <Cpu className="w-5 h-5 text-sky-400" />
+                </div>
+                <div>
+                  <h4 className="text-base sm:text-lg font-black text-white">{activeArch.title}</h4>
+                  <p className="text-xs sm:text-sm text-zinc-300 mt-1 leading-relaxed">
+                    {activeArch.summary}
+                  </p>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-1">
+                {activeArch.steps.map((step, index) => (
+                  <div
+                    key={step}
+                    className="p-4 rounded-xl bg-[#0B101B] border border-white/10 space-y-2"
+                  >
+                    <span className="inline-flex items-center justify-center w-6 h-6 rounded-full bg-emerald-500/15 text-emerald-300 font-mono font-bold text-xs">
+                      {index + 1}
+                    </span>
+                    <p className="text-xs text-zinc-300 leading-relaxed">{step}</p>
                   </div>
-                  <div className="text-sm font-black mt-1">{pillar.title}</div>
-                </button>
+                ))}
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* SECTION 5: SELECTED WORK & CASE IMPLEMENTATIONS */}
+      <section id="work" className="max-w-6xl mx-auto px-4 sm:px-6 py-12 sm:py-16 space-y-6">
+        <div className="reveal-section space-y-2 max-w-2xl">
+          <p className="text-[11px] font-bold uppercase tracking-widest text-emerald-400 inline-flex items-center space-x-1.5">
+            <Award className="w-3.5 h-3.5" />
+            <span>Implementation Architectures &amp; Outcomes</span>
+          </p>
+          <h2 className="text-2xl sm:text-3xl font-black text-white">
+            How Businesses Deploy Predator Systems
+          </h2>
+        </div>
+
+        <div className="reveal-section grid grid-cols-1 md:grid-cols-3 gap-5">
+          {SAMPLE_CASE_STUDIES.map((cs) => (
+            <article
+              key={cs.clientType}
+              className="rounded-2xl bg-[#101624] border border-white/12 p-5 space-y-3 flex flex-col justify-between"
+            >
+              <div className="space-y-2.5">
+                <span className="inline-block px-2.5 py-0.5 rounded bg-emerald-500/12 border border-emerald-400/25 text-[10px] font-bold text-emerald-300">
+                  {cs.tag}
+                </span>
+                <h3 className="text-base font-black text-white">{cs.clientType}</h3>
+                <div className="text-xs text-zinc-400">
+                  <strong className="text-zinc-200">Challenge:</strong> {cs.challenge}
+                </div>
+                <div className="text-xs text-zinc-400">
+                  <strong className="text-zinc-200">Built:</strong> {cs.solutionDelivered}
+                </div>
+              </div>
+
+              <div className="pt-3 border-t border-white/8 text-xs font-semibold text-emerald-300">
+                Outcome: {cs.outcome}
+              </div>
+            </article>
+          ))}
+        </div>
+      </section>
+
+      {/* SECTION 6: CLIENT REVIEWS & NEUTRAL HONEST FEEDBACK FORM */}
+      <section id="reviews" className="border-t border-white/8 bg-[#0C111D] py-12 sm:py-16">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 space-y-8">
+          <div className="reveal-section flex flex-col md:flex-row md:items-end justify-between gap-4">
+            <div>
+              <p className="text-[11px] font-bold uppercase tracking-widest text-emerald-400">
+                Client Reviews &amp; Honest Feedback
+              </p>
+              <h2 className="text-2xl sm:text-3xl font-black text-white mt-1">
+                Verified Client Experiences
+              </h2>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-3 text-xs">
+              <div className="px-3.5 py-2 rounded-xl bg-[#101624] border border-white/12">
+                <span className="text-zinc-400">Rating: </span>
+                <span className="font-black text-white">{reviewAnalytics.averageRating}/5</span>
+              </div>
+              <div className="px-3.5 py-2 rounded-xl bg-[#101624] border border-white/12">
+                <span className="text-zinc-400">Recommend Rate: </span>
+                <span className="font-black text-emerald-400">
+                  {reviewAnalytics.recommendPercentage}%
+                </span>
+              </div>
+            </div>
+          </div>
+
+          {/* Continuous Marquee Reviews — never stops on click or hover */}
+          <div className="overflow-hidden -mx-4 px-4 select-none">
+            <div className="animate-marquee-reviews gap-4">
+              {[...reviews, ...reviews].map((rev, idx) => (
+                <article
+                  key={`${rev.id}-${idx}`}
+                  className="w-80 shrink-0 rounded-2xl bg-[#101624] border border-white/10 p-5 space-y-3"
+                >
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center space-x-0.5 text-amber-400">
+                      {Array.from({ length: rev.rating }).map((_, s) => (
+                        <Star key={s} className="w-3.5 h-3.5 fill-amber-400" />
+                      ))}
+                    </div>
+                    <span className="text-[10px] font-mono text-zinc-500">{rev.serviceTag}</span>
+                  </div>
+                  <p className="text-xs text-zinc-200 leading-relaxed line-clamp-3">
+                    &ldquo;{rev.message}&rdquo;
+                  </p>
+                  <div className="text-xs font-bold text-white">
+                    {rev.name}{' '}
+                    <span className="font-normal text-zinc-500">· {rev.role}</span>
+                  </div>
+                </article>
+              ))}
+            </div>
+          </div>
+
+          {/* Neutral Unbiased 2-3 Line Feedback Form */}
+          <form
+            onSubmit={handleFeedbackSubmit}
+            className="reveal-section rounded-2xl bg-[#101624] border border-white/14 p-6 space-y-4 shadow-xl"
+          >
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div>
+                <h3 className="text-base sm:text-lg font-black text-white">
+                  Share Honest Feedback — Receive a 1–2% Loyalty Credit
+                </h3>
+                <p className="text-xs text-zinc-400">
+                  Positive or constructive feedback counts equally regardless of rating. Enter your full name and 2–3 genuine lines so our team can improve quality and apply your credit.
+                </p>
+              </div>
+              <div className="flex items-center space-x-1">
+                {[1, 2, 3, 4, 5].map((num) => (
+                  <button
+                    key={num}
+                    type="button"
+                    onClick={() => setFbRating(num)}
+                    aria-label={`Rate ${num} stars`}
+                    className="p-1.5 rounded-lg hover:bg-white/10 transition-transform hover:scale-110 cursor-pointer"
+                  >
+                    <Star
+                      className={`w-5 h-5 ${
+                        num <= fbRating
+                          ? 'text-amber-400 fill-amber-400'
+                          : 'text-zinc-600'
+                      }`}
+                    />
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <input
+                type="text"
+                required
+                value={fbName}
+                onChange={(e) => setFbName(e.target.value)}
+                placeholder="Your Full Name (Required) *"
+                className="px-3 py-2.5 rounded-xl bg-[#0B101B] border border-white/15 text-xs text-white placeholder-zinc-400 focus:outline-none focus:border-emerald-400"
+              />
+              <input
+                type="text"
+                value={fbRole}
+                onChange={(e) => setFbRole(e.target.value)}
+                placeholder="Business / Role (optional)"
+                className="px-3 py-2.5 rounded-xl bg-[#0B101B] border border-white/12 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-white"
+              />
+              <input
+                type="email"
+                value={fbEmail}
+                onChange={(e) => setFbEmail(e.target.value)}
+                placeholder="Email (optional, for credit note)"
+                className="px-3 py-2.5 rounded-xl bg-[#0B101B] border border-white/12 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-white"
+              />
+            </div>
+
+            <div className="space-y-1.5">
+              <textarea
+                rows={3}
+                required
+                value={fbMessage}
+                onChange={(e) => setFbMessage(e.target.value)}
+                placeholder="Write 2–3 genuine sentences sharing what worked well or what we can improve (minimum 18 words required)..."
+                className="w-full px-3 py-2.5 rounded-xl bg-[#0B101B] border border-white/15 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-emerald-400 resize-none"
+              />
+              <div className="text-[11px]">
+                <span
+                  className={
+                    feedbackCheck.ok ? 'text-emerald-400 font-semibold' : 'text-zinc-400'
+                  }
+                >
+                  {feedbackCheck.ok
+                    ? '✓ Meaningful feedback verified — eligible to submit & receive the 1–2% credit.'
+                    : `Progress: ${liveWordCount}/18 meaningful words (2–3 clear lines required)`}
+                </span>
+              </div>
+            </div>
+
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <label className="inline-flex items-center space-x-2 text-xs text-zinc-300 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={fbRecommend}
+                  onChange={(e) => setFbRecommend(e.target.checked)}
+                  className="accent-emerald-500"
+                />
+                <span>I would recommend {brandName}</span>
+              </label>
+
+              <button
+                type="submit"
+                className="px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-black text-xs cursor-pointer transition-transform hover:scale-[1.02]"
+              >
+                Verify &amp; Submit Feedback
+              </button>
+            </div>
+
+            {fbError && (
+              <div className="p-3 rounded-xl bg-rose-500/15 border border-rose-500/35 text-xs text-rose-300 flex items-start space-x-2">
+                <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
+                <span>{fbError}</span>
+              </div>
+            )}
+
+            {fbSubmitted && (
+              <p className="text-xs text-emerald-300 inline-flex items-center space-x-1.5 animate-feedback-rise">
+                <CheckCircle2 className="w-4 h-4" />
+                <span>
+                  Thank you! Your review is live and your 2% loyalty credit is saved automatically.
+                </span>
+              </p>
+            )}
+          </form>
+        </div>
+      </section>
+
+      {/* SECTION 7: FREQUENTLY ASKED QUESTIONS */}
+      <section id="faq" className="border-t border-white/8 bg-[#090D16] py-12 sm:py-16">
+        <div className="reveal-section max-w-4xl mx-auto px-4 sm:px-6 space-y-6">
+          <div className="space-y-1.5">
+            <div className="inline-flex items-center space-x-1.5 text-[11px] font-bold uppercase tracking-widest text-sky-400">
+              <HelpCircle className="w-3.5 h-3.5" />
+              <span>Frequently Asked Questions</span>
+            </div>
+            <h2 className="text-2xl sm:text-3xl font-black text-white">
+              Timelines, Ownership &amp; Support Details
+            </h2>
+          </div>
+
+          <div className="space-y-3">
+            {CLIENT_FAQS.map((item, idx) => {
+              const isOpen = openFaqIdx === idx;
+              return (
+                <div
+                  key={item.q}
+                  className="rounded-xl bg-[#101624] border border-white/12 overflow-hidden"
+                >
+                  <button
+                    type="button"
+                    onClick={() => setOpenFaqIdx(isOpen ? null : idx)}
+                    className="w-full px-5 py-4 text-left flex items-center justify-between gap-3 text-xs sm:text-sm font-extrabold text-white cursor-pointer hover:bg-white/[0.02]"
+                  >
+                    <span>{item.q}</span>
+                    {isOpen ? (
+                      <ChevronUp className="w-4 h-4 text-emerald-400 shrink-0" />
+                    ) : (
+                      <ChevronDown className="w-4 h-4 text-zinc-400 shrink-0" />
+                    )}
+                  </button>
+                  {isOpen && (
+                    <div className="px-5 pb-4 text-xs sm:text-sm text-zinc-300 leading-relaxed">
+                      {item.a}
+                    </div>
+                  )}
+                </div>
               );
             })}
           </div>
-
-          <div className="rounded-2xl bg-[#101624] border border-white/12 p-6 sm:p-8 space-y-5 animate-fade-up">
-            <div className="flex items-start space-x-3">
-              <div className="w-10 h-10 rounded-xl bg-sky-500/15 border border-sky-400/30 flex items-center justify-center shrink-0">
-                <Cpu className="w-5 h-5 text-sky-400" />
-              </div>
-              <div>
-                <h3 className="text-lg font-black text-white">{activeArch.title}</h3>
-                <p className="text-xs sm:text-sm text-zinc-300 mt-1 leading-relaxed">
-                  {activeArch.summary}
-                </p>
-              </div>
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2">
-              {activeArch.steps.map((step, index) => (
-                <div
-                  key={step}
-                  className="p-4 rounded-xl bg-[#0B101B] border border-white/10 space-y-2"
-                >
-                  <span className="inline-flex items-center justify-center w-6 h-6 rounded-full bg-emerald-500/15 text-emerald-300 font-mono font-bold text-xs">
-                    {index + 1}
-                  </span>
-                  <p className="text-xs text-zinc-300 leading-relaxed">{step}</p>
-                </div>
-              ))}
-            </div>
-          </div>
         </div>
       </section>
 
-      {/* SECTION 4: CONTINUOUS NON-STOPPING REVIEWS + MEANINGFUL 2-3 LINE FEEDBACK */}
-      <section id="reviews" className="max-w-6xl mx-auto px-4 sm:px-6 py-12 sm:py-16 space-y-8">
-        <div className="reveal-section flex flex-col md:flex-row md:items-end justify-between gap-4">
-          <div>
-            <p className="text-[11px] font-bold uppercase tracking-widest text-emerald-400">
-              Client Stories &amp; Reviews
-            </p>
-            <h2 className="text-2xl sm:text-3xl font-black text-white mt-1">
-              Real Feedback From Businesses We Work With
-            </h2>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-3 text-xs">
-            <div className="px-3.5 py-2 rounded-xl bg-[#101624] border border-white/12">
-              <span className="text-zinc-400">Rating: </span>
-              <span className="font-black text-white">{reviewAnalytics.averageRating}/5</span>
-            </div>
-            <div className="px-3.5 py-2 rounded-xl bg-[#101624] border border-white/12">
-              <span className="text-zinc-400">Recommend Rate: </span>
-              <span className="font-black text-emerald-400">
-                {reviewAnalytics.recommendPercentage}%
-              </span>
-            </div>
-          </div>
-        </div>
-
-        {/* Continuous Marquee Reviews — never pauses on click or hover */}
-        <div className="overflow-hidden -mx-4 px-4 select-none">
-          <div className="animate-marquee-reviews gap-4">
-            {[...reviews, ...reviews].map((rev, idx) => (
-              <article
-                key={`${rev.id}-${idx}`}
-                className="w-80 shrink-0 rounded-2xl bg-[#101624] border border-white/10 p-5 space-y-3"
-              >
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center space-x-0.5 text-amber-400">
-                    {Array.from({ length: rev.rating }).map((_, s) => (
-                      <Star key={s} className="w-3.5 h-3.5 fill-amber-400" />
-                    ))}
-                  </div>
-                  <span className="text-[10px] font-mono text-zinc-500">{rev.serviceTag}</span>
-                </div>
-                <p className="text-xs text-zinc-200 leading-relaxed line-clamp-3">
-                  &ldquo;{rev.message}&rdquo;
-                </p>
-                <div className="text-xs font-bold text-white">
-                  {rev.name}{' '}
-                  <span className="font-normal text-zinc-500">· {rev.role}</span>
-                </div>
-              </article>
-            ))}
-          </div>
-        </div>
-
-        {/* Genuine 2-3 Line Feedback Form with Permanent Name & AI/Quality Check */}
-        <form
-          onSubmit={handleFeedbackSubmit}
-          className="reveal-section rounded-2xl bg-[#101624] border border-white/14 p-6 space-y-4 shadow-xl"
-        >
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-            <div>
-              <h3 className="text-base sm:text-lg font-black text-white">
-                Give feedback, and you&apos;ll receive a 1–2% offer.
-              </h3>
-              <p className="text-xs text-zinc-400">
-                Enter your name and share 2–3 meaningful lines about your requirements or experience to submit and claim your 1–2% offer.
-              </p>
-            </div>
-            <div className="flex items-center space-x-1">
-              {[1, 2, 3, 4, 5].map((num) => (
-                <button
-                  key={num}
-                  type="button"
-                  onClick={() => setFbRating(num)}
-                  aria-label={`Rate ${num} stars`}
-                  className="p-1.5 rounded-lg hover:bg-white/10 transition-transform hover:scale-110 cursor-pointer"
-                >
-                  <Star
-                    className={`w-5 h-5 ${
-                      num <= fbRating
-                        ? 'text-amber-400 fill-amber-400'
-                        : 'text-zinc-600'
-                    }`}
-                  />
-                </button>
-              ))}
-            </div>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <input
-              type="text"
-              required
-              value={fbName}
-              onChange={(e) => setFbName(e.target.value)}
-              placeholder="Your Full Name (Required) *"
-              className="px-3 py-2.5 rounded-xl bg-[#0B101B] border border-white/15 text-xs text-white placeholder-zinc-400 focus:outline-none focus:border-emerald-400"
-            />
-            <input
-              type="text"
-              value={fbRole}
-              onChange={(e) => setFbRole(e.target.value)}
-              placeholder="Business / Role (optional)"
-              className="px-3 py-2.5 rounded-xl bg-[#0B101B] border border-white/12 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-white"
-            />
-            <input
-              type="email"
-              value={fbEmail}
-              onChange={(e) => setFbEmail(e.target.value)}
-              placeholder="Email (optional, for credit note)"
-              className="px-3 py-2.5 rounded-xl bg-[#0B101B] border border-white/12 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-white"
-            />
-          </div>
-
-          <div className="space-y-1.5">
-            <textarea
-              rows={3}
-              required
-              value={fbMessage}
-              onChange={(e) => setFbMessage(e.target.value)}
-              placeholder="Write 2–3 genuine sentences describing your experience or what your business needs (minimum 18 words required to claim the 1–2% offer)..."
-              className="w-full px-3 py-2.5 rounded-xl bg-[#0B101B] border border-white/15 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-emerald-400 resize-none"
-            />
-            <div className="flex items-center justify-between text-[11px]">
-              <span
-                className={
-                  feedbackCheck.ok ? 'text-emerald-400 font-semibold' : 'text-zinc-400'
-                }
-              >
-                {feedbackCheck.ok
-                  ? '✓ Meaningful feedback verified — eligible to submit & claim 1–2% offer.'
-                  : `Progress: ${liveWordCount}/18 meaningful words (2–3 clear lines required to claim offer)`}
-              </span>
-            </div>
-          </div>
-
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <label className="inline-flex items-center space-x-2 text-xs text-zinc-300 cursor-pointer">
-              <input
-                type="checkbox"
-                checked={fbRecommend}
-                onChange={(e) => setFbRecommend(e.target.checked)}
-                className="accent-emerald-500"
-              />
-              <span>I would recommend {brandName}</span>
-            </label>
-
-            <button
-              type="submit"
-              className="px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-black text-xs cursor-pointer transition-transform hover:scale-[1.02]"
-            >
-              Verify &amp; Submit Feedback
-            </button>
-          </div>
-
-          {fbError && (
-            <div className="p-3 rounded-xl bg-rose-500/15 border border-rose-500/35 text-xs text-rose-300 flex items-start space-x-2">
-              <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
-              <span>{fbError}</span>
-            </div>
-          )}
-
-          {fbSubmitted && (
-            <p className="text-xs text-emerald-300 inline-flex items-center space-x-1.5 animate-feedback-rise">
-              <CheckCircle2 className="w-4 h-4" />
-              <span>
-                Thank you! Genuine feedback verified, added to live reviews, and your 2% offer credit is saved automatically.
-              </span>
-            </p>
-          )}
-        </form>
-      </section>
-
-      {/* SECTION 5: DIRECT WHATSAPP & INSTANT EMAIL CONTACT */}
+      {/* SECTION 8: DIRECT WHATSAPP & INSTANT EMAIL CONTACT */}
       <section id="contact" className="border-t border-white/8 bg-[#0D121F] py-12 sm:py-16">
         <div className="reveal-section max-w-6xl mx-auto px-4 sm:px-6 space-y-6">
           <div className="max-w-2xl">
@@ -954,12 +1151,12 @@ export const MainWebsite: FC = () => {
               Message Us on WhatsApp or Email
             </h2>
             <p className="text-xs sm:text-sm text-zinc-400 mt-1">
-              Every WhatsApp tap or Email submission opens your preferred app cleanly and automatically logs your inquiry to our team dashboard.
+              Every WhatsApp tap or Email submission opens your preferred app cleanly and logs your inquiry to our support desk.
             </p>
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-            {/* WHATSAPP ONLY CARD — Routes straight to WhatsApp Desktop/App + Logs Admin */}
+            {/* WHATSAPP ONLY CARD */}
             <div className="lg:col-span-5 rounded-2xl bg-[#101624] border border-emerald-500/35 p-6 space-y-4">
               <div className="flex items-center space-x-3">
                 <div className="w-10 h-10 rounded-xl bg-emerald-500 text-zinc-950 flex items-center justify-center">
@@ -968,7 +1165,7 @@ export const MainWebsite: FC = () => {
                 <div>
                   <h3 className="text-base font-black text-white">Send via WhatsApp</h3>
                   <p className="text-xs text-emerald-400">
-                    Opens directly in WhatsApp App &amp; saves automatically to CRM
+                    Opens WhatsApp App directly &amp; saves automatically
                   </p>
                 </div>
               </div>

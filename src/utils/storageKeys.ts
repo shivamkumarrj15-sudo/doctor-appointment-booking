@@ -14,6 +14,7 @@ export const STORAGE_KEYS = {
   knownVisitor: 'predator_known_visitor_v4',
   adPopupShown: 'predator_ad_popup_shown_v4',
   adminAuth: 'predator_admin_session_v4',
+  teamAuth: 'predator_team_session_v4',
   adminSessionGeminiKey: 'predator_admin_gemini_key_session',
 };
 

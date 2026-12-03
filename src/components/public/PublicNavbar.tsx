@@ -22,11 +22,13 @@ export const PublicNavbar: FC = () => {
       : buildSubdomainLink('main', 'index.html', primaryDomain);
 
   return (
-    <header className="sticky top-0 z-40 bg-[#0A0E17]/92 backdrop-blur-xl border-b border-white/8">
+    <header className="sticky top-0 z-40 bg-[#090D16]/94 backdrop-blur-xl border-b border-white/8">
       <div className="bg-emerald-500/[0.06] border-b border-emerald-500/15 px-4 py-1 text-center">
         <p className="text-[11px] font-medium text-zinc-200 tracking-wide inline-flex items-center justify-center gap-1.5">
           <Sparkles className="w-3 h-3 text-emerald-400 shrink-0" />
-          <span>If you leave feedback, you will receive a 1–2% offer automatically on your project.</span>
+          <span>
+            Share honest feedback (2–3 lines, any rating) to unlock a 1–2% loyalty credit on your project.
+          </span>
         </p>
       </div>
 
@@ -51,18 +53,27 @@ export const PublicNavbar: FC = () => {
         </div>
 
         {subdomain === 'main' ? (
-          <nav className="hidden md:flex items-center space-x-6 text-xs font-medium text-zinc-400">
+          <nav className="hidden md:flex items-center space-x-5 text-xs font-medium text-zinc-400">
             <a href="#services" className="hover:text-white transition-colors">
-              Explore Solutions
+              Services &amp; Pricing
             </a>
-            <a href="#automation-architecture" className="hover:text-white transition-colors">
-              How Automation Works
+            <a href="#process" className="hover:text-white transition-colors">
+              Process
+            </a>
+            <a href="#work" className="hover:text-white transition-colors">
+              Work
+            </a>
+            <a href="#about" className="hover:text-white transition-colors">
+              About
             </a>
             <a href="#reviews" className="hover:text-white transition-colors">
-              Feedback
+              Reviews
+            </a>
+            <a href="#faq" className="hover:text-white transition-colors">
+              FAQ
             </a>
             <a href="#contact" className="hover:text-white transition-colors">
-              Direct Contact
+              Contact
             </a>
           </nav>
         ) : (
@@ -84,7 +95,7 @@ export const PublicNavbar: FC = () => {
           <span>
             {selectedServices.length > 0
               ? `Instant Inquiry (${selectedServices.length})`
-              : 'Instant Email Inquiry'}
+              : 'Get Quote'}
           </span>
         </button>
       </div>

@@ -1,13 +1,13 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import '../index.css';
-import { PublicShell } from '../App';
+import { PublicProvider } from '../context/PublicContext';
 import { ContactPortalView } from '../components/portals/ContactPortalView';
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <PublicShell subdomain="contact">
+    <PublicProvider subdomain="contact">
       <ContactPortalView />
-    </PublicShell>
+    </PublicProvider>
   </StrictMode>
 );

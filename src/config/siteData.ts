@@ -37,12 +37,12 @@ export const DEFAULT_DEPARTMENTS: Record<PublicSubdomainKey, DepartmentChannel> 
     entryFile: 'contact.html',
     email: 'contact@predator.qzz.io',
     whatsappNumber: DEFAULT_WHATSAPP_ROUTING,
-    description: 'Internal owner desk for inquiries, complaints & status accountability',
+    description: 'Protected team portal for inquiries, complaints & status accountability',
   },
 };
 
 export const DEFAULT_AUTO_REPLY_BODY =
-  'Thank you for reaching out to Predator. Our team has logged your inquiry, reviewed your project scope, and will reply shortly with your roadmap and exact quote.\n\nReply directly to this email anytime to attach extra details.';
+  'Thank you for reaching out to Predator Digital Systems. Our team has logged your inquiry, reviewed your project scope, and will reply shortly with your roadmap and exact quote.\n\nReply directly to this email anytime to attach extra details.';
 
 export const DEFAULT_ADMIN_CONFIG: AdminConfig = {
   brandName: DIGITALPLAT_DOMAIN.brandName,
@@ -117,9 +117,14 @@ export const SERVICE_PLANS: ServicePlan[] = [
     id: 'basic',
     name: 'Basic',
     tag: 'Single WhatsApp Integration',
-    charge: 'Pricing on Request',
+    charge: 'Quote on Request',
+    bestFor: 'Local businesses & solo founders launching online',
+    deliveryDays: '4–6 Business Days',
+    revisions: '2 Design & Copy Revisions',
+    hostingDomain: 'Custom Domain DNS setup included · Client-owned free/cloud hosting',
+    billingType: 'One-time build fee · Zero forced recurring fee',
     summary:
-      'Clean single-site presence with direct WhatsApp lead capture, Simple SEO, and Custom Domain setup.',
+      'Focused single-page or starter site with direct WhatsApp lead capture, Simple SEO, and Custom Domain setup.',
     deliverables: [
       'Direct WhatsApp integration (opens chat immediately)',
       'Simple SEO structure & fast mobile layout',
@@ -130,7 +135,12 @@ export const SERVICE_PLANS: ServicePlan[] = [
     id: 'standard',
     name: 'Standard',
     tag: 'Integrated Automation',
-    charge: 'Pricing on Request',
+    charge: 'Quote on Request',
+    bestFor: 'Growing service brands automating client follow-ups',
+    deliveryDays: '7–10 Business Days',
+    revisions: '4 Structured Revisions',
+    hostingDomain: 'Custom Domain + Subdomain routing + SSL deployment included',
+    billingType: 'One-time build fee · Optional support plan later',
     summary:
       'Multi-section website with connected workflow automation, separate WhatsApp + Email flows, Simple SEO, and Custom Domain.',
     deliverables: [
@@ -143,9 +153,14 @@ export const SERVICE_PLANS: ServicePlan[] = [
     id: 'advanced',
     name: 'Advanced',
     tag: 'CRM · Automation · AI SEO',
-    charge: 'Pricing on Request',
+    charge: 'Quote on Request',
+    bestFor: 'Scaling teams requiring CRM, AI SEO & complete domain control',
+    deliveryDays: '12–16 Business Days',
+    revisions: 'Unlimited Revisions During Build',
+    hostingDomain: 'Full A–Z Custom Domain, DNS, SSL & isolated portal hosting setup',
+    billingType: 'One-time project fee · Optional dedicated retainer',
     summary:
-      'Complete business engine with WhatsApp, Email, CRM accountability tracking, A–Z Domain control, Simple SEO, and AI SEO.',
+      'Complete business system with WhatsApp, Email, CRM accountability tracking, A–Z Domain control, Simple SEO, and AI SEO.',
     deliverables: [
       'WhatsApp + Email + Team Accountability CRM',
       'Full Automation & A–Z Custom Domain Control',
@@ -159,7 +174,12 @@ export const PERFORMANCE_PLANS: ServicePlan[] = [
     id: '10-day',
     name: '10-Day Sprint',
     tag: 'Rapid Launch & Validation',
-    charge: 'Pricing on Request',
+    charge: 'Quote on Request',
+    bestFor: 'Testing ad creatives & validating offer demand fast',
+    deliveryDays: '10-Day Active Campaign',
+    revisions: '2 Creative & Copy Refresh Cycles',
+    hostingDomain: 'Landing section & conversion pixel verification included',
+    billingType: 'One-time 10-day management sprint (Ad budget separate)',
     summary:
       'Quick launch package to deploy creatives, wire Meta Pixel tracking, and test audience demand in 10 days.',
     deliverables: [
@@ -172,7 +192,12 @@ export const PERFORMANCE_PLANS: ServicePlan[] = [
     id: '20-day',
     name: '20-Day Growth',
     tag: 'Retargeting & Optimization',
-    charge: 'Pricing on Request',
+    charge: 'Quote on Request',
+    bestFor: 'Businesses scaling consistent daily WhatsApp/Email leads',
+    deliveryDays: '20-Day Active Campaign',
+    revisions: 'Weekly Creative & Audience Adjustments',
+    hostingDomain: 'Retargeting funnel alignment on your domain included',
+    billingType: 'Fixed 20-day sprint fee (No long contract)',
     summary:
       'Mid-cycle performance campaign pairing cold reach with warm retargeting and landing page refinement.',
     deliverables: [
@@ -185,7 +210,12 @@ export const PERFORMANCE_PLANS: ServicePlan[] = [
     id: '1-month',
     name: '1-Month Scale',
     tag: 'Full-Funnel Demand Engine',
-    charge: 'Pricing on Request',
+    charge: 'Quote on Request',
+    bestFor: 'Established companies compounding Ads + SEO growth',
+    deliveryDays: '30-Day Managed Cycle',
+    revisions: 'Continuous Weekly Creative & Landing Tuning',
+    hostingDomain: 'Full conversion tracking & multi-channel domain attribution',
+    billingType: '30-day cycle · Renew anytime without lock-in',
     summary:
       'Dedicated 30-day growth management uniting Meta Ads, Google Search optimization, Simple SEO, and AI SEO.',
     deliverables: [
@@ -201,9 +231,9 @@ export const AUTOMATION_PRICING_BLOCKS: AutomationPricingBlock[] = [
     id: 'basic-email-auto',
     title: 'Basic Email Automation',
     priceRange: '2,000 – 3,000',
-    badge: 'Minimum Charge',
+    badge: 'Minimum Charge · 2–4 Days',
     summary:
-      'Instant Gmail and SMTP auto-responder workflows that acknowledge clients, organize keywords, and notify your team.',
+      'Instant Gmail and SMTP auto-responder workflows that acknowledge clients, organize keywords, and notify your team. One-time setup.',
     features: [
       'Automated Gmail / SMTP instant confirmation reply',
       'Automatic topic & SEO keyword classification',
@@ -214,9 +244,9 @@ export const AUTOMATION_PRICING_BLOCKS: AutomationPricingBlock[] = [
     id: 'whatsapp-service',
     title: 'WhatsApp Automation Service',
     priceRange: '4,000 – 5,000',
-    badge: 'Dedicated Service',
+    badge: 'Dedicated Service · 3–5 Days',
     summary:
-      'Pure WhatsApp integration sending inquiries straight to your desktop/mobile WhatsApp app while saving client records automatically.',
+      'Pure WhatsApp integration sending inquiries straight to your desktop/mobile WhatsApp app while saving client records automatically. One-time build.',
     features: [
       'One-tap WhatsApp Desktop & Mobile routing',
       'Automatic pre-filled service & requirement context',
@@ -227,7 +257,7 @@ export const AUTOMATION_PRICING_BLOCKS: AutomationPricingBlock[] = [
     id: 'direct-email',
     title: 'Direct Email Routing',
     priceRange: '1,500 – 2,500',
-    badge: 'Starter Range',
+    badge: 'Starter Range · 1–2 Days',
     summary:
       'Custom @yourdomain routing via Cloudflare / MX records so business emails arrive straight into your personal Gmail or team inboxes with zero paid workspace seats.',
     features: [
@@ -240,9 +270,9 @@ export const AUTOMATION_PRICING_BLOCKS: AutomationPricingBlock[] = [
     id: 'custom-automation-tool',
     title: 'Custom Tool Automation',
     priceRange: '3,500 – 7,500',
-    badge: 'Starter Range',
+    badge: 'Starter Range · 5–10 Days',
     summary:
-      'End-to-end connectors integrating Google Sheets, Excel exports, webhooks, CRM desks, and internal company tools.',
+      'End-to-end connectors integrating Google Sheets, Excel exports, webhooks, CRM desks, and internal company tools tailored to your workflow.',
     features: [
       'Tool-agnostic trigger -> filter -> action pipelines',
       'Missing-update & team accountability safeguards',
@@ -260,6 +290,60 @@ export const REQUIREMENT_CHIPS = [
   'Direct Email Routing',
   'Custom Tool Workflow',
   'AI + Simple SEO',
+];
+
+export const DELIVERY_PROCESS_STEPS = [
+  {
+    step: '01',
+    title: 'Requirement & Scope Check',
+    detail:
+      'We clarify your goals, target audience, timeline, and budget upfront — zero vague promises before building starts.',
+  },
+  {
+    step: '02',
+    title: 'Architecture & Copy Draft',
+    detail:
+      'Structuring clear offers, mobile-first layout, Simple SEO + AI Search schema, and conversion paths matched to your buyers.',
+  },
+  {
+    step: '03',
+    title: 'Development & Automation',
+    detail:
+      'Connecting clean React/TypeScript frontend code with WhatsApp routing, Gmail auto-replies, Google Sheets sync, and CRM tracking.',
+  },
+  {
+    step: '04',
+    title: 'QA Verification & Handover',
+    detail:
+      'Cross-device testing, custom domain DNS & SSL launch, full code/domain ownership transfer, and dedicated post-launch support.',
+  },
+];
+
+export const SAMPLE_CASE_STUDIES = [
+  {
+    tag: 'Healthcare & Local Search',
+    clientType: 'Multi-Specialty Dental & Health Practice',
+    challenge: 'Slow brochure website with manual WhatsApp replies causing missed evening appointment inquiries.',
+    solutionDelivered:
+      'Deployed Standard Website + 1,000 Rank It Google Business Profile setup + instant pre-filled WhatsApp routing to reception.',
+    outcome: 'Visitors book directly into WhatsApp with selected treatment tags, cutting manual back-and-forth.',
+  },
+  {
+    tag: 'Retail & Ecommerce Ops',
+    clientType: 'Direct-to-Consumer Product Storefront',
+    challenge: 'Customer pricing questions sat unread in shared email for 12+ hours with no CRM tracking.',
+    solutionDelivered:
+      'Built Custom Domain email routing + Gmail instant auto-responder + Google Sheets / Excel daily inquiry tracker.',
+    outcome: '100% of email leads receive an instant acknowledgment while owners review status & partial updates in one place.',
+  },
+  {
+    tag: 'B2B Service & Lead Generation',
+    clientType: 'Regional Consulting & Logistics Agency',
+    challenge: 'Paid Meta ads generated clicks without clear plan comparisons or attribution back to sales handlers.',
+    solutionDelivered:
+      'Implemented transparent tier layout, 20-Day retargeting sprint tracking, and 3-owner Team Portal attribution.',
+    outcome: 'Clear visibility into time-on-site, client requirement, responsible handler, and verified resolution rate.',
+  },
 ];
 
 export const AUTOMATION_ARCHITECTURE_PILLARS = [
@@ -292,12 +376,35 @@ export const AUTOMATION_ARCHITECTURE_PILLARS = [
     label: '03 · AI Assistant & Clean Separation',
     title: 'AI Search Discovery & Separate Internal Operations Software',
     summary:
-      'Public storefronts stay fast and client-ready while internal team portals, AI creative tools, and CRM telemetry operate cleanly behind separate endpoints.',
+      'Public storefronts stay fast and client-ready while internal team portals, AI creative tools, and CRM telemetry stay strictly authenticated.',
     steps: [
-      'Separated Portals: Client-facing pages stay uncluttered while team and operator consoles stay independent and private.',
+      'Role-Gated Portals: Public site stays fast and clean while internal team and admin consoles require passcodes.',
       'AI & Google Search Ready: Structured Schema.org markup helps both traditional search engines and AI assistants surface your services.',
       'Key Safety: AI API keys and SMTP credentials stay server-side inside private backend environment variables.',
     ],
+  },
+];
+
+export const CLIENT_FAQS = [
+  {
+    q: 'How long does website development take, and how many revisions do I get?',
+    a: 'Basic builds finish in 4–6 business days with 2 revision rounds, Standard in 7–10 days with 4 revisions, and Advanced in 12–16 days with unlimited revisions during build.',
+  },
+  {
+    q: 'Are custom domain setup and hosting included, and who owns them?',
+    a: 'Yes — every website plan includes custom domain DNS configuration, SSL setup, and deployment to modern cloud hosting (Vercel, Cloudflare Pages, GitHub Pages, or your server) registered under your own ownership.',
+  },
+  {
+    q: 'Are there recurring monthly charges after launch?',
+    a: 'Websites, Google Map SEO (1,000 one-time), and Automation builds are one-time project fees with zero mandatory monthly lock-in. Optional ongoing maintenance or ad sprints are quoted separately only if you request them.',
+  },
+  {
+    q: 'Does your 1–2% feedback loyalty offer require a 5-star rating?',
+    a: 'No. We value honest, genuine feedback — constructive or positive. Any verified 2–3 line review submitted with your real name receives the 1–2% loyalty credit regardless of rating.',
+  },
+  {
+    q: 'How does Customer Support work once my site is live?',
+    a: 'Inquiries and support issues submitted by Email or WhatsApp go straight to our Customer Support & Owner Desk where each ticket tracks handler assignment, solution provided, and verified resolution.',
   },
 ];
 
@@ -305,12 +412,12 @@ export const SEED_REVIEWS: ClientReview[] = [
   {
     id: 'REV-101',
     name: 'Rohan Malhotra',
-    role: 'Ecommerce Founder',
+    role: 'Retail Founder',
     rating: 5,
     recommend: true,
     serviceTag: 'Website Development',
     message:
-      'Our new storefront displays all plans clearly on page one, and WhatsApp inquiries come straight to my desktop with complete requirements already filled in.',
+      'All website plans were laid out clearly with delivery timelines, and WhatsApp inquiries now route straight to our desktop with full project context.',
     timeSpentOnSiteSec: 112,
     autoRewardPercent: 2,
     rewardStatus: 'Auto-Credited 2%',
@@ -321,12 +428,12 @@ export const SEED_REVIEWS: ClientReview[] = [
   {
     id: 'REV-102',
     name: 'Ananya Deshmukh',
-    role: 'Clinic Director',
+    role: 'Healthcare Director',
     rating: 5,
     recommend: true,
     serviceTag: 'Email & WhatsApp Automation',
     message:
-      'Gmail auto-replies go out automatically within seconds and every client inquiry is logged cleanly in our sheet and dashboard without manual data entry.',
+      'Direct Email Routing and Gmail auto-replies respond within seconds, and every lead logs automatically to our CRM and spreadsheet without manual copy-paste.',
     timeSpentOnSiteSec: 94,
     autoRewardPercent: 2,
     rewardStatus: 'Auto-Credited 2%',
@@ -342,7 +449,7 @@ export const SEED_REVIEWS: ClientReview[] = [
     recommend: true,
     serviceTag: 'Google Map SEO & Business Profile Management',
     message:
-      'The 1,000 Rank It Google Maps setup paired with our 20-day Meta ad campaign drove steady local phone and WhatsApp inquiries from week one.',
+      'The 1,000 Rank It Google Maps setup paired with our 20-day Meta ad campaign drove consistent local inquiries with clear team follow-up tracking.',
     timeSpentOnSiteSec: 138,
     autoRewardPercent: 2,
     rewardStatus: 'Auto-Credited 2%',

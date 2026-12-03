@@ -32,6 +32,11 @@ export interface ServicePlan {
   name: string;
   tag: string;
   charge: string;
+  bestFor: string;
+  deliveryDays: string;
+  revisions: string;
+  hostingDomain: string;
+  billingType: string;
   summary: string;
   deliverables: string[];
 }

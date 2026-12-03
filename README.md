@@ -1,18 +1,19 @@
-# Predator (`predator.qzz.io`) — Websites, Automation, AI SEO & Performance Growth
+# Predator Digital Systems (`predator.qzz.io`)
 
-Built with **React 19 + TypeScript + Vite + Tailwind CSS v4** using strict multi-entry bundle isolation (`index.html`, `contact.html`, `admin.html`).
+Production multi-entry React 19 + TypeScript + Vite + Tailwind CSS v4 platform providing Websites, Performance Marketing (10-Day / 20-Day / 1-Month), Google Map Rank It SEO (`1,000` one-time), Email & WhatsApp Automation, Direct Email Routing, and isolated authenticated team/admin operations consoles.
 
-## Architecture (Main Website + Strictly Two Unlisted Subdomains)
+## Isolated Multi-Entry Architecture & Security
 
-- **Main Website (`index.html` / `predator.qzz.io`)** — Clean, deduplicated public site presenting the 4 core services (`Website Development`, `Email & WhatsApp Automation`, `Performance Marketing`, and `Google Map SEO & Business Profile Management` including `"Rank It"`). Clicking **Website Development** expands the **Basic**, **Standard**, and **Advanced** plans below (`Simple SEO` & `Custom Domain` included across all plans, `Charge: 0` placeholder). Non-web-dev services expand concise explanations. Includes AI-SEO metadata/JSON-LD, direct Gmail/WhatsApp inquiry channels (no email required for WhatsApp, optional Name defaulting to `unknown`), and inline client feedback (`"Give feedback, and you'll receive a 1–2% offer."`). Neither `contact` nor `admin` subdomain details appear on the Main Website.
-- **Contact & Support Team Subdomain (`contact.html` / `contact.predator.qzz.io`)** — Dedicated internal desk receiving real-time notifications whenever a visitor submits an inquiry via Website Email or WhatsApp (with `unknown` name fallback and extracted AI-SEO & Simple-SEO keywords), enabling team verification, reply notes, and status reporting into CRM.
-- **Operator Admin Subdomain (`admin.html` / `admin.predator.qzz.io`)** — Isolated operator console managing CRM Leads, Contact Team Notifications, Photo Banner Cropper & 5–10s Timed Video Ads, AI-SEO & Simple-SEO Keyword Analytics, Per-Channel Email & WhatsApp config, DigitalPlat DNS records, Email Auto-Reply logs, Google Sheets sync, and multi-sheet `.xls` export.
+- **Main Website (`index.html`):** Public client platform displaying all service categories and plan deliverables (timelines, revisions, domain/hosting ownership, billing clarity), Company Overview, 4-Step Delivery Process, Case Architectures, Neutral Reviews with 2–3 line anti-gibberish validation, FAQ, Privacy/Terms, and direct WhatsApp + Instant Email inquiry routing.
+- **Contact & Support Team Portal (`contact.html`):** Protected behind Team Authentication (`VITE_TEAM_PASSCODE` / default `predator-team-2026`). Features Search, Date, Status, and Assigned Member filters plus mandatory handler/requirement/solution validation before closing cases.
+- **Admin Operations Console (`admin.html`):** Protected behind Admin Authentication (`VITE_ADMIN_PASSCODE` / default `predator-admin-2026`). Provides Company & Team Accountability overview, Client/Complaint ledger, 3 Contact Team Owner + 1 Support Email configuration, Gemini AI & Visual Ads Studio (`front`/`bottom` placements + 1-min popup), SEO Analytics, Google Sheets webhook sync, and Excel `.xls` export.
+- **Database Security (`supabase/schema.sql`):** Enforces Row Level Security (RLS) across all tables — anonymous visitors can only submit new leads/reviews and view verified reviews / active ads, while CRM telemetry and lead management require authenticated operator access.
 
-## Scripts
+## Commands
 
 ```bash
 npm install
-npm run dev      # Local dev server
 npm run lint     # oxlint check
-npm run build    # Type-check & isolated multi-entry production build into dist/
+npm run build    # Type-check & isolated multi-entry build into dist/
+npm run preview  # Serve dist/ locally
 ```
