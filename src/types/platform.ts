@@ -453,7 +453,7 @@ export interface AdminConfig {
   primaryDomain: string;
   personalRoutingEmail: string;
   personalWhatsAppNumber: string;
-  contactTeamEmails: [string, string, string];
+  contactTeamEmails: string[];
   customerSupportEmail: string;
   autoReplyFromEmail: string;
   autoResponderEnabled: boolean;
