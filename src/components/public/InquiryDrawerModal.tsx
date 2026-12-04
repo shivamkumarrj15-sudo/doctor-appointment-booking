@@ -54,7 +54,7 @@ export const InquiryDrawerModal: FC = () => {
   if (!inquiryModalMode) return null;
 
   const visitorDisplay = name.trim() || 'Website Visitor';
-  const planLabel = selectedPlan ? selectedPlan.toUpperCase() : 'Standard Inquiry';
+  const planLabel = selectedPlan ? selectedPlan.toUpperCase() : 'Not Selected';
 
   if (inquiryModalMode === 'whatsapp') {
     const servicesLabel =
@@ -102,13 +102,7 @@ export const InquiryDrawerModal: FC = () => {
         window.open(linkWithTicket || waUrl, '_blank', 'noopener,noreferrer');
       }
 
-      if (res.ok && res.ticketNumber) {
-        setStatusMessage(`WhatsApp launched & saved (Ref: ${res.ticketNumber}).`);
-      } else {
-        setErrorMessage(
-          `WhatsApp opened, but CRM sync failed (${res.error || 'Backend unreachable'}).`
-        );
-      }
+      setStatusMessage('Opening WhatsApp — our team will reply to you shortly!');
     };
 
     return (
@@ -199,7 +193,7 @@ export const InquiryDrawerModal: FC = () => {
     );
   }
 
-  // Active topic list: ONLY required thing is choosing an option (Default: General Inquiry)
+  // Only required choice is picking at least one service/topic (default: General Inquiry)
   const isGeneralActive = generalInquiry && selectedServices.length === 0;
   const activeTopics = [
     ...(isGeneralActive ? ['General Inquiry'] : []),
@@ -214,10 +208,10 @@ export const InquiryDrawerModal: FC = () => {
     '',
     `Topic / Service: ${topicsLabel || 'General Inquiry'}`,
     selectedPlan ? `Selected Plan: ${planLabel}` : '',
-    selectedRequirements.length ? `Tags: ${selectedRequirements.join(', ')}` : '',
+    selectedRequirements.length ? `Selected Options: ${selectedRequirements.join(', ')}` : '',
     name.trim() ? `Name: ${name.trim()}` : '',
     phone.trim() ? `Phone: ${phone.trim()}` : '',
-    notes.trim() ? `Note: ${notes.trim()}` : 'Please share pricing, timeline, and next steps.',
+    notes.trim() ? `Note: ${notes.trim()}` : 'Please share demo website preview, pricing & next steps.',
   ]
     .filter(Boolean)
     .join('\n');
@@ -225,50 +219,53 @@ export const InquiryDrawerModal: FC = () => {
   const gmailUrl = buildGmailComposeUrl(departmentEmail, subject, body);
   const mailtoUrl = buildMailtoUrl(departmentEmail, subject, body);
 
-  const handleSendEmail = async (e: FormEvent) => {
-    e.preventDefault();
+  const launchEmailFlow = async (mode: 'gmail' | 'mailto') => {
     if (submitting) return;
     setStatusMessage('');
     setErrorMessage('');
 
-    // Require only picking an option (not typing text!)
     if (activeTopics.length === 0) {
       setErrorMessage(
-        'Please select an option above (for example: General Inquiry, Website Development, or Support) so we can prepare your email. Writing a message is optional.'
+        'Please choose at least one service or General Inquiry above before continuing — writing details is optional.'
       );
       return;
     }
 
-    const isMobile =
-      typeof navigator !== 'undefined' && /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
-    if (isMobile) {
+    if (mode === 'mailto') {
       window.location.href = mailtoUrl;
     } else {
       window.open(gmailUrl, '_blank', 'noopener,noreferrer');
     }
 
     setSubmitting(true);
-    const res = await submitInquiry({
+    await submitInquiry({
       name: name.trim() || undefined,
       phone: phone.trim() || undefined,
       channel: 'WEBSITE_EMAIL',
       isComplaint,
       notes:
         notes.trim() ||
-        `${topicsLabel}${selectedPlan ? ` | Plan: ${planLabel}` : ''}`,
+        `${topicsLabel}${selectedPlan ? ` | Plan: ${planLabel}` : ''}${
+          selectedRequirements.length ? ` | Tags: ${selectedRequirements.join(', ')}` : ''
+        }`,
       privacyConsentAccepted: true,
       honeypot,
     });
     setSubmitting(false);
 
-    if (res.ok && res.ticketNumber) {
-      setStatusMessage(
-        `Your email is ready in Mail / Gmail and automatically tracked (Ref: ${res.ticketNumber}).`
-      );
-      setNotes('');
-    } else {
-      setStatusMessage('Your email compose window is open.');
-    }
+    setStatusMessage(
+      mode === 'mailto'
+        ? 'Your Mail app is opening with your message ready to send!'
+        : 'Gmail is opening with your message ready — just hit Send!'
+    );
+    setNotes('');
+  };
+
+  const handleSendEmail = async (e: FormEvent) => {
+    e.preventDefault();
+    const isMobile =
+      typeof navigator !== 'undefined' && /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+    await launchEmailFlow(isMobile ? 'mailto' : 'gmail');
   };
 
   return (
@@ -286,7 +283,7 @@ export const InquiryDrawerModal: FC = () => {
               <span>Quick Email Contact</span>
             </h2>
             <p className="text-xs text-zinc-400 mt-0.5">
-              Select a topic below (default: General Inquiry) — writing details is optional.
+              Pick what you want to inquire about (default: General Inquiry) — writing details is optional.
             </p>
           </div>
           <button
@@ -312,7 +309,7 @@ export const InquiryDrawerModal: FC = () => {
 
           <div>
             <span className="block text-[11px] font-semibold uppercase tracking-wider text-zinc-300 mb-1.5">
-              What do you need? (Pick 1 option — everything else is optional)
+              What do you need? (Select an option — everything else is optional)
             </span>
             <div className="flex flex-wrap gap-1.5 mb-2">
               <button
@@ -406,18 +403,28 @@ export const InquiryDrawerModal: FC = () => {
             rows={2}
             value={notes}
             onChange={(e) => setNotes(e.target.value)}
-            placeholder="Extra details (optional — no need to type if you already picked an option above)"
+            placeholder="Any note (optional — click Send Email without typing)"
             className="w-full px-3 py-2 rounded-xl bg-zinc-900 border border-white/12 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-white resize-none"
           />
 
-          <button
-            type="submit"
-            disabled={submitting}
-            className="w-full py-3.5 px-4 rounded-xl bg-white hover:bg-zinc-200 disabled:opacity-60 text-black font-black text-xs sm:text-sm inline-flex items-center justify-center space-x-2 cursor-pointer"
-          >
-            <Send className="w-4 h-4" />
-            <span>{submitting ? 'Preparing Email...' : 'Send Email'}</span>
-          </button>
+          <div className="space-y-2">
+            <button
+              type="submit"
+              disabled={submitting}
+              className="w-full py-3.5 px-4 rounded-xl bg-white hover:bg-zinc-200 disabled:opacity-60 text-black font-black text-xs sm:text-sm inline-flex items-center justify-center space-x-2 cursor-pointer"
+            >
+              <Send className="w-4 h-4" />
+              <span>{submitting ? 'Opening Email...' : 'Send Email'}</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => void launchEmailFlow('mailto')}
+              className="w-full text-center text-[11px] text-zinc-400 hover:text-white underline cursor-pointer"
+            >
+              Gmail not opening? Click here to use Phone / Default Mail App
+            </button>
+          </div>
 
           {statusMessage && (
             <div className="p-3 rounded-xl bg-emerald-500/12 border border-emerald-500/30 text-xs text-emerald-300 flex items-start space-x-2">

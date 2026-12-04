@@ -50,7 +50,6 @@ import { AdFollowUpPopup, PredatorAdSlot, WebsiteGuideSection } from './Predator
 export const MainWebsite: FC = () => {
   const {
     brandName,
-    primaryDomain,
     departmentEmail,
     departmentWhatsApp,
     selectedServices,
@@ -142,7 +141,7 @@ export const MainWebsite: FC = () => {
     plan: selectedPlan ? selectedPlan.toUpperCase() : null,
     requirements: selectedRequirements,
     notes: waNote.trim(),
-    source: `${primaryDomain} WhatsApp Direct`,
+    source: 'Predator Website WhatsApp Direct',
   });
 
   const handleWhatsAppLog = async (sourceNote?: string) => {
@@ -164,15 +163,15 @@ export const MainWebsite: FC = () => {
     });
     setWaBusy(false);
 
-    if (res.ok && res.ticketNumber) {
+    if (res.ok) {
       setWaStatus({
         ok: true,
-        msg: `Saved Successfully — Ticket ${res.ticketNumber} created in CRM & WhatsApp launched.`,
+        msg: 'Opening WhatsApp now — our team has received your inquiry!',
       });
     } else {
       setWaStatus({
-        ok: false,
-        msg: `WhatsApp launched, but central CRM sync failed (${res.error || 'Not Connected'}). Stored below as an Unsynced Draft.`,
+        ok: true,
+        msg: 'WhatsApp is opening — message our team directly right there!',
       });
     }
   };
@@ -189,10 +188,10 @@ export const MainWebsite: FC = () => {
     '',
     `Topic / Service: ${emailTopicsLabel || 'General Inquiry'}`,
     selectedPlan ? `Selected Plan: ${selectedPlan.toUpperCase()}` : '',
-    selectedRequirements.length ? `Tags: ${selectedRequirements.join(', ')}` : '',
+    selectedRequirements.length ? `Selected Packages / Tags: ${selectedRequirements.join(', ')}` : '',
     emailName.trim() ? `Name: ${emailName.trim()}` : '',
     emailPhone.trim() ? `Phone: ${emailPhone.trim()}` : '',
-    emailNote.trim() ? `Note: ${emailNote.trim()}` : 'Please share pricing, timeline, and next steps.',
+    emailNote.trim() ? `Note: ${emailNote.trim()}` : 'Please share Demo Website preview, pricing & next steps.',
   ]
     .filter(Boolean)
     .join('\n');
@@ -200,8 +199,7 @@ export const MainWebsite: FC = () => {
   const gmailUrl = buildGmailComposeUrl(departmentEmail, emailSubject, emailBodyText);
   const mailtoUrl = buildMailtoUrl(departmentEmail, emailSubject, emailBodyText);
 
-  const handleDirectEmail = async (e: FormEvent) => {
-    e.preventDefault();
+  const launchContactEmail = async (mode: 'gmail' | 'mailto') => {
     if (emailBusy) return;
     setEmailStatus(null);
 
@@ -213,9 +211,7 @@ export const MainWebsite: FC = () => {
       return;
     }
 
-    const isMobile =
-      typeof navigator !== 'undefined' && /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
-    if (isMobile) {
+    if (mode === 'mailto') {
       window.location.href = mailtoUrl;
     } else {
       window.open(gmailUrl, '_blank', 'noopener,noreferrer');
@@ -231,22 +227,34 @@ export const MainWebsite: FC = () => {
       honeypot,
       notes:
         emailNote.trim() ||
-        `${emailTopicsLabel}${selectedPlan ? ` | Plan: ${selectedPlan.toUpperCase()}` : ''}`,
+        `${emailTopicsLabel}${selectedPlan ? ` | Plan: ${selectedPlan.toUpperCase()}` : ''}${
+          selectedRequirements.length ? ` | Packages: ${selectedRequirements.join(', ')}` : ''
+        }`,
     });
     setEmailBusy(false);
 
-    if (res.ok && res.ticketNumber) {
+    if (res.ok) {
       setEmailStatus({
         ok: true,
-        msg: `Saved Successfully — Ticket ${res.ticketNumber}. Email compose window launched cleanly.`,
+        msg:
+          mode === 'mailto'
+            ? 'Your Mail app is opening with your inquiry ready — just click Send!'
+            : 'Gmail is opening with your inquiry ready — just click Send!',
       });
       setEmailNote('');
     } else {
       setEmailStatus({
         ok: true,
-        msg: 'Your email compose window is open.',
+        msg: 'Your email compose window is opening now!',
       });
     }
+  };
+
+  const handleDirectEmail = async (e: FormEvent) => {
+    e.preventDefault();
+    const isMobile =
+      typeof navigator !== 'undefined' && /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+    await launchContactEmail(isMobile ? 'mailto' : 'gmail');
   };
 
   const feedbackCheck = validateFeedbackQuality(fbName, fbMessage);
@@ -455,13 +463,17 @@ export const MainWebsite: FC = () => {
               <div>
                 <div className="text-[11px] font-mono text-sky-400">01 · WEBSITE DEVELOPMENT</div>
                 <h3 className="text-lg sm:text-xl font-black text-white">
-                  Website Development — Basic, Standard &amp; Advanced
+                  Website Development — Basic (₹8,999), Standard (₹13,999) &amp; Advanced (₹22,999)
                 </h3>
                 <p className="text-xs text-zinc-400 mt-0.5">
-                  All plans include Simple SEO + Custom Domain DNS setup. Final build quote confirmed after scope call.
+                  All plans include Simple SEO + Custom Domain setup. Tap any plan card to attach it automatically.
                 </p>
               </div>
             </div>
+
+            <span className="px-3.5 py-2 rounded-xl bg-emerald-500/15 border border-emerald-400/35 text-emerald-300 font-extrabold text-xs">
+              ✓ Free Demo Website Provided First on All 3 Plans
+            </span>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -783,33 +795,83 @@ export const MainWebsite: FC = () => {
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {AUTOMATION_PRICING_BLOCKS.map((block) => (
-              <div
-                key={block.id}
-                className="p-5 rounded-xl bg-[#0B101B] border border-white/12 hover:border-violet-400/45 transition-all duration-300 hover:-translate-y-0.5 space-y-2.5"
-              >
-                <div className="flex items-start justify-between gap-2">
-                  <div>
-                    <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-400">
-                      {block.badge}
-                    </span>
-                    <h4 className="text-base font-black text-white">{block.title}</h4>
+            {AUTOMATION_PRICING_BLOCKS.map((block) => {
+              const packageTag = `${block.title} (${block.priceRange})`;
+              const picked = selectedRequirements.includes(packageTag);
+              return (
+                <button
+                  key={block.id}
+                  type="button"
+                  onClick={() => {
+                    toggleRequirement(packageTag);
+                    if (!selectedServices.includes('Email & WhatsApp Automation')) {
+                      toggleService('Email & WhatsApp Automation');
+                      setEmailGeneralInquiry(false);
+                    }
+                  }}
+                  className={`text-left p-5 rounded-xl border transition-all duration-300 hover:-translate-y-0.5 space-y-2.5 cursor-pointer flex flex-col justify-between ${
+                    picked
+                      ? 'bg-white text-black border-white shadow-2xl'
+                      : 'bg-[#0B101B] text-white border-white/12 hover:border-violet-400/45'
+                  }`}
+                >
+                  <div className="space-y-2.5">
+                    <div className="flex items-start justify-between gap-2">
+                      <div>
+                        <span
+                          className={`text-[10px] font-bold uppercase tracking-wider ${
+                            picked ? 'text-zinc-700' : 'text-emerald-400'
+                          }`}
+                        >
+                          {block.badge}
+                        </span>
+                        <h4 className="text-base font-black">{block.title}</h4>
+                      </div>
+                      <span
+                        className={`px-3 py-1 rounded-lg font-mono font-extrabold text-xs shrink-0 ${
+                          picked ? 'bg-black text-white' : 'bg-white text-black'
+                        }`}
+                      >
+                        {block.priceRange}
+                      </span>
+                    </div>
+                    <p
+                      className={`text-xs leading-relaxed ${
+                        picked ? 'text-zinc-700' : 'text-zinc-400'
+                      }`}
+                    >
+                      {block.summary}
+                    </p>
+                    <ul className="space-y-1.5 pt-1">
+                      {block.features.map((f) => (
+                        <li
+                          key={f}
+                          className={`flex items-start space-x-2 text-xs ${
+                            picked ? 'text-zinc-800' : 'text-zinc-300'
+                          }`}
+                        >
+                          <Check
+                            className={`w-3.5 h-3.5 mt-0.5 shrink-0 ${
+                              picked ? 'text-black' : 'text-emerald-400'
+                            }`}
+                          />
+                          <span>{f}</span>
+                        </li>
+                      ))}
+                    </ul>
                   </div>
-                  <span className="px-3 py-1 rounded-lg bg-white text-black font-mono font-extrabold text-xs shrink-0">
-                    {block.priceRange}
-                  </span>
-                </div>
-                <p className="text-xs text-zinc-400 leading-relaxed">{block.summary}</p>
-                <ul className="space-y-1.5 pt-1">
-                  {block.features.map((f) => (
-                    <li key={f} className="flex items-start space-x-2 text-xs text-zinc-300">
-                      <Check className="w-3.5 h-3.5 text-emerald-400 mt-0.5 shrink-0" />
-                      <span>{f}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            ))}
+
+                  <div
+                    className={`mt-3 pt-2.5 border-t text-xs font-bold flex items-center justify-between ${
+                      picked ? 'border-zinc-200 text-black' : 'border-white/10 text-violet-300'
+                    }`}
+                  >
+                    <span>{picked ? '✓ Selected for Inquiry' : 'Tap to Select Package'}</span>
+                    <ArrowRight className="w-3.5 h-3.5" />
+                  </div>
+                </button>
+              );
+            })}
           </div>
 
           {/* Requirement Selection Bar */}
@@ -1195,7 +1257,7 @@ export const MainWebsite: FC = () => {
 
       {/* SECTION 8: DIRECT WHATSAPP & INSTANT EMAIL CONTACT */}
       <section id="contact" className="border-t border-white/8 bg-[#0D121F] py-12 sm:py-16">
-        <div className="reveal-section max-w-6xl mx-auto px-4 sm:px-6 space-y-6">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 space-y-6">
           <div className="max-w-2xl">
             <p className="text-[11px] font-bold uppercase tracking-widest text-sky-400">
               Start a Conversation
@@ -1204,7 +1266,7 @@ export const MainWebsite: FC = () => {
               Message Us on WhatsApp or Email
             </h2>
             <p className="text-xs sm:text-sm text-zinc-400 mt-1">
-              Every WhatsApp tap or Email submission opens your preferred app cleanly and logs your inquiry to our support desk.
+              Every WhatsApp tap or Email message opens your preferred app cleanly so you can reach us in one click.
             </p>
           </div>
 
@@ -1218,7 +1280,7 @@ export const MainWebsite: FC = () => {
                 <div>
                   <h3 className="text-base font-black text-white">Send via WhatsApp</h3>
                   <p className="text-xs text-emerald-400">
-                    Opens WhatsApp App directly &amp; saves automatically
+                    Opens WhatsApp directly to message us
                   </p>
                 </div>
               </div>
@@ -1257,7 +1319,7 @@ export const MainWebsite: FC = () => {
                   className="w-full py-3 px-4 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-black text-xs inline-flex items-center justify-center space-x-2"
                 >
                   <MessageCircle className="w-4 h-4" />
-                  <span>{waBusy ? 'Saving Ticket...' : 'Send via WhatsApp Now'}</span>
+                  <span>{waBusy ? 'Opening WhatsApp...' : 'Send via WhatsApp Now'}</span>
                 </a>
               )}
 
@@ -1296,10 +1358,22 @@ export const MainWebsite: FC = () => {
                 <div>
                   <h3 className="text-base font-black text-white">Quick Email Contact</h3>
                   <p className="text-xs text-zinc-400">
-                    To: <span className="font-mono text-zinc-200">{departmentEmail}</span> · Pick an option below — typing is optional
+                    Tap what you need below (typing a note is optional) — we keep your inquiry ready to send cleanly.
                   </p>
                 </div>
               </div>
+
+              {(selectedPlan || selectedRequirements.length > 0) && (
+                <div className="px-3 py-2 rounded-xl bg-emerald-500/10 border border-emerald-500/25 text-[11px] text-emerald-300 font-semibold">
+                  Auto-selected:{' '}
+                  {[
+                    selectedPlan ? `${selectedPlan.toUpperCase()} Plan` : '',
+                    ...selectedRequirements,
+                  ]
+                    .filter(Boolean)
+                    .join(' · ')}
+                </div>
+              )}
 
               <div>
                 <span className="block text-[11px] font-semibold uppercase tracking-wider text-zinc-300 mb-1.5">
@@ -1381,14 +1455,24 @@ export const MainWebsite: FC = () => {
                 className="w-full px-3 py-2.5 rounded-xl bg-[#0B101B] border border-white/12 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-white resize-none"
               />
 
-              <button
-                type="submit"
-                disabled={emailBusy}
-                className="w-full py-3.5 px-4 rounded-xl bg-white hover:bg-zinc-200 disabled:opacity-60 text-black font-black text-xs sm:text-sm inline-flex items-center justify-center space-x-2 cursor-pointer"
-              >
-                <Send className="w-4 h-4" />
-                <span>{emailBusy ? 'Preparing Email...' : 'Send Email'}</span>
-              </button>
+              <div className="space-y-2">
+                <button
+                  type="submit"
+                  disabled={emailBusy}
+                  className="w-full py-3.5 px-4 rounded-xl bg-white hover:bg-zinc-200 disabled:opacity-60 text-black font-black text-xs sm:text-sm inline-flex items-center justify-center space-x-2 cursor-pointer"
+                >
+                  <Send className="w-4 h-4" />
+                  <span>{emailBusy ? 'Opening Email...' : 'Send Email'}</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => void launchContactEmail('mailto')}
+                  className="w-full text-center text-[11px] text-zinc-400 hover:text-white underline cursor-pointer"
+                >
+                  Gmail not opening? Click here to use Phone / Default Mail App
+                </button>
+              </div>
 
               {emailStatus && (
                 <p
@@ -1409,7 +1493,7 @@ export const MainWebsite: FC = () => {
               <div className="flex items-center justify-between gap-2 text-xs">
                 <span className="font-black text-amber-300 inline-flex items-center space-x-2">
                   <AlertTriangle className="w-4 h-4 shrink-0" />
-                  <span>Unsynchronized Local Drafts ({unsyncedDrafts.length}) — Not Saved on Server Yet</span>
+                  <span>Pending Saved Messages ({unsyncedDrafts.length})</span>
                 </span>
               </div>
               <div className="space-y-2">
@@ -1420,28 +1504,27 @@ export const MainWebsite: FC = () => {
                   >
                     <div className="space-y-0.5">
                       <div className="font-bold text-white">
-                        {d.name || 'Visitor'} · {d.channel} ·{' '}
-                        <span className="text-amber-300 font-mono">UNSYNCED</span>
+                        {d.name || 'Visitor'} ·{' '}
+                        <span className="text-amber-300 font-mono">PENDING</span>
                       </div>
                       <div className="text-zinc-400 line-clamp-1">{d.notes}</div>
-                      <div className="text-[10px] text-rose-400">Error: {d.error}</div>
                     </div>
                     <div className="flex items-center space-x-2">
                       <button
                         type="button"
                         onClick={async () => {
                           const r = await retryUnsyncedDraft(d.id);
-                          if (r.ok && r.ticketNumber) {
+                          if (r.ok) {
                             setEmailStatus({
                               ok: true,
-                              msg: `Saved Successfully — Synced draft as Ticket ${r.ticketNumber}.`,
+                              msg: 'Message sent & confirmed cleanly!',
                             });
                           }
                         }}
                         className="px-3 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-black inline-flex items-center space-x-1 cursor-pointer"
                       >
                         <RefreshCw className="w-3 h-3" />
-                        <span>Retry Sync</span>
+                        <span>Resend Now</span>
                       </button>
                       <button
                         type="button"

@@ -100,19 +100,26 @@ test('E2E-02 to E2E-05 (TEST 01, 13, 14, 15, 17, 18, 22, 24): Multi-browser inta
 
   await visitorPage.goto(`${BASE_URL}/index.html`, { waitUntil: 'networkidle' });
   const emailSection = visitorPage.locator('#contact form');
+  await emailSection.scrollIntoViewIfNeeded();
 
-  // Visitor should NOT see any email field inside Quick Email Contact; only picking an option is checked
-  await expect(emailSection.getByPlaceholder('Your Email (for reply)')).toHaveCount(0);
+  // Verify personal email and predator.qzz.io are never exposed visibly on the public website
+  await expect(visitorPage.getByText('shivamkumarrj15@gmail.com')).toHaveCount(0);
+
+  // Deselect General Inquiry with nothing selected -> warns cleanly without requiring notes
   await emailSection.getByRole('button', { name: 'General Inquiry' }).click();
   await emailSection.getByRole('button', { name: /Send Email/i }).click();
   await expect(visitorPage.getByText(/Please select an option above/i)).toBeVisible();
 
-  // Select Website Development (leaving notes completely optional also works; fill optional fields for portal trace)
+  // Verify Automation Pricing block is clickable and auto-picks inside Contact
+  await visitorPage.getByRole('button', { name: /Basic Email Automation/i }).click();
+  await expect(visitorPage.getByText(/Auto-selected:.*Basic Email Automation/i)).toBeVisible();
+
+  // Select Website Development & optional Name/Phone -> single Send Email button opens Gmail & saves silently
   await emailSection.getByRole('button', { name: 'Website Development' }).click();
   await emailSection.getByPlaceholder('Your Name (optional)').fill('Neha Kapoor');
   await emailSection.getByPlaceholder('Phone / WhatsApp (optional)').fill('+91 9811122334');
   await emailSection.getByRole('button', { name: /Send Email/i }).click();
-  await expect(visitorPage.getByText(/Saved Successfully — Ticket PRD-/i)).toBeVisible();
+  await expect(visitorPage.getByText(/Gmail is opening with your inquiry ready/i)).toBeVisible();
 
   // Also queue one direct email intake payload while mock SMTP fails so Admin Retry flow (TEST 22) is tested end-to-end
   await visitorPage.evaluate(

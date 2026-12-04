@@ -1,13 +1,12 @@
 import { useState } from 'react';
 import type { FC } from 'react';
 import { Headphones, ShieldCheck, X } from 'lucide-react';
-import { DIGITALPLAT_DOMAIN } from '../../config/siteData';
 import { usePublic } from '../../context/PublicContext';
 
 const YEAR = new Date().getFullYear();
 
 export const PublicFooter: FC = () => {
-  const { subdomain, brandName, primaryDomain, departmentEmail } = usePublic();
+  const { subdomain, brandName } = usePublic();
   const [legalModal, setLegalModal] = useState<'privacy' | 'terms' | null>(null);
 
   const mainAnchors = [
@@ -32,7 +31,9 @@ export const PublicFooter: FC = () => {
             <p className="text-xs text-zinc-400 leading-relaxed max-w-sm">
               Dedicated Customer Support &amp; web engineering for business websites, automated WhatsApp &amp; email workflows, and measurable digital growth.
             </p>
-            <div className="text-xs font-mono text-zinc-300">{departmentEmail}</div>
+            <div className="text-xs text-emerald-400 font-semibold">
+              Direct Email &amp; WhatsApp Support Available
+            </div>
           </div>
 
           <div className="md:col-span-4 space-y-2.5">
@@ -61,9 +62,9 @@ export const PublicFooter: FC = () => {
               <Headphones className="w-3.5 h-3.5 text-emerald-400" />
               <span>Support Commitment</span>
             </div>
-            <div className="font-mono text-zinc-300">{primaryDomain}</div>
+            <div className="font-semibold text-zinc-300">Fast Human Response</div>
             <p className="text-[11px] text-zinc-500 leading-relaxed">
-              Every inquiry and support question is tracked through verified resolution. Powered via {DIGITALPLAT_DOMAIN.registrarProvider}.
+              Every inquiry and support question is handled personally until your issue or website scope is resolved.
             </p>
           </div>
         </div>

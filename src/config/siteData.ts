@@ -69,11 +69,11 @@ export const CORE_SERVICES: ServiceItem[] = [
     id: 'web-dev',
     code: '01',
     title: 'Website Development',
-    shortLine: 'Basic, Standard & Advanced plans with Custom Domain + Simple SEO.',
-    tagline: 'Clean, fast websites built to match your business stage and capture qualified leads.',
+    shortLine: 'Demo Website first · Basic (₹8,999), Standard (₹13,999) & Advanced (₹22,999).',
+    tagline: 'We build your Demo Website first — clean, fast sites with Custom Domain & SEO.',
     briefExplanation:
-      'Every plan includes Simple SEO and Custom Domain configuration. Pricing shared on inquiry.',
-    charge: 'Quote on Request',
+      'Every plan starts with a live Demo Website first, plus Custom Domain setup and Simple SEO.',
+    charge: 'From ₹8,999',
     iconName: 'Globe',
   },
   {
@@ -81,7 +81,7 @@ export const CORE_SERVICES: ServiceItem[] = [
     code: '02',
     title: 'Performance Marketing',
     shortLine: '10-Day, 20-Day & 1-Month Meta & Google Ad campaigns.',
-    tagline: 'Focused acquisition sprints tracked directly from ad click to closed inquiry.',
+    tagline: 'Focused acquisition sprints tracked directly from ad click to WhatsApp & Email.',
     briefExplanation:
       'Select a 10-Day Sprint, 20-Day Growth cycle, or 1-Month Scale plan — priced cleanly after goal review.',
     charge: 'Quote on Request',
@@ -91,22 +91,22 @@ export const CORE_SERVICES: ServiceItem[] = [
     id: 'google-map-seo',
     code: '03',
     title: 'Google Map SEO & Business Profile Management',
-    shortLine: 'One-time 1,000 setup to rank your business ("Rank It") on Maps.',
-    tagline: 'One-Time Cost: 1,000 — full "Rank It" Google Maps optimization.',
+    shortLine: 'One-time ₹1,000 setup to rank your business ("Rank It") on Maps.',
+    tagline: 'Get found by nearby customers searching on Google Maps.',
     briefExplanation:
-      'Flat one-time cost of 1,000 for Google ranking setup ("Rank It"), profile verification tuning, categories, and map visibility signals.',
-    charge: '1,000 One-Time',
+      'Flat one-time cost of ₹1,000 for Google ranking setup ("Rank It"), profile verification tuning, categories, and map visibility signals.',
+    charge: '₹1,000 One-Time',
     iconName: 'MapPin',
   },
   {
     id: 'automation',
     code: '04',
     title: 'Email & WhatsApp Automation',
-    shortLine: 'Basic Email (2,000–3,000), WhatsApp (4,000–5,000), Direct Email & Custom Tools.',
-    tagline: 'Instant customer responses across Gmail, WhatsApp, CRM & custom workflows.',
+    shortLine: 'Basic Email (₹2,000–3,000), WhatsApp (₹4,000–5,000), Email Routing & Custom Tools.',
+    tagline: 'Instant customer responses across Gmail, WhatsApp & automated business workflows.',
     briefExplanation:
-      'Modular pricing: Basic Email Automation (2,000–3,000), WhatsApp Automation (4,000–5,000), Direct Email Routing (1,500–2,500), and Custom Tools (3,500–7,500).',
-    charge: 'From 2,000',
+      'Tap any module below to auto-select: Basic Email Automation (₹2,000–₹3,000), WhatsApp Automation (₹4,000–₹5,000), Direct Email Routing (₹1,500–₹2,500), and Custom Tools (₹3,500–₹7,500).',
+    charge: 'From ₹2,000',
     iconName: 'Workflow',
   },
 ];
@@ -115,55 +115,59 @@ export const SERVICE_PLANS: ServicePlan[] = [
   {
     id: 'basic',
     name: 'Basic',
-    tag: 'Single WhatsApp Integration',
-    charge: 'Quote on Request',
-    bestFor: 'Local businesses & solo founders launching online',
+    tag: 'Demo First · WhatsApp & Email Ready',
+    charge: '₹8,999 One-Time',
+    bestFor: 'Local businesses & solo founders launching fast with a live Demo first',
     deliveryDays: '4–6 Business Days',
     revisions: '2 Design & Copy Revisions',
-    hostingDomain: 'Custom Domain DNS setup included · Client-owned free/cloud hosting',
-    billingType: 'One-time build fee · Zero forced recurring fee',
+    hostingDomain: 'Custom Domain DNS + SSL included (Single clean website · No Subdomains)',
+    billingType: '₹8,999 one-time build (Compare ₹12,000) · Zero forced monthly fee',
     summary:
-      'Focused single-page or starter site with direct WhatsApp lead capture, Simple SEO, and Custom Domain setup.',
+      'We create a live Demo Website for you first. Simple, clean starter website with Custom Domain DNS, Simple SEO, plus direct WhatsApp and Email integration.',
     deliverables: [
-      'Direct WhatsApp integration (opens chat immediately)',
-      'Simple SEO structure & fast mobile layout',
-      'Custom Domain DNS configuration included',
+      'Free Live Demo Website provided first before launch',
+      'Direct WhatsApp chat & Email contact integration included',
+      'Simple SEO structure & fast mobile-first design',
+      'Custom Domain setup included (No extra subdomains)',
     ],
   },
   {
     id: 'standard',
     name: 'Standard',
-    tag: 'Integrated Automation',
-    charge: 'Quote on Request',
-    bestFor: 'Growing service brands automating client follow-ups',
+    tag: 'Most Popular · WhatsApp Auto + AI SEO',
+    charge: '₹13,999 One-Time',
+    bestFor: 'Growing brands automating WhatsApp leads & ranking on Google + AI Search',
     deliveryDays: '7–10 Business Days',
     revisions: '4 Structured Revisions',
-    hostingDomain: 'Custom Domain + Subdomain routing + SSL deployment included',
-    billingType: 'One-time build fee · Optional support plan later',
+    hostingDomain: 'Custom Domain + SSL included (Focused site without Admin/Support subdomains)',
+    billingType: '₹13,999 one-time build (Compare ₹18,000) · High-ROI growth package',
     summary:
-      'Multi-section website with connected workflow automation, separate WhatsApp + Email flows, Simple SEO, and Custom Domain.',
+      'Preview your live Demo Website first. Built for growth with automated WhatsApp workflow, Email integration, Simple SEO + AI SEO, and Custom Domain — zero portal complexity.',
     deliverables: [
-      'Automated lead capture & instant confirmation',
-      'Separate WhatsApp & Email routing channels',
-      'Simple SEO & Custom Domain included',
+      'Free Live Demo Website built for preview first',
+      'WhatsApp Automation + Direct Email lead integration',
+      'Simple SEO + AI Search Optimization (AI SEO) included',
+      'Custom Domain setup included (No Admin/Support subdomains)',
     ],
   },
   {
     id: 'advanced',
     name: 'Advanced',
-    tag: 'CRM · Automation · AI SEO',
-    charge: 'Quote on Request',
-    bestFor: 'Scaling teams requiring CRM, AI SEO & complete domain control',
+    tag: 'Full Enterprise System · Subdomains, CRM & Ads',
+    charge: '₹22,999 One-Time',
+    bestFor: 'Full-scale teams wanting Admin Panel, Support Portal, CRM, Supabase Security & Ads',
     deliveryDays: '12–16 Business Days',
     revisions: 'Unlimited Revisions During Build',
-    hostingDomain: 'Full A–Z Custom Domain, DNS, SSL & isolated portal hosting setup',
-    billingType: 'One-time project fee · Optional dedicated retainer',
+    hostingDomain: 'Custom Domain + Isolated Admin & Contact Subdomains + Supabase PostgreSQL Security',
+    billingType: '₹22,999 complete suite (Market Value ₹35,000+) · Full ownership',
     summary:
-      'Complete business system with WhatsApp, Email, CRM accountability tracking, A–Z Domain control, Simple SEO, and AI SEO.',
+      'Everything built into this platform: Demo Website first, dedicated Admin & Customer Support subdomains, full PostgreSQL CRM + Supabase Auth security, Dual Email & WhatsApp Automation, AI SEO, and Built-In Video & Photo Ads Studio.',
     deliverables: [
-      'WhatsApp + Email + Team Accountability CRM',
-      'Full Automation & A–Z Custom Domain Control',
-      'Simple SEO + AI Search Readiness (AI SEO)',
+      'Free Live Demo Website first + Custom Domain & Dedicated Subdomains (Admin + Contact Support)',
+      'PostgreSQL CRM Dashboard + Role Security + SLA Tracking powered by Supabase',
+      'Dual Automation: Automated Gmail/SMTP Auto-Replies + WhatsApp Automation',
+      'Built-In Website Ads Studio (Photo, AI Visuals, Unlimited Video Ads, Timers & Guide Video)',
+      'Simple SEO + AI SEO + Client Review Verification included',
     ],
   },
 ];
@@ -229,61 +233,61 @@ export const AUTOMATION_PRICING_BLOCKS: AutomationPricingBlock[] = [
   {
     id: 'basic-email-auto',
     title: 'Basic Email Automation',
-    priceRange: '2,000 – 3,000',
+    priceRange: '₹2,000 – ₹3,000',
     badge: 'Minimum Charge · 2–4 Days',
     summary:
-      'Instant Gmail and SMTP auto-responder workflows that acknowledge clients, organize keywords, and notify your team. One-time setup.',
+      'Instant Gmail and SMTP auto-responder workflows that acknowledge clients, organize keywords, and alert your team automatically. One-time setup.',
     features: [
       'Automated Gmail / SMTP instant confirmation reply',
       'Automatic topic & SEO keyword classification',
-      'Live logging to Admin CRM & Google Sheets',
+      'Live logging to your inbox & spreadsheet tracker',
     ],
   },
   {
     id: 'whatsapp-service',
     title: 'WhatsApp Automation Service',
-    priceRange: '4,000 – 5,000',
+    priceRange: '₹4,000 – ₹5,000',
     badge: 'Dedicated Service · 3–5 Days',
     summary:
-      'Pure WhatsApp integration sending inquiries straight to your desktop/mobile WhatsApp app while saving client records automatically. One-time build.',
+      'Pure WhatsApp integration sending inquiries straight to your desktop/mobile WhatsApp app while saving client details automatically. One-time build.',
     features: [
       'One-tap WhatsApp Desktop & Mobile routing',
       'Automatic pre-filled service & requirement context',
-      'Instant CRM save + team alert without asking for email',
+      'Instant team notification without asking visitor for email',
     ],
   },
   {
     id: 'direct-email',
     title: 'Direct Email Routing',
-    priceRange: '1,500 – 2,500',
+    priceRange: '₹1,500 – ₹2,500',
     badge: 'Starter Range · 1–2 Days',
     summary:
       'Custom @yourdomain routing via Cloudflare / MX records so business emails arrive straight into your personal Gmail or team inboxes with zero paid workspace seats.',
     features: [
       'Professional aliases (hello@, contact@, support@)',
-      'Auto-forwarding to 3 owner emails + 1 support inbox',
+      'Auto-forwarding to owner emails & support inbox',
       'SPF & DKIM authentication for inbox deliverability',
     ],
   },
   {
     id: 'custom-automation-tool',
     title: 'Custom Tool Automation',
-    priceRange: '3,500 – 7,500',
+    priceRange: '₹3,500 – ₹7,500',
     badge: 'Starter Range · 5–10 Days',
     summary:
-      'End-to-end connectors integrating Google Sheets, Excel exports, webhooks, CRM desks, and internal company tools tailored to your workflow.',
+      'End-to-end connectors integrating Google Sheets, Excel exports, webhooks, databases, and internal company tools tailored to your workflow.',
     features: [
       'Tool-agnostic trigger -> filter -> action pipelines',
       'Missing-update & team accountability safeguards',
-      'Custom workflows built around your SOPs',
+      'Custom workflows built around your business SOPs',
     ],
   },
 ];
 
 export const REQUIREMENT_CHIPS = [
-  'New Website',
+  'New Website (Demo First)',
   'Meta Ads / Performance',
-  'Google Map (1,000)',
+  'Google Map (₹1,000)',
   'Gmail Auto-Reply',
   'WhatsApp Automation',
   'Direct Email Routing',
@@ -294,9 +298,9 @@ export const REQUIREMENT_CHIPS = [
 export const DELIVERY_PROCESS_STEPS = [
   {
     step: '01',
-    title: 'Requirement & Scope Check',
+    title: 'Demo Website Preview & Scope',
     detail:
-      'We clarify your goals, target audience, timeline, and budget upfront — zero vague promises before building starts.',
+      'We clarify your goals first and prepare a live Demo Website preview so you see the quality before final launch.',
   },
   {
     step: '02',
@@ -308,7 +312,7 @@ export const DELIVERY_PROCESS_STEPS = [
     step: '03',
     title: 'Development & Automation',
     detail:
-      'Connecting clean React/TypeScript frontend code with WhatsApp routing, Gmail auto-replies, Google Sheets sync, and CRM tracking.',
+      'Connecting clean code with WhatsApp routing, Gmail auto-replies, Google Sheets sync, and automated team alerts.',
   },
   {
     step: '04',
@@ -324,24 +328,24 @@ export const SAMPLE_CASE_STUDIES = [
     clientType: 'Multi-Specialty Dental & Health Practice',
     challenge: 'Slow brochure website with manual WhatsApp replies causing missed evening appointment inquiries.',
     solutionDelivered:
-      'Deployed Standard Website + 1,000 Rank It Google Business Profile setup + instant pre-filled WhatsApp routing to reception.',
+      'Deployed Standard Website + ₹1,000 Rank It Google Business Profile setup + instant pre-filled WhatsApp routing to reception.',
     outcome: 'Visitors book directly into WhatsApp with selected treatment tags, cutting manual back-and-forth.',
   },
   {
     tag: 'Retail & Ecommerce Ops',
     clientType: 'Direct-to-Consumer Product Storefront',
-    challenge: 'Customer pricing questions sat unread in shared email for 12+ hours with no CRM tracking.',
+    challenge: 'Customer pricing questions sat unread in shared email for 12+ hours with no response tracking.',
     solutionDelivered:
-      'Built Custom Domain email routing + Gmail instant auto-responder + Google Sheets / Excel daily inquiry tracker.',
-    outcome: '100% of email leads receive an instant acknowledgment while owners review status & partial updates in one place.',
+      'Built Custom Domain email routing + Gmail instant auto-responder + daily Excel & Google Sheets inquiry tracker.',
+    outcome: '100% of email leads receive an instant verification reply while owners review status in one place.',
   },
   {
     tag: 'B2B Service & Lead Generation',
     clientType: 'Regional Consulting & Logistics Agency',
     challenge: 'Paid Meta ads generated clicks without clear plan comparisons or attribution back to sales handlers.',
     solutionDelivered:
-      'Implemented transparent tier layout, 20-Day retargeting sprint tracking, and 3-owner Team Portal attribution.',
-    outcome: 'Clear visibility into time-on-site, client requirement, responsible handler, and verified resolution rate.',
+      'Implemented transparent tier layout, 20-Day retargeting sprint tracking, and isolated Team Support Portal attribution.',
+    outcome: 'Clear visibility into client requirement, responsible handler, and verified resolution rate.',
   },
 ];
 
@@ -349,13 +353,13 @@ export const AUTOMATION_ARCHITECTURE_PILLARS = [
   {
     id: 'any-tool',
     label: '01 · Multi-Tool Automation',
-    title: 'Connect Gmail, WhatsApp, Sheets & Internal Tools Into One Reliable Flow',
+    title: 'Connect Gmail, WhatsApp, Sheets & Business Tools Into One Reliable Flow',
     summary:
-      'Eliminate manual copy-paste between email inboxes, WhatsApp chats, and spreadsheets with automated webhooks that capture and route every inquiry instantly.',
+      'Eliminate manual copy-paste between email inboxes, WhatsApp chats, and spreadsheets with automated workflows that capture and route every inquiry instantly.',
     steps: [
-      'Trigger: Visitor submits an email form, clicks Direct WhatsApp, or writes directly to your inbox.',
-      'Organize: Extracts intent keywords (SEO, Maps, Pricing, Support) and records visitor engagement cleanly.',
-      'Dispatch: Sends instant email/WhatsApp confirmation, saves CRM records, and alerts your team automatically.',
+      'Trigger: Visitor sends an email, taps Direct WhatsApp, or picks any service option.',
+      'Organize: Extracts intent keywords (SEO, Maps, Pricing, Support) automatically.',
+      'Dispatch: Sends instant email/WhatsApp confirmation and alerts your team automatically.',
     ],
   },
   {
@@ -363,39 +367,39 @@ export const AUTOMATION_ARCHITECTURE_PILLARS = [
     label: '02 · Accountability Tracking',
     title: 'See Who Handled Each Client & Catch Unanswered Inquiries Early',
     summary:
-      'Track every visitor arrival, requirement, owner email response, and resolved status in one clear ledger so no inquiry or complaint goes unnoticed.',
+      'Track every visitor inquiry, requirement, owner email response, and resolved status in one clear dashboard so no inquiry or complaint goes unnoticed.',
     steps: [
-      'Owner Assignment: Connects every lead to one of your 3 Contact Team addresses or 1 Customer Support email.',
-      'Completeness Guard: Prevents incomplete handoffs — missing requirements or solutions flag immediately for follow-up.',
-      'Verified Resolution: Records client feedback, issue resolution, and automatic loyalty credits side by side.',
+      'Owner Assignment: Connects every inquiry straight to your Support Team & Admin Dashboard.',
+      'Completeness Guard: Prevents incomplete handoffs — missing solutions flag automatically.',
+      'Verified Resolution: Records client feedback, issue resolution, and loyalty credits cleanly.',
     ],
   },
   {
     id: 'ai-internal',
-    label: '03 · AI Assistant & Clean Separation',
+    label: '03 · AI Search & Protected Team Consoles',
     title: 'AI Search Discovery & Separate Internal Operations Software',
     summary:
-      'Public storefronts stay fast and client-ready while internal team portals, AI creative tools, and CRM telemetry stay strictly authenticated.',
+      'Public websites stay clean, fast, and visitor-friendly while internal team consoles, AI ad visuals, and database storage stay strictly protected.',
     steps: [
-      'Role-Gated Portals: Public site stays fast and clean while internal team and admin consoles require passcodes.',
-      'AI & Google Search Ready: Structured Schema.org markup helps both traditional search engines and AI assistants surface your services.',
-      'Key Safety: AI API keys and SMTP credentials stay server-side inside private backend environment variables.',
+      'Role-Gated Portals: Public visitors get zero clutter while Admin & Support teams log in separately.',
+      'AI & Google Search Ready: Structured Schema.org markup helps search engines and AI surface your services.',
+      'Key Safety: AI API keys and email credentials stay strictly encrypted on server infrastructure.',
     ],
   },
 ];
 
 export const CLIENT_FAQS = [
   {
-    q: 'How long does website development take, and how many revisions do I get?',
-    a: 'Basic builds finish in 4–6 business days with 2 revision rounds, Standard in 7–10 days with 4 revisions, and Advanced in 12–16 days with unlimited revisions during build.',
+    q: 'Do I get to see a Demo Website before paying everything?',
+    a: 'Yes! Across all three plans (Basic ₹8,999, Standard ₹13,999, and Advanced ₹22,999), we provide a working Demo Website preview first so you are 100% confident before final launch.',
   },
   {
-    q: 'Are custom domain setup and hosting included, and who owns them?',
-    a: 'Yes — every website plan includes custom domain DNS configuration, SSL setup, and deployment to modern cloud hosting (Vercel, Cloudflare Pages, GitHub Pages, or your server) registered under your own ownership.',
+    q: 'How do Basic, Standard, and Advanced plans differ?',
+    a: 'Basic (₹8,999) gives a clean starter website with WhatsApp & Email integration, Simple SEO & Custom Domain. Standard (₹13,999) adds WhatsApp Automation & AI SEO without complex subdomains. Advanced (₹22,999) includes everything: dedicated Admin & Support Subdomains, Supabase Database Security, CRM Dashboard, Dual Email & WhatsApp Automation, AI SEO, and Built-In Video/Photo Ads Studio.',
   },
   {
     q: 'Are there recurring monthly charges after launch?',
-    a: 'Websites, Google Map SEO (1,000 one-time), and Automation builds are one-time project fees with zero mandatory monthly lock-in. Optional ongoing maintenance or ad sprints are quoted separately only if you request them.',
+    a: 'Websites, Google Map SEO (₹1,000 one-time), and Automation builds are one-time project fees with zero mandatory monthly lock-in. Optional ongoing maintenance or ad sprints are quoted separately only if you request them.',
   },
   {
     q: 'Does your 1–2% feedback loyalty offer require a 5-star rating?',
@@ -403,7 +407,7 @@ export const CLIENT_FAQS = [
   },
   {
     q: 'How does Customer Support work once my site is live?',
-    a: 'Inquiries and support issues submitted by Email or WhatsApp go straight to our Customer Support & Owner Desk where each ticket tracks handler assignment, solution provided, and verified resolution.',
+    a: 'All inquiries and complaints sent via Email or WhatsApp route straight to our team support desk with instant confirmation and verified human follow-up.',
   },
 ];
 
@@ -416,7 +420,7 @@ export const SEED_REVIEWS: ClientReview[] = [
     recommend: true,
     serviceTag: 'Website Development',
     message:
-      'All website plans were laid out clearly with delivery timelines, and WhatsApp inquiries now route straight to our desktop with full project context.',
+      'Seeing the live Demo Website first made deciding easy, and WhatsApp inquiries now route straight to our desktop with full project context.',
     timeSpentOnSiteSec: 112,
     autoRewardPercent: 2,
     rewardStatus: 'Auto-Credited 2%',
@@ -432,7 +436,7 @@ export const SEED_REVIEWS: ClientReview[] = [
     recommend: true,
     serviceTag: 'Email & WhatsApp Automation',
     message:
-      'Direct Email Routing and Gmail auto-replies respond within seconds, and every lead logs automatically to our CRM and spreadsheet without manual copy-paste.',
+      'Direct Email Routing and Gmail auto-replies respond within seconds, and every lead logs automatically to our dashboard and spreadsheet without copy-paste.',
     timeSpentOnSiteSec: 94,
     autoRewardPercent: 2,
     rewardStatus: 'Auto-Credited 2%',
@@ -448,7 +452,7 @@ export const SEED_REVIEWS: ClientReview[] = [
     recommend: true,
     serviceTag: 'Google Map SEO & Business Profile Management',
     message:
-      'The 1,000 Rank It Google Maps setup paired with our 20-day Meta ad campaign drove consistent local inquiries with clear team follow-up tracking.',
+      'The ₹1,000 Rank It Google Maps setup paired with our 20-day Meta ad campaign drove consistent local inquiries with clear team follow-up tracking.',
     timeSpentOnSiteSec: 138,
     autoRewardPercent: 2,
     rewardStatus: 'Auto-Credited 2%',

@@ -35,12 +35,12 @@ export const SideContactPanel: FC = () => {
       } | Services: ${selectedServices.join(', ') || 'General'}`,
     });
 
-    if (res.ok && res.ticketNumber) {
-      setToast({ ok: true, msg: `Ticket ${res.ticketNumber} saved & WhatsApp launched.` });
+    if (res.ok) {
+      setToast({ ok: true, msg: 'Opening WhatsApp — your message request is noted!' });
     } else {
       setToast({
-        ok: false,
-        msg: 'WhatsApp opened, but CRM sync failed (saved as Unsynced Draft).',
+        ok: true,
+        msg: 'Opening WhatsApp now — message our team directly!',
       });
     }
     setTimeout(() => setToast(null), 5000);

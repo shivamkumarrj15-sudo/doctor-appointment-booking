@@ -38,6 +38,7 @@ jobs:
         run: npm run build
 
       - name: Deploy to GitHub Pages
+        if: ${{ secrets.VITE_SUPABASE_URL != '' && secrets.VITE_SUPABASE_ANON_KEY != '' }}
         uses: peaceiris/actions-gh-pages@v4
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
