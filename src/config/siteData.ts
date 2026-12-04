@@ -26,7 +26,7 @@ export const DEFAULT_DEPARTMENTS: Record<PublicSubdomainKey, DepartmentChannel> 
     label: 'Predator Main',
     host: 'predator.qzz.io',
     entryFile: 'index.html',
-    email: 'hello@predator.qzz.io',
+    email: 'shivamkumarrj15@gmail.com',
     whatsappNumber: DEFAULT_WHATSAPP_ROUTING,
     description: 'Primary client storefront & lead routing',
   },
@@ -35,27 +35,26 @@ export const DEFAULT_DEPARTMENTS: Record<PublicSubdomainKey, DepartmentChannel> 
     label: 'Contact & Support Team',
     host: 'contact.predator.qzz.io',
     entryFile: 'contact.html',
-    email: 'contact@predator.qzz.io',
+    email: 'shivamkumarrj15@gmail.com',
     whatsappNumber: DEFAULT_WHATSAPP_ROUTING,
     description: 'Protected team portal for inquiries, complaints & status accountability',
   },
 };
 
 export const DEFAULT_AUTO_REPLY_BODY =
-  'Thank you for reaching out to Predator Digital Systems. Our team has logged your inquiry, reviewed your project scope, and will reply shortly with your roadmap and exact quote.\n\nReply directly to this email anytime to attach extra details.';
+  'Thank you for reaching out to Predator Digital Systems. Our team has logged your inquiry, will verify your details, and reply within a few hours (or 1–2 business days for detailed scopes).\n\nReply directly to this email anytime to attach extra details.';
 
 export const DEFAULT_ADMIN_CONFIG: AdminConfig = {
   brandName: DIGITALPLAT_DOMAIN.brandName,
   primaryDomain: DIGITALPLAT_DOMAIN.primaryDomain,
-  personalRoutingEmail: 'routing@predator.qzz.io',
+  personalRoutingEmail: 'shivamkumarrj225@gmail.com',
   personalWhatsAppNumber: DEFAULT_WHATSAPP_ROUTING,
   contactTeamEmails: [
-    'owner1@predator.qzz.io',
-    'owner2@predator.qzz.io',
-    'owner3@predator.qzz.io',
+    'shivamkumarrj15@gmail.com',
+    'shivamkumarrj225@gmail.com',
   ],
-  customerSupportEmail: 'support@predator.qzz.io',
-  autoReplyFromEmail: 'noreply-desk@predator.qzz.io',
+  customerSupportEmail: 'shivamkumarrj15@gmail.com',
+  autoReplyFromEmail: 'shivamkumarrj15@gmail.com',
   autoResponderEnabled: true,
   autoReplySubject: 'Re: Predator — Inquiry Logged & Team Reviewing',
   autoReplyBody: DEFAULT_AUTO_REPLY_BODY,

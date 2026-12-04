@@ -63,7 +63,11 @@ export function createEmailAdapterFromEnv(): UnifiedEmailAdapter {
     gmailSecretAvailable: Boolean(Deno.env.get('GMAIL_CLIENT_SECRET')),
     smtpRelayUrl: Deno.env.get('SMTP_RELAY_URL') || undefined,
     smtpRelaySecret: Deno.env.get('SMTP_RELAY_SECRET') || undefined,
-    supportFromEmail: Deno.env.get('SUPPORT_FROM_EMAIL') || undefined,
+    smtpHost: Deno.env.get('SMTP_HOST') || 'smtp.gmail.com',
+    smtpPort: Number(Deno.env.get('SMTP_PORT') || 465),
+    smtpUser: Deno.env.get('SMTP_USER') || undefined,
+    smtpPass: Deno.env.get('SMTP_PASS') || undefined,
+    supportFromEmail: Deno.env.get('SUPPORT_FROM_EMAIL') || Deno.env.get('SMTP_USER') || undefined,
     supportFromName: Deno.env.get('SUPPORT_FROM_NAME') || 'Predator Support Desk',
   });
 }
