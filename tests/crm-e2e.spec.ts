@@ -67,6 +67,12 @@ test('E2E-01 (TEST 20, TEST 21, Unconfigured Mode): Public site works cleanly, 0
   expect(tabletOverflow).toBe(false);
 
   // Without runtime Supabase config, contact.html & admin.html MUST clearly say NOT CONNECTED (zero default passcode bypass!)
+  await page.addInitScript(() => {
+    (window as unknown as { __PREDATOR_RUNTIME_CONFIG__: { supabaseUrl: string; supabaseAnonKey: string } }).__PREDATOR_RUNTIME_CONFIG__ = {
+      supabaseUrl: '',
+      supabaseAnonKey: '',
+    };
+  });
   await page.goto(`${BASE_URL}/contact.html`, { waitUntil: 'networkidle' });
   await expect(page.getByText('SUPABASE NOT CONNECTED')).toBeVisible();
 
@@ -94,17 +100,37 @@ test('E2E-02 to E2E-05 (TEST 01, 13, 14, 15, 17, 18, 22, 24): Multi-browser inta
 
   await visitorPage.goto(`${BASE_URL}/index.html`, { waitUntil: 'networkidle' });
   const emailSection = visitorPage.locator('#contact form');
-  await emailSection.getByPlaceholder('Your Name (optional)').fill('Neha Kapoor');
-  await emailSection.getByPlaceholder('Your Email (for reply)').fill('neha@kapoorfoods.in');
-  await emailSection.getByPlaceholder('Phone (optional)').fill('+91 9811122334');
-  await emailSection
-    .getByPlaceholder('Ask about pricing, websites, SEO, complaints, or custom tool automation...')
-    .fill('Need Advanced Website + WhatsApp Automation with pricing breakdown.');
 
-  await emailSection.getByRole('button', { name: /Submit CRM Ticket/i }).click();
+  // Visitor should NOT see any email field inside Quick Email Contact; only picking an option is checked
+  await expect(emailSection.getByPlaceholder('Your Email (for reply)')).toHaveCount(0);
+  await emailSection.getByRole('button', { name: 'General Inquiry' }).click();
+  await emailSection.getByRole('button', { name: /Send Email/i }).click();
+  await expect(visitorPage.getByText(/Please select an option above/i)).toBeVisible();
+
+  // Select Website Development (leaving notes completely optional also works; fill optional fields for portal trace)
+  await emailSection.getByRole('button', { name: 'Website Development' }).click();
+  await emailSection.getByPlaceholder('Your Name (optional)').fill('Neha Kapoor');
+  await emailSection.getByPlaceholder('Phone / WhatsApp (optional)').fill('+91 9811122334');
+  await emailSection.getByRole('button', { name: /Send Email/i }).click();
   await expect(visitorPage.getByText(/Saved Successfully — Ticket PRD-/i)).toBeVisible();
-  // Because mock SMTP was set to failEmailInitially: true, confirmation email failure must be honestly reported!
-  await expect(visitorPage.getByText(/confirmation email failed/i)).toBeVisible();
+
+  // Also queue one direct email intake payload while mock SMTP fails so Admin Retry flow (TEST 22) is tested end-to-end
+  await visitorPage.evaluate(
+    async ({ supaUrl, anonKey }) => {
+      await fetch(`${supaUrl}/functions/v1/public-intake`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', apikey: anonKey },
+        body: JSON.stringify({
+          channel: 'WEBSITE_EMAIL',
+          name: 'Neha Kapoor',
+          email: 'neha@kapoorfoods.in',
+          notes: 'Need Advanced Website + WhatsApp Automation with pricing breakdown.',
+          privacyConsentAccepted: true,
+        }),
+      });
+    },
+    { supaUrl: supaServer.url, anonKey: supaServer.anonKey }
+  );
   await visitorCtx.close();
 
   // --- BROWSER CONTEXT B: Separate Browser Session logs into Contact Portal via Supabase Auth ---

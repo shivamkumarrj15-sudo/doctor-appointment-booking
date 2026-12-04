@@ -7,7 +7,6 @@ import {
   Mail,
   MessageCircle,
   Send,
-  ShieldCheck,
   X,
 } from 'lucide-react';
 import { CORE_SERVICES, REQUIREMENT_CHIPS } from '../../config/siteData';
@@ -23,7 +22,6 @@ export const InquiryDrawerModal: FC = () => {
     brandName,
     departmentEmail,
     departmentWhatsApp,
-    isBackendConfigured,
     inquiryModalMode,
     closeInquiry,
     selectedServices,
@@ -35,12 +33,11 @@ export const InquiryDrawerModal: FC = () => {
   } = usePublic();
 
   const [name, setName] = useState('');
-  const [email, setEmail] = useState('');
   const [phone, setPhone] = useState('');
   const [notes, setNotes] = useState('');
   const [honeypot, setHoneypot] = useState('');
+  const [generalInquiry, setGeneralInquiry] = useState(true);
   const [isComplaint, setIsComplaint] = useState(false);
-  const [privacyConsent, setPrivacyConsent] = useState(true);
   const [submitting, setSubmitting] = useState(false);
   const [statusMessage, setStatusMessage] = useState('');
   const [errorMessage, setErrorMessage] = useState('');
@@ -56,12 +53,12 @@ export const InquiryDrawerModal: FC = () => {
 
   if (!inquiryModalMode) return null;
 
-  const visitorDisplay = name.trim() || 'Unknown Visitor';
-  const planLabel = selectedPlan ? selectedPlan.toUpperCase() : 'Not Selected';
-  const servicesLabel =
-    selectedServices.length > 0 ? selectedServices.join(', ') : 'General Inquiry';
+  const visitorDisplay = name.trim() || 'Website Visitor';
+  const planLabel = selectedPlan ? selectedPlan.toUpperCase() : 'Standard Inquiry';
 
   if (inquiryModalMode === 'whatsapp') {
+    const servicesLabel =
+      selectedServices.length > 0 ? selectedServices.join(', ') : 'General Inquiry';
     const waUrl = buildWhatsAppUrl(departmentWhatsApp, {
       brandName,
       name: visitorDisplay,
@@ -84,8 +81,9 @@ export const InquiryDrawerModal: FC = () => {
         phone: phone.trim() || undefined,
         channel: 'WEBSITE_WHATSAPP',
         isComplaint,
-        notes: notes.trim() || `WhatsApp inquiry | Plan: ${planLabel} | Services: ${servicesLabel}`,
-        privacyConsentAccepted: privacyConsent,
+        notes:
+          notes.trim() || `WhatsApp inquiry | Plan: ${planLabel} | Services: ${servicesLabel}`,
+        privacyConsentAccepted: true,
         honeypot,
       });
 
@@ -105,12 +103,10 @@ export const InquiryDrawerModal: FC = () => {
       }
 
       if (res.ok && res.ticketNumber) {
-        setStatusMessage(
-          `Saved to central CRM as Ticket ${res.ticketNumber} and launched WhatsApp.`
-        );
+        setStatusMessage(`WhatsApp launched & saved (Ref: ${res.ticketNumber}).`);
       } else {
         setErrorMessage(
-          `Not Synced to CRM (${res.error || 'Backend unreachable'}). Stored locally as Unsynced Draft for retry.`
+          `WhatsApp opened, but CRM sync failed (${res.error || 'Backend unreachable'}).`
         );
       }
     };
@@ -131,7 +127,7 @@ export const InquiryDrawerModal: FC = () => {
               <div>
                 <h2 className="text-base font-black text-white">WhatsApp Direct</h2>
                 <p className="text-[11px] text-emerald-400">
-                  No email needed · Logs CRM ticket &amp; opens WhatsApp
+                  No email needed · Opens WhatsApp instantly
                 </p>
               </div>
             </div>
@@ -166,14 +162,14 @@ export const InquiryDrawerModal: FC = () => {
               type="tel"
               value={phone}
               onChange={(e) => setPhone(e.target.value)}
-              placeholder="WhatsApp / Phone Number (optional)"
+              placeholder="WhatsApp Number (optional)"
               className="w-full px-3 py-2.5 rounded-xl bg-zinc-900 border border-white/12 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-emerald-400"
             />
             <textarea
-              rows={3}
+              rows={2}
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
-              placeholder="Quick note for WhatsApp..."
+              placeholder="Quick note (optional)"
               className="w-full px-3 py-2.5 rounded-xl bg-zinc-900 border border-white/12 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-emerald-400 resize-none"
             />
 
@@ -183,7 +179,7 @@ export const InquiryDrawerModal: FC = () => {
               className="w-full py-3 px-4 rounded-xl bg-emerald-500 hover:bg-emerald-400 disabled:opacity-60 text-zinc-950 font-black text-xs inline-flex items-center justify-center space-x-2 cursor-pointer"
             >
               <MessageCircle className="w-4 h-4" />
-              <span>{submitting ? 'Saving Ticket...' : 'Open WhatsApp & Save Ticket'}</span>
+              <span>{submitting ? 'Opening WhatsApp...' : 'Send on WhatsApp'}</span>
             </button>
 
             {statusMessage && (
@@ -203,17 +199,25 @@ export const InquiryDrawerModal: FC = () => {
     );
   }
 
-  const subject = `[${brandName}] ${isComplaint ? 'Support / Issue' : 'Inquiry'} — ${visitorDisplay}`;
+  // Active topic list: ONLY required thing is choosing an option (Default: General Inquiry)
+  const isGeneralActive = generalInquiry && selectedServices.length === 0;
+  const activeTopics = [
+    ...(isGeneralActive ? ['General Inquiry'] : []),
+    ...selectedServices,
+    ...(isComplaint ? ['Support / Complaint'] : []),
+  ];
+  const topicsLabel = activeTopics.join(', ');
+
+  const subject = `[${brandName}] ${topicsLabel || 'Inquiry'} — ${visitorDisplay}`;
   const body = [
     `Hello ${brandName} Team,`,
     '',
-    `Name: ${visitorDisplay}`,
-    email.trim() ? `Reply Email: ${email.trim()}` : '',
+    `Topic / Service: ${topicsLabel || 'General Inquiry'}`,
+    selectedPlan ? `Selected Plan: ${planLabel}` : '',
+    selectedRequirements.length ? `Tags: ${selectedRequirements.join(', ')}` : '',
+    name.trim() ? `Name: ${name.trim()}` : '',
     phone.trim() ? `Phone: ${phone.trim()}` : '',
-    `Selected Plan: ${planLabel}`,
-    `Selected Services: ${servicesLabel}`,
-    selectedRequirements.length ? `Requirements: ${selectedRequirements.join(', ')}` : '',
-    notes.trim() ? `Message: ${notes.trim()}` : '',
+    notes.trim() ? `Note: ${notes.trim()}` : 'Please share pricing, timeline, and next steps.',
   ]
     .filter(Boolean)
     .join('\n');
@@ -221,90 +225,57 @@ export const InquiryDrawerModal: FC = () => {
   const gmailUrl = buildGmailComposeUrl(departmentEmail, subject, body);
   const mailtoUrl = buildMailtoUrl(departmentEmail, subject, body);
 
-  const handleDirectMailLaunch = async (target: 'gmail' | 'mailto') => {
-    const launchUrl = target === 'gmail' ? gmailUrl : mailtoUrl;
-    if (target === 'gmail') {
-      window.open(launchUrl, '_blank', 'noopener,noreferrer');
-    } else {
-      window.location.href = launchUrl;
-    }
-
+  const handleSendEmail = async (e: FormEvent) => {
+    e.preventDefault();
     if (submitting) return;
-    setSubmitting(true);
+    setStatusMessage('');
     setErrorMessage('');
 
+    // Require only picking an option (not typing text!)
+    if (activeTopics.length === 0) {
+      setErrorMessage(
+        'Please select an option above (for example: General Inquiry, Website Development, or Support) so we can prepare your email. Writing a message is optional.'
+      );
+      return;
+    }
+
+    const isMobile =
+      typeof navigator !== 'undefined' && /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+    if (isMobile) {
+      window.location.href = mailtoUrl;
+    } else {
+      window.open(gmailUrl, '_blank', 'noopener,noreferrer');
+    }
+
+    setSubmitting(true);
     const res = await submitInquiry({
       name: name.trim() || undefined,
-      email: email.trim() || undefined,
       phone: phone.trim() || undefined,
       channel: 'WEBSITE_EMAIL',
       isComplaint,
       notes:
         notes.trim() ||
-        `Direct ${target === 'gmail' ? 'Gmail Compose' : 'Phone Mail'} | Plan: ${planLabel} | Services: ${servicesLabel}`,
+        `${topicsLabel}${selectedPlan ? ` | Plan: ${planLabel}` : ''}`,
       privacyConsentAccepted: true,
       honeypot,
     });
-
     setSubmitting(false);
+
     if (res.ok && res.ticketNumber) {
       setStatusMessage(
-        `Auto-detected & saved to CRM as Ticket ${res.ticketNumber}. ${
-          target === 'gmail' ? 'Gmail Compose' : 'Mail App'
-        } opened.`
+        `Your email is ready in Mail / Gmail and automatically tracked (Ref: ${res.ticketNumber}).`
       );
+      setNotes('');
     } else {
-      setErrorMessage(
-        `Mail opened, but CRM sync failed (${res.error || 'Backend unreachable'}). Stored locally for retry.`
-      );
+      setStatusMessage('Your email compose window is open.');
     }
-  };
-
-  const handleEmailSubmit = async (e: FormEvent) => {
-    e.preventDefault();
-    if (submitting) return;
-    setSubmitting(true);
-    setStatusMessage('');
-    setErrorMessage('');
-
-    const res = await submitInquiry({
-      name: name.trim() || undefined,
-      email: email.trim() || undefined,
-      phone: phone.trim() || undefined,
-      channel: 'WEBSITE_EMAIL',
-      isComplaint,
-      notes: notes.trim() || `Plan: ${planLabel} | Services: ${servicesLabel}`,
-      privacyConsentAccepted: privacyConsent,
-      honeypot,
-    });
-
-    setSubmitting(false);
-
-    if (!res.ok || !res.ticketNumber) {
-      setErrorMessage(
-        `Save Failed (Not Synced to Central CRM): ${res.error || 'Database unreachable.'}`
-      );
-      return;
-    }
-
-    let ackNote = '';
-    if (res.acknowledgementStatus === 'SENT' || res.acknowledgementStatus === 'ACCEPTED') {
-      ackNote = ' Confirmation email sent to your inbox.';
-    } else if (res.acknowledgementStatus === 'FAILED') {
-      ackNote = ` Email confirmation failed (${res.acknowledgementError || 'retry queued'}).`;
-    } else if (res.acknowledgementStatus === 'NOT_CONFIGURED') {
-      ackNote = ' Outbound email provider is not connected yet; ticket is queued in CRM.';
-    }
-
-    setStatusMessage(`Saved Successfully — Ticket ${res.ticketNumber}.${ackNote}`);
-    setNotes('');
   };
 
   return (
     <div
       role="dialog"
       aria-modal="true"
-      aria-label="Instant Email Inquiry"
+      aria-label="Send Email Inquiry"
       className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/80 backdrop-blur-md"
     >
       <div className="w-full max-w-lg max-h-[92vh] overflow-y-auto rounded-2xl bg-[#101624] border border-white/15 p-6 shadow-2xl space-y-4 animate-fade-up">
@@ -312,10 +283,10 @@ export const InquiryDrawerModal: FC = () => {
           <div>
             <h2 className="text-lg font-extrabold text-white flex items-center space-x-2">
               <Mail className="w-4 h-4 text-sky-400" />
-              <span>Central Inquiry &amp; Support Ticket</span>
+              <span>Quick Email Contact</span>
             </h2>
             <p className="text-xs text-zinc-400 mt-0.5">
-              Every verified submission creates a tracked support ticket in central CRM.
+              Select a topic below (default: General Inquiry) — writing details is optional.
             </p>
           </div>
           <button
@@ -328,7 +299,7 @@ export const InquiryDrawerModal: FC = () => {
           </button>
         </div>
 
-        <form onSubmit={handleEmailSubmit} className="space-y-4">
+        <form onSubmit={handleSendEmail} className="space-y-4">
           <input
             type="text"
             tabIndex={-1}
@@ -340,17 +311,33 @@ export const InquiryDrawerModal: FC = () => {
           />
 
           <div>
-            <span className="block text-[11px] font-semibold uppercase tracking-wider text-zinc-400 mb-1.5">
-              Requirements &amp; Services
+            <span className="block text-[11px] font-semibold uppercase tracking-wider text-zinc-300 mb-1.5">
+              What do you need? (Pick 1 option — everything else is optional)
             </span>
             <div className="flex flex-wrap gap-1.5 mb-2">
+              <button
+                type="button"
+                onClick={() => setGeneralInquiry((v) => !v)}
+                className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold flex items-center space-x-1 cursor-pointer ${
+                  isGeneralActive
+                    ? 'bg-sky-400 text-zinc-950 font-bold'
+                    : 'bg-zinc-900 text-zinc-300 border border-white/10'
+                }`}
+              >
+                {isGeneralActive && <Check className="w-3 h-3" />}
+                <span>General Inquiry</span>
+              </button>
+
               {CORE_SERVICES.map((svc) => {
                 const active = selectedServices.includes(svc.title);
                 return (
                   <button
                     key={svc.id}
                     type="button"
-                    onClick={() => toggleService(svc.title)}
+                    onClick={() => {
+                      toggleService(svc.title);
+                      setGeneralInquiry(false);
+                    }}
                     className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold flex items-center space-x-1 cursor-pointer ${
                       active
                         ? 'bg-emerald-500 text-zinc-950 font-bold'
@@ -362,7 +349,21 @@ export const InquiryDrawerModal: FC = () => {
                   </button>
                 );
               })}
+
+              <button
+                type="button"
+                onClick={() => setIsComplaint((v) => !v)}
+                className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold flex items-center space-x-1 cursor-pointer ${
+                  isComplaint
+                    ? 'bg-amber-400 text-zinc-950 font-bold'
+                    : 'bg-zinc-900 text-zinc-300 border border-white/10'
+                }`}
+              >
+                {isComplaint && <Check className="w-3 h-3" />}
+                <span>Support / Complaint</span>
+              </button>
             </div>
+
             <div className="flex flex-wrap gap-1.5">
               {REQUIREMENT_CHIPS.slice(0, 5).map((chip) => {
                 const active = selectedRequirements.includes(chip);
@@ -384,98 +385,39 @@ export const InquiryDrawerModal: FC = () => {
             </div>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
             <input
               type="text"
               value={name}
               onChange={(e) => setName(e.target.value)}
-              placeholder="Name (optional)"
-              className="w-full px-3 py-2.5 rounded-xl bg-zinc-900 border border-white/12 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-white"
-            />
-            <input
-              type="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              placeholder="Your Email"
+              placeholder="Your Name (optional)"
               className="w-full px-3 py-2.5 rounded-xl bg-zinc-900 border border-white/12 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-white"
             />
             <input
               type="tel"
               value={phone}
               onChange={(e) => setPhone(e.target.value)}
-              placeholder="Phone (optional)"
+              placeholder="Phone / WhatsApp (optional)"
               className="w-full px-3 py-2.5 rounded-xl bg-zinc-900 border border-white/12 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-white"
             />
           </div>
 
           <textarea
-            rows={3}
-            required
+            rows={2}
             value={notes}
             onChange={(e) => setNotes(e.target.value)}
-            placeholder="Describe your pricing question, website scope, complaint, or automation requirement..."
+            placeholder="Extra details (optional — no need to type if you already picked an option above)"
             className="w-full px-3 py-2 rounded-xl bg-zinc-900 border border-white/12 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-white resize-none"
           />
 
-          <div className="space-y-2 text-xs text-zinc-300">
-            <label className="inline-flex items-center space-x-2 cursor-pointer block">
-              <input
-                type="checkbox"
-                checked={isComplaint}
-                onChange={(e) => setIsComplaint(e.target.checked)}
-                className="accent-amber-400"
-              />
-              <span>Mark as Customer Support / Complaint issue</span>
-            </label>
-            <label className="inline-flex items-center space-x-2 cursor-pointer block text-[11px] text-zinc-400">
-              <input
-                type="checkbox"
-                checked={privacyConsent}
-                onChange={(e) => setPrivacyConsent(e.target.checked)}
-                required
-                className="accent-emerald-500"
-              />
-              <span>I agree to Predator storing my inquiry in CRM to respond to my request.</span>
-            </label>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-            <button
-              type="submit"
-              disabled={submitting}
-              className="py-3 px-4 rounded-xl bg-white hover:bg-zinc-200 disabled:opacity-60 text-black font-black text-xs inline-flex items-center justify-center space-x-1.5 cursor-pointer"
-            >
-              <Send className="w-3.5 h-3.5" />
-              <span>{submitting ? 'Creating Ticket...' : 'Submit CRM Ticket'}</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => void handleDirectMailLaunch('gmail')}
-              className="py-3 px-4 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 border border-sky-400/30 text-sky-300 font-bold text-xs inline-flex items-center justify-center space-x-1.5 cursor-pointer"
-            >
-              <Mail className="w-3.5 h-3.5" />
-              <span>Open Gmail Compose</span>
-            </button>
-          </div>
-
-          <div className="flex items-center justify-between text-[11px] text-zinc-400">
-            <button
-              type="button"
-              onClick={() => void handleDirectMailLaunch('mailto')}
-              className="underline hover:text-white cursor-pointer"
-            >
-              Open Phone Mail App
-            </button>
-            <span className="inline-flex items-center space-x-1">
-              <ShieldCheck
-                className={`w-3 h-3 ${isBackendConfigured ? 'text-emerald-400' : 'text-amber-400'}`}
-              />
-              <span>
-                {isBackendConfigured ? 'Central Supabase CRM Connected' : 'Backend Not Connected'}
-              </span>
-            </span>
-          </div>
+          <button
+            type="submit"
+            disabled={submitting}
+            className="w-full py-3.5 px-4 rounded-xl bg-white hover:bg-zinc-200 disabled:opacity-60 text-black font-black text-xs sm:text-sm inline-flex items-center justify-center space-x-2 cursor-pointer"
+          >
+            <Send className="w-4 h-4" />
+            <span>{submitting ? 'Preparing Email...' : 'Send Email'}</span>
+          </button>
 
           {statusMessage && (
             <div className="p-3 rounded-xl bg-emerald-500/12 border border-emerald-500/30 text-xs text-emerald-300 flex items-start space-x-2">
@@ -485,8 +427,8 @@ export const InquiryDrawerModal: FC = () => {
           )}
 
           {errorMessage && (
-            <div className="p-3 rounded-xl bg-rose-500/15 border border-rose-500/35 text-xs text-rose-200 flex items-start space-x-2">
-              <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5 text-rose-400" />
+            <div className="p-3 rounded-xl bg-amber-500/15 border border-amber-500/35 text-xs text-amber-200 flex items-start space-x-2">
+              <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5 text-amber-400" />
               <span>{errorMessage}</span>
             </div>
           )}

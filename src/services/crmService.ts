@@ -897,6 +897,12 @@ export async function retryOutboundJob(jobId: string) {
   );
 }
 
+export async function deleteOutboundJobAdmin(jobId: string): Promise<void> {
+  if (!supabase) throw new Error('Supabase not configured');
+  const { error } = await supabase.from('outbound_jobs').delete().eq('id', jobId);
+  if (error) throw new Error(error.message);
+}
+
 export async function listWebhookEvents(): Promise<WebhookEventRecord[]> {
   if (!supabase) return [];
   const { data, error } = await supabase
@@ -992,7 +998,10 @@ export async function listAdsAdmin(): Promise<WebsiteAd[]> {
   return ((data as Array<Record<string, unknown>>) || []).map((a) => ({
     id: String(a.id),
     adType: (a.ad_type === 'video' ? 'video' : 'photo') as 'photo' | 'video',
-    placement: (a.placement === 'bottom' ? 'bottom' : 'front') as 'front' | 'bottom',
+    placement: (a.placement === 'bottom' || a.placement === 'guide' ? a.placement : 'front') as
+      | 'front'
+      | 'bottom'
+      | 'guide',
     showOneMinutePopup: Boolean(a.show_one_minute_popup),
     adTopic: a.ad_topic ? String(a.ad_topic) : undefined,
     businessDetails: a.business_details ? String(a.business_details) : undefined,
@@ -1003,12 +1012,39 @@ export async function listAdsAdmin(): Promise<WebsiteAd[]> {
     targetUrl: String(a.target_url || '#services'),
     imageDataUrl: a.image_data_url ? String(a.image_data_url) : undefined,
     videoUrl: a.video_url ? String(a.video_url) : undefined,
-    videoDurationSec: Number(a.video_duration_sec || 8),
+    videoDurationSec: Number(a.video_duration_sec ?? 0),
+    delaySeconds: Number(a.delay_seconds ?? 0),
+    autoplay: a.autoplay === undefined ? true : Boolean(a.autoplay),
     active: Boolean(a.active),
     impressions: Number(a.impressions || 0),
     clicks: Number(a.clicks || 0),
     createdAt: String(a.created_at),
   }));
+}
+
+export async function uploadMarketingMediaAdmin(
+  file: File,
+  folder: 'videos' | 'images' = 'videos'
+): Promise<string> {
+  if (!supabase) throw new Error('Supabase not configured');
+  const cleanName = file.name.replace(/[^a-zA-Z0-9._-]/g, '_');
+  const storagePath = `${folder}/${Date.now()}-${cleanName}`;
+
+  const { error: uploadErr } = await supabase.storage
+    .from('marketing-media')
+    .upload(storagePath, file, {
+      contentType: file.type || (folder === 'videos' ? 'video/mp4' : 'image/png'),
+      upsert: false,
+    });
+  if (uploadErr) {
+    throw new Error(uploadErr.message);
+  }
+
+  const { data } = supabase.storage.from('marketing-media').getPublicUrl(storagePath);
+  if (!data?.publicUrl) {
+    throw new Error('Could not obtain public URL for uploaded media.');
+  }
+  return data.publicUrl;
 }
 
 export async function createAdAdmin(
@@ -1030,7 +1066,9 @@ export async function createAdAdmin(
     target_url: ad.targetUrl,
     image_data_url: ad.imageDataUrl || null,
     video_url: ad.videoUrl || null,
-    video_duration_sec: ad.videoDurationSec,
+    video_duration_sec: Math.max(0, Math.round(Number(ad.videoDurationSec ?? 0))),
+    delay_seconds: Math.max(0, Math.round(Number(ad.delaySeconds ?? 0))),
+    autoplay: ad.autoplay !== false,
     active: ad.active,
     created_by: createdBy,
   });

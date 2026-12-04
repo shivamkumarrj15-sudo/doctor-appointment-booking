@@ -1,5 +1,4 @@
 import { corsHeaders, jsonResponse } from '../_shared/cors.ts';
-import { resolveEmailProviderStatus } from '../_shared/emailAdapter.ts';
 import { resolveWhatsAppStatus } from '../_shared/whatsappAdapter.ts';
 import {
   authenticateStaffRequest,
@@ -87,15 +86,7 @@ Deno.serve(async (req: Request) => {
     const waAdapter = createWhatsAppAdapterFromEnv();
 
     if (action === 'sync_integration_health') {
-      const emailStatus = resolveEmailProviderStatus({
-        resendApiKey: Deno.env.get('RESEND_API_KEY') || undefined,
-        gmailClientId: Deno.env.get('GMAIL_CLIENT_ID') || undefined,
-        gmailClientSecret: Deno.env.get('GMAIL_CLIENT_SECRET') || undefined,
-        gmailRefreshToken: Deno.env.get('GMAIL_REFRESH_TOKEN') || undefined,
-        gmailUserEmail: Deno.env.get('GMAIL_USER_EMAIL') || undefined,
-        supportFromEmail: Deno.env.get('SUPPORT_FROM_EMAIL') || undefined,
-        smtpRelayUrl: Deno.env.get('SMTP_RELAY_URL') || undefined,
-      });
+      const emailStatus = emailAdapter.getStatus();
       const waStatus = resolveWhatsAppStatus({
         accessToken: Deno.env.get('WHATSAPP_ACCESS_TOKEN') || undefined,
         phoneNumberId: Deno.env.get('WHATSAPP_PHONE_NUMBER_ID') || undefined,

@@ -4,6 +4,7 @@
 --   2. supabase/migrations/0002_crm_validation_triggers_and_sla_functions.sql
 --   3. supabase/migrations/0003_role_based_rls_and_storage.sql
 --   4. supabase/migrations/0004_cron_legacy_import_and_realtime.sql
+--   5. supabase/migrations/0005_video_ads_and_admin_email.sql
 --
 -- If applying via Supabase CLI:
 --   supabase db push

@@ -12,14 +12,15 @@ declare global {
 
 function readRuntimeEnv(key: 'VITE_SUPABASE_URL' | 'VITE_SUPABASE_ANON_KEY' | 'VITE_TURNSTILE_SITE_KEY'): string {
   if (typeof window !== 'undefined' && window.__PREDATOR_RUNTIME_CONFIG__) {
-    if (key === 'VITE_SUPABASE_URL' && window.__PREDATOR_RUNTIME_CONFIG__.supabaseUrl) {
-      return window.__PREDATOR_RUNTIME_CONFIG__.supabaseUrl.trim();
+    const cfg = window.__PREDATOR_RUNTIME_CONFIG__;
+    if (key === 'VITE_SUPABASE_URL' && 'supabaseUrl' in cfg) {
+      return (cfg.supabaseUrl || '').trim();
     }
-    if (key === 'VITE_SUPABASE_ANON_KEY' && window.__PREDATOR_RUNTIME_CONFIG__.supabaseAnonKey) {
-      return window.__PREDATOR_RUNTIME_CONFIG__.supabaseAnonKey.trim();
+    if (key === 'VITE_SUPABASE_ANON_KEY' && 'supabaseAnonKey' in cfg) {
+      return (cfg.supabaseAnonKey || '').trim();
     }
-    if (key === 'VITE_TURNSTILE_SITE_KEY' && window.__PREDATOR_RUNTIME_CONFIG__.turnstileSiteKey) {
-      return window.__PREDATOR_RUNTIME_CONFIG__.turnstileSiteKey.trim();
+    if (key === 'VITE_TURNSTILE_SITE_KEY' && 'turnstileSiteKey' in cfg) {
+      return (cfg.turnstileSiteKey || '').trim();
     }
   }
   const viteVal = import.meta.env[key] as string | undefined;

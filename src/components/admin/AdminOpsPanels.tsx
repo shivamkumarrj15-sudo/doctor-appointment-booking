@@ -12,9 +12,11 @@ import {
   RotateCcw,
   Send,
   ShieldAlert,
+  Trash2,
   Upload,
 } from 'lucide-react';
 import {
+  deleteOutboundJobAdmin,
   executeLegacyImportRows,
   previewLegacyImportRows,
   retryOutboundJob,
@@ -401,6 +403,20 @@ export const AdminIntegrationsPanel: FC<IntegrationsAndOutboxPanelProps> = ({
     onRefresh();
   };
 
+  const handleDismissJob = async (jobId: string) => {
+    setBusy(true);
+    setFeedback(null);
+    try {
+      await deleteOutboundJobAdmin(jobId);
+      setFeedback({ ok: true, msg: 'Removed obsolete job from queue.' });
+      onRefresh();
+    } catch (err) {
+      setFeedback({ ok: false, msg: err instanceof Error ? err.message : 'Dismiss failed' });
+    } finally {
+      setBusy(false);
+    }
+  };
+
   return (
     <div className="space-y-6 text-xs">
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -561,15 +577,27 @@ export const AdminIntegrationsPanel: FC<IntegrationsAndOutboxPanelProps> = ({
                   </div>
 
                   {job.status !== 'SENT' && job.status !== 'ACCEPTED' && job.status !== 'DELIVERED' && (
-                    <button
-                      type="button"
-                      disabled={busy}
-                      onClick={() => void handleRetryJob(job.id)}
-                      className="px-3 py-1.5 rounded-lg bg-amber-400 hover:bg-amber-300 text-zinc-950 font-black inline-flex items-center space-x-1 cursor-pointer"
-                    >
-                      <RotateCcw className="w-3 h-3" />
-                      <span>Retry Job</span>
-                    </button>
+                    <div className="flex items-center gap-1.5">
+                      <button
+                        type="button"
+                        disabled={busy}
+                        onClick={() => void handleRetryJob(job.id)}
+                        className="px-3 py-1.5 rounded-lg bg-amber-400 hover:bg-amber-300 text-zinc-950 font-black inline-flex items-center space-x-1 cursor-pointer"
+                      >
+                        <RotateCcw className="w-3 h-3" />
+                        <span>Retry Job</span>
+                      </button>
+                      <button
+                        type="button"
+                        disabled={busy}
+                        onClick={() => void handleDismissJob(job.id)}
+                        title="Dismiss old test job"
+                        className="px-2.5 py-1.5 rounded-lg bg-white/10 hover:bg-rose-500/20 text-zinc-300 hover:text-rose-200 font-bold inline-flex items-center space-x-1 cursor-pointer"
+                      >
+                        <Trash2 className="w-3 h-3" />
+                        <span>Dismiss</span>
+                      </button>
+                    </div>
                   )}
                 </div>
               );

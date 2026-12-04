@@ -186,7 +186,10 @@ export const PublicProvider: FC<{
         const mappedAds = (adRes.data as Array<Record<string, unknown>>).map((a) => ({
           id: String(a.id),
           adType: (a.ad_type === 'video' ? 'video' : 'photo') as 'photo' | 'video',
-          placement: (a.placement === 'bottom' ? 'bottom' : 'front') as 'front' | 'bottom',
+          placement: (a.placement === 'bottom' || a.placement === 'guide' ? a.placement : 'front') as
+            | 'front'
+            | 'bottom'
+            | 'guide',
           showOneMinutePopup: Boolean(a.show_one_minute_popup),
           adTopic: a.ad_topic ? String(a.ad_topic) : undefined,
           businessDetails: a.business_details ? String(a.business_details) : undefined,
@@ -197,7 +200,9 @@ export const PublicProvider: FC<{
           targetUrl: String(a.target_url || '#services'),
           imageDataUrl: a.image_data_url ? String(a.image_data_url) : undefined,
           videoUrl: a.video_url ? String(a.video_url) : undefined,
-          videoDurationSec: Number(a.video_duration_sec || 8),
+          videoDurationSec: Number(a.video_duration_sec ?? 0),
+          delaySeconds: Number(a.delay_seconds ?? 0),
+          autoplay: a.autoplay === undefined ? true : Boolean(a.autoplay),
           active: Boolean(a.active),
           impressions: Number(a.impressions || 0),
           clicks: Number(a.clicks || 0),

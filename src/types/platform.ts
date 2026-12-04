@@ -4,7 +4,7 @@ export type WebsitePlanTierId = 'basic' | 'standard' | 'advanced';
 export type PerformancePlanTierId = '10-day' | '20-day' | '1-month';
 export type PlanTierId = WebsitePlanTierId | PerformancePlanTierId;
 
-export type AdPlacement = 'front' | 'bottom';
+export type AdPlacement = 'front' | 'bottom' | 'guide';
 
 export type AppRole = 'ADMIN' | 'SUPPORT_MANAGER' | 'SUPPORT_AGENT';
 
@@ -117,6 +117,8 @@ export interface WebsiteAd {
   imageDataUrl?: string;
   videoUrl?: string;
   videoDurationSec: number;
+  delaySeconds?: number;
+  autoplay?: boolean;
   active: boolean;
   impressions: number;
   clicks: number;

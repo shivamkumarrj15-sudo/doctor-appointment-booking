@@ -627,4 +627,47 @@ describe('Predator Central CRM — PostgreSQL, RLS, Email/WhatsApp & SLA Engine'
     );
     expect(afterExt.rows[0].first_human_response_at).not.toBeNull();
   });
+
+  it('Migration 0005: Unlimited video ads, custom delay timer, guide placement & admin Gmail defaults', async () => {
+    const slaRes = await pg.query<{ support_email: string; admin_notification_email: string }>(
+      'select support_email, admin_notification_email from public.sla_settings where id = 1'
+    );
+    expect(slaRes.rows[0].support_email).toBe('shivamkumarrj15@gmail.com');
+    expect(slaRes.rows[0].admin_notification_email).toBe('shivamkumarrj225@gmail.com');
+
+    // Insert unlimited-duration guide video (e.g., 420s / 7 min) & 10s-delayed front video ad
+    await pg.query(
+      `insert into public.website_ads
+        (id, ad_type, placement, show_one_minute_popup, headline_text, overlay_text, target_url, video_url, video_duration_sec, delay_seconds, autoplay, active)
+       values
+        ('AD-GUIDE-1', 'video', 'guide', false, 'How Predator Works Guide', 'Full walkthrough for visitors.', '#contact', 'https://example.com/guide.mp4', 0, 0, true, true),
+        ('AD-TIMED-1', 'video', 'front', true, '10s Delayed Video Ad', 'Plays after 10 seconds.', '#services', 'https://example.com/ad.mp4', 420, 10, true, true)`
+    );
+
+    const adsRes = await pg.query<{
+      id: string;
+      placement: string;
+      video_duration_sec: number;
+      delay_seconds: number;
+      autoplay: boolean;
+    }>(
+      `select id, placement, video_duration_sec, delay_seconds, autoplay
+       from public.website_ads order by id`
+    );
+    expect(adsRes.rows).toHaveLength(2);
+    expect(adsRes.rows[0]).toMatchObject({
+      id: 'AD-GUIDE-1',
+      placement: 'guide',
+      video_duration_sec: 0,
+      delay_seconds: 0,
+      autoplay: true,
+    });
+    expect(adsRes.rows[1]).toMatchObject({
+      id: 'AD-TIMED-1',
+      placement: 'front',
+      video_duration_sec: 420,
+      delay_seconds: 10,
+      autoplay: true,
+    });
+  });
 });
