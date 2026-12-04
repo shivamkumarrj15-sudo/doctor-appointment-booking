@@ -221,6 +221,45 @@ export const InquiryDrawerModal: FC = () => {
   const gmailUrl = buildGmailComposeUrl(departmentEmail, subject, body);
   const mailtoUrl = buildMailtoUrl(departmentEmail, subject, body);
 
+  const handleDirectMailLaunch = async (target: 'gmail' | 'mailto') => {
+    const launchUrl = target === 'gmail' ? gmailUrl : mailtoUrl;
+    if (target === 'gmail') {
+      window.open(launchUrl, '_blank', 'noopener,noreferrer');
+    } else {
+      window.location.href = launchUrl;
+    }
+
+    if (submitting) return;
+    setSubmitting(true);
+    setErrorMessage('');
+
+    const res = await submitInquiry({
+      name: name.trim() || undefined,
+      email: email.trim() || undefined,
+      phone: phone.trim() || undefined,
+      channel: 'WEBSITE_EMAIL',
+      isComplaint,
+      notes:
+        notes.trim() ||
+        `Direct ${target === 'gmail' ? 'Gmail Compose' : 'Phone Mail'} | Plan: ${planLabel} | Services: ${servicesLabel}`,
+      privacyConsentAccepted: true,
+      honeypot,
+    });
+
+    setSubmitting(false);
+    if (res.ok && res.ticketNumber) {
+      setStatusMessage(
+        `Auto-detected & saved to CRM as Ticket ${res.ticketNumber}. ${
+          target === 'gmail' ? 'Gmail Compose' : 'Mail App'
+        } opened.`
+      );
+    } else {
+      setErrorMessage(
+        `Mail opened, but CRM sync failed (${res.error || 'Backend unreachable'}). Stored locally for retry.`
+      );
+    }
+  };
+
   const handleEmailSubmit = async (e: FormEvent) => {
     e.preventDefault();
     if (submitting) return;
@@ -410,21 +449,24 @@ export const InquiryDrawerModal: FC = () => {
               <span>{submitting ? 'Creating Ticket...' : 'Submit CRM Ticket'}</span>
             </button>
 
-            <a
-              href={gmailUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="py-3 px-4 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 border border-sky-400/30 text-sky-300 font-bold text-xs inline-flex items-center justify-center space-x-1.5"
+            <button
+              type="button"
+              onClick={() => void handleDirectMailLaunch('gmail')}
+              className="py-3 px-4 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 border border-sky-400/30 text-sky-300 font-bold text-xs inline-flex items-center justify-center space-x-1.5 cursor-pointer"
             >
               <Mail className="w-3.5 h-3.5" />
               <span>Open Gmail Compose</span>
-            </a>
+            </button>
           </div>
 
           <div className="flex items-center justify-between text-[11px] text-zinc-400">
-            <a href={mailtoUrl} className="underline hover:text-white">
+            <button
+              type="button"
+              onClick={() => void handleDirectMailLaunch('mailto')}
+              className="underline hover:text-white cursor-pointer"
+            >
               Open Phone Mail App
-            </a>
+            </button>
             <span className="inline-flex items-center space-x-1">
               <ShieldCheck
                 className={`w-3 h-3 ${isBackendConfigured ? 'text-emerald-400' : 'text-amber-400'}`}

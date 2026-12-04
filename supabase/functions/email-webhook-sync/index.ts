@@ -1,6 +1,7 @@
 import { corsHeaders, jsonResponse } from '../_shared/cors.ts';
 import { processEmailInbound } from '../_shared/crmEngine.ts';
 import {
+  createEmailAdapterFromEnv,
   createServiceSupabase,
   createSupabaseCrmDbGateway,
 } from '../_shared/supabaseDbGateway.ts';
@@ -73,6 +74,7 @@ Deno.serve(async (req: Request) => {
 
   const supabase = createServiceSupabase();
   const db = createSupabaseCrmDbGateway(supabase);
+  const emailAdapter = createEmailAdapterFromEnv();
 
   try {
     const rawBody = await req.text();
@@ -135,18 +137,22 @@ Deno.serve(async (req: Request) => {
         const counterparty = isSent ? toParsed : fromParsed;
         if (!counterparty.email || counterparty.email === supportEmail) continue;
 
-        const res = await processEmailInbound(db, {
-          provider: 'gmail_api',
-          externalEventId: `gmail_${msgData.id}`,
-          providerMessageId: msgData.id,
-          providerThreadId: msgData.threadId,
-          senderEmail: counterparty.email,
-          senderName: counterparty.name,
-          subject,
-          bodyText,
-          isSentExternal: isSent,
-          signatureVerified: true,
-        });
+        const res = await processEmailInbound(
+          db,
+          {
+            provider: 'gmail_api',
+            externalEventId: `gmail_${msgData.id}`,
+            providerMessageId: msgData.id,
+            providerThreadId: msgData.threadId,
+            senderEmail: counterparty.email,
+            senderName: counterparty.name,
+            subject,
+            bodyText,
+            isSentExternal: isSent,
+            signatureVerified: true,
+          },
+          emailAdapter
+        );
         if (res.duplicate) duplicates += 1;
         else synced += 1;
       }
@@ -181,18 +187,22 @@ Deno.serve(async (req: Request) => {
       return jsonResponse({ ok: false, error: 'Missing sender email.' }, 400);
     }
 
-    const result = await processEmailInbound(db, {
-      provider: String(parsed.provider || 'email_webhook'),
-      externalEventId: String(parsed.eventId || parsed.messageId || `${sender.email}_${parsed.subject}`),
-      providerMessageId: String(parsed.messageId || parsed.eventId || `msg_${Date.now()}`),
-      providerThreadId: parsed.threadId ? String(parsed.threadId) : undefined,
-      senderEmail: sender.email,
-      senderName: (parsed.senderName ? String(parsed.senderName) : undefined) || sender.name,
-      subject: String(parsed.subject || 'Inbound Email'),
-      bodyText: String(parsed.text || parsed.bodyText || ''),
-      isSentExternal: Boolean(parsed.isSentExternal),
-      signatureVerified: true,
-    });
+    const result = await processEmailInbound(
+      db,
+      {
+        provider: String(parsed.provider || 'email_webhook'),
+        externalEventId: String(parsed.eventId || parsed.messageId || `${sender.email}_${parsed.subject}`),
+        providerMessageId: String(parsed.messageId || parsed.eventId || `msg_${Date.now()}`),
+        providerThreadId: parsed.threadId ? String(parsed.threadId) : undefined,
+        senderEmail: sender.email,
+        senderName: (parsed.senderName ? String(parsed.senderName) : undefined) || sender.name,
+        subject: String(parsed.subject || 'Inbound Email'),
+        bodyText: String(parsed.text || parsed.bodyText || ''),
+        isSentExternal: Boolean(parsed.isSentExternal),
+        signatureVerified: true,
+      },
+      emailAdapter
+    );
 
     return jsonResponse(result, 200);
   } catch (err) {

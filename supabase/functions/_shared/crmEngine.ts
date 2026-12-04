@@ -353,13 +353,13 @@ export async function processPublicIntake(
     const ackBody = [
       `Hello ${customer.full_name === 'Unknown Visitor' ? 'there' : customer.full_name},`,
       '',
-      `Thank you for contacting Predator Digital Systems. Your inquiry has been logged under Ticket ${ticket.ticket_number}.`,
+      `Thank you for contacting Predator! Your request has been safely received and logged under Ticket ${ticket.ticket_number}.`,
       '',
       `Inquiry Summary: ${requirementSummary}`,
       `Support Desk: ${slaSettings.support_email || 'support@predator.qzz.io'}`,
       '',
-      'Our team will review your requirements and respond shortly.',
-      'Note: This is an automated receipt confirmation; a team member will follow up personally.',
+      'Our team will verify your details and respond within a few hours (or 1–2 business days for detailed project scopes).',
+      'Note: This is an automated confirmation; a dedicated team member will follow up personally.',
     ].join('\n');
 
     const { row: ackMsgRow } = await db.insertTicketMessage({
@@ -488,7 +488,8 @@ export async function processEmailInbound(
     bodyText: string;
     isSentExternal?: boolean;
     signatureVerified: boolean;
-  }
+  },
+  emailAdapter?: UnifiedEmailAdapter
 ): Promise<{ ok: boolean; duplicate?: boolean; ticketId?: string; messageId?: string }> {
   const hash = await sha256Hex(JSON.stringify(payload));
   const wh = await db.insertWebhookEvent({
@@ -522,6 +523,7 @@ export async function processEmailInbound(
       leadSource: 'inbound_email',
     });
 
+    const isBrandNewTicket = !ticket;
     if (!ticket) {
       ticket = await db.createTicket({
         customer_id: customer.id,
@@ -580,6 +582,46 @@ export async function processEmailInbound(
       is_automated: false,
       metadata: payload.isSentExternal ? { synced_external_mailbox: true } : {},
     });
+
+    // Send polite automated verification reply on brand-new inbound emails when email provider is configured
+    if (isBrandNewTicket && !payload.isSentExternal && !msgRes.duplicate && emailAdapter) {
+      const adapterStatus = emailAdapter.getStatus();
+      if (adapterStatus.configured) {
+        const ackSubject = `Re: ${payload.subject.trim() || 'Your Inquiry'} [${ticket.ticket_number}]`;
+        const ackBody = [
+          `Hello ${customer.full_name === 'Unknown Visitor' ? 'there' : customer.full_name},`,
+          '',
+          `Thank you for emailing Predator! We have received your message and created Ticket ${ticket.ticket_number}.`,
+          '',
+          'Our team will verify your request and get back to you within a few hours (or 1–2 business days for detailed scopes).',
+          'Note: This is an automated verification receipt; a team specialist will reply personally.',
+        ].join('\n');
+
+        const ackSend = await emailAdapter.sendEmail({
+          to: [cleanEmail],
+          subject: ackSubject,
+          text: ackBody,
+          inReplyTo: payload.providerMessageId,
+          threadId: payload.providerThreadId || undefined,
+        });
+
+        await db.insertTicketMessage({
+          ticket_id: ticket.id,
+          sender_type: 'AUTOMATION',
+          sender_identity: adapterStatus.provider,
+          direction: 'OUTBOUND',
+          channel: 'EMAIL',
+          subject: ackSubject,
+          message_body: ackBody,
+          provider: ackSend.provider,
+          provider_message_id: ackSend.providerMessageId || null,
+          provider_thread_id: ackSend.providerThreadId || payload.providerThreadId || null,
+          delivery_status: ackSend.ok ? ackSend.status : 'FAILED',
+          delivery_error: ackSend.ok ? null : ackSend.error || 'Auto-reply send failed',
+          is_automated: true,
+        });
+      }
+    }
 
     if (wh.id) {
       await db.updateWebhookEvent(wh.id, msgRes.duplicate ? 'DUPLICATE' : 'PROCESSED');
