@@ -188,19 +188,27 @@ test('E2E-02 to E2E-05 (TEST 01, 13, 14, 15, 17, 18, 22, 24): Multi-browser inta
 
   await expect(teamPage.getByText('Central CRM Executive Overview')).toBeVisible();
 
-  // Customer Master Profile check (TEST 14)
+  // Customer Master Profile check (TEST 14) via simplified Inquiries & Customers group -> Customer Profiles tab
+  await teamPage.getByRole('button', { name: /Inquiries & Customers/i }).click();
   await teamPage.getByRole('button', { name: /Customer Profiles/i }).click();
   await teamPage.getByText('Neha Kapoor').first().click();
   await expect(teamPage.getByText(/MASTER CUSTOMER PROFILE/i)).toBeVisible();
   await expect(teamPage.getByText(/Complete Customer Communication & Audit Timeline/i)).toBeVisible();
   await teamPage.getByRole('button', { name: 'Close customer profile' }).click();
 
-  // Failed outbound job visible & retryable once email recovers (TEST 22)
+  // Failed outbound job visible & retryable once email recovers (TEST 22) via Integrations & Backup -> Integrations & Jobs tab
+  await teamPage.getByRole('button', { name: /Integrations & Backup/i }).click();
   await teamPage.getByRole('button', { name: /Integrations & Jobs/i }).click();
   await expect(teamPage.getByText('FAILED (tries: 1/5)')).toBeVisible();
   supaServer.setFailEmail(false);
   await teamPage.getByRole('button', { name: /Retry Job/i }).first().click();
   await expect(teamPage.getByText(/Job retried/i)).toBeVisible();
+
+  // Dark & Light Theme toggle verification on Admin Portal
+  await teamPage.getByRole('button', { name: /Switch to Light Theme/i }).click();
+  await expect(teamPage.locator('.portal-theme-light')).toBeVisible();
+  await teamPage.getByRole('button', { name: /Switch to Dark Theme/i }).click();
+  await expect(teamPage.locator('.portal-theme-light')).toHaveCount(0);
 
   // Sign out & try signing into admin.html as SUPPORT_AGENT -> blocked 403 (TEST 15)
   await teamPage.getByRole('button', { name: /Sign Out/i }).click();

@@ -137,3 +137,128 @@ body {
     transition: none;
   }
 }
+
+/* Crisp Light Theme exclusively for Contact Team Portal & Admin Console */
+.portal-theme-light {
+  color-scheme: light;
+  background-color: #f1f5f9 !important;
+  color: #0f172a !important;
+}
+
+.portal-theme-light header,
+.portal-theme-light [class*="bg-[#0A0F1A]"] {
+  background-color: rgba(255, 255, 255, 0.96) !important;
+  border-color: #cbd5e1 !important;
+}
+
+.portal-theme-light [class*="bg-[#070B12]"],
+.portal-theme-light [class*="bg-[#101624]"] {
+  background-color: #ffffff !important;
+  border-color: #cbd5e1 !important;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
+}
+
+.portal-theme-light [class*="bg-[#0B101B]"],
+.portal-theme-light .bg-zinc-900,
+.portal-theme-light .bg-zinc-800 {
+  background-color: #f8fafc !important;
+  border-color: #cbd5e1 !important;
+}
+
+.portal-theme-light [class*="bg-[#19101"],
+.portal-theme-light [class*="bg-rose-500/1"] {
+  background-color: #fff1f2 !important;
+  border-color: #fecdd3 !important;
+}
+
+.portal-theme-light [class*="bg-[#19140E]"],
+.portal-theme-light [class*="bg-amber-500/1"],
+.portal-theme-light [class*="bg-amber-400/2"] {
+  background-color: #fffbeb !important;
+  border-color: #fde68a !important;
+}
+
+.portal-theme-light [class*="bg-[#0E1817]"],
+.portal-theme-light [class*="bg-emerald-500/1"] {
+  background-color: #ecfdf5 !important;
+  border-color: #a7f3d0 !important;
+}
+
+.portal-theme-light [class*="bg-sky-500/1"] {
+  background-color: #f0f9ff !important;
+  border-color: #bae6fd !important;
+}
+
+.portal-theme-light .text-white {
+  color: #0f172a !important;
+}
+
+.portal-theme-light .bg-rose-500 .text-white,
+.portal-theme-light .bg-rose-500.text-white,
+.portal-theme-light .bg-black .text-white,
+.portal-theme-light .bg-black.text-white {
+  color: #ffffff !important;
+}
+
+.portal-theme-light .bg-white.text-black {
+  background-color: #0f172a !important;
+  color: #ffffff !important;
+}
+
+.portal-theme-light .bg-white.text-black .text-black {
+  color: #ffffff !important;
+}
+
+.portal-theme-light .text-zinc-200,
+.portal-theme-light .text-zinc-300 {
+  color: #334155 !important;
+}
+
+.portal-theme-light .text-zinc-400,
+.portal-theme-light .text-zinc-500 {
+  color: #475569 !important;
+}
+
+.portal-theme-light .text-emerald-300,
+.portal-theme-light .text-emerald-400 {
+  color: #047857 !important;
+}
+
+.portal-theme-light .text-amber-200,
+.portal-theme-light .text-amber-300,
+.portal-theme-light .text-amber-400 {
+  color: #b45309 !important;
+}
+
+.portal-theme-light .text-rose-200,
+.portal-theme-light .text-rose-300,
+.portal-theme-light .text-rose-400 {
+  color: #be123c !important;
+}
+
+.portal-theme-light .text-sky-300,
+.portal-theme-light .text-sky-400 {
+  color: #0369a1 !important;
+}
+
+.portal-theme-light [class*="border-white/"] {
+  border-color: #e2e8f0 !important;
+}
+
+.portal-theme-light [class*="bg-white/"] {
+  background-color: #e2e8f0 !important;
+  color: #0f172a !important;
+}
+
+.portal-theme-light input,
+.portal-theme-light select,
+.portal-theme-light textarea {
+  background-color: #ffffff !important;
+  color: #0f172a !important;
+  border-color: #cbd5e1 !important;
+}
+
+.portal-theme-light input::placeholder,
+.portal-theme-light textarea::placeholder {
+  color: #64748b !important;
+}

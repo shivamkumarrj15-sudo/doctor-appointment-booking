@@ -36,6 +36,7 @@ import type {
   TicketStatus,
   TicketWorkspaceData,
 } from '../../types/platform';
+import { buildDirectCustomerWhatsAppUrl } from '../../utils/integrations';
 
 const WORKFLOW_STATUSES: TicketStatus[] = [
   'NEW',
@@ -770,8 +771,37 @@ export const TicketWorkspacePanels: FC<TicketWorkspacePanelsProps> = ({
                     )}
 
                     {replyChannel === 'WHATSAPP' && !whatsappConnected && (
-                      <div className="p-2.5 rounded-lg bg-rose-500/12 border border-rose-500/35 text-rose-200 text-[11px]">
-                        <strong>WhatsApp Business Platform: NOT CONNECTED.</strong> Configure Meta <code className="text-white">WHATSAPP_ACCESS_TOKEN</code> and <code className="text-white">WHATSAPP_PHONE_NUMBER_ID</code> in Supabase secrets before dispatching WhatsApp API messages.
+                      <div className="p-3 rounded-lg bg-rose-500/12 border border-rose-500/35 text-rose-200 text-[11px] space-y-2">
+                        <div>
+                          <strong>WhatsApp Business Platform: NOT CONNECTED.</strong> Auto background API sends require Meta <code className="text-white">WHATSAPP_ACCESS_TOKEN</code> and <code className="text-white">WHATSAPP_PHONE_NUMBER_ID</code> in Supabase secrets.
+                        </div>
+                        {(() => {
+                          const directWa = buildDirectCustomerWhatsAppUrl(
+                            workspace.ticket.customer?.phone,
+                            replyBody.trim() ||
+                              `Hello ${workspace.ticket.customer?.full_name || 'there'}, regarding ${workspace.ticket.ticket_number}: `
+                          );
+                          return directWa ? (
+                            <div className="flex flex-wrap items-center gap-2 pt-0.5">
+                              <a
+                                href={directWa}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="px-3 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-black inline-flex items-center space-x-1.5"
+                              >
+                                <MessageCircle className="w-3.5 h-3.5" />
+                                <span>Open WhatsApp Web / App Now ↗</span>
+                              </a>
+                              <span className="text-[10px] text-zinc-300">
+                                Sends directly from your WhatsApp Web / phone, then log under Call Log.
+                              </span>
+                            </div>
+                          ) : (
+                            <div className="text-[10px] text-amber-300">
+                              No phone number saved on this customer yet — add phone in Customer Profile to launch WhatsApp Web directly.
+                            </div>
+                          );
+                        })()}
                       </div>
                     )}
 

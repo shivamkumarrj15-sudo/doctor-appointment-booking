@@ -13,14 +13,17 @@ import {
   Layers,
   LogOut,
   Megaphone,
+  Moon,
   PlugZap,
   Plus,
   RefreshCw,
   Search,
   ShieldAlert,
+  Sun,
   UserPlus,
   Users,
 } from 'lucide-react';
+import { usePortalTheme } from '../../lib/portalTheme';
 import { supabase } from '../../lib/supabaseClient';
 import {
   adminRequestTicketUpdate,
@@ -86,6 +89,7 @@ type AdminSection =
   | 'dns';
 
 export const AdminDashboard: FC = () => {
+  const { isLight, toggleTheme } = usePortalTheme();
   const [session, setSession] = useState<StaffSessionState>({
     configured: false,
     authenticated: false,
@@ -123,20 +127,24 @@ export const AdminDashboard: FC = () => {
 
   if (!session.configured || !session.authenticated || !session.profile || session.profile.role !== 'ADMIN') {
     return (
-      <AuthGateCard
-        portalTitle="Predator Admin Control Center"
-        portalSubtitle="Authorized ADMIN authentication required via Supabase Auth"
-        requireAdminRole
-        session={session}
-        loading={sessionLoading}
-        onAuthenticated={() => void refreshSession()}
-      />
+      <div className={isLight ? 'portal-theme-light' : ''}>
+        <AuthGateCard
+          portalTitle="Predator Admin Control Center"
+          portalSubtitle="Authorized ADMIN authentication required via Supabase Auth"
+          requireAdminRole
+          session={session}
+          loading={sessionLoading}
+          onAuthenticated={() => void refreshSession()}
+        />
+      </div>
     );
   }
 
   return (
     <AuthenticatedAdminWorkspace
       activeAdmin={session.profile}
+      isLight={isLight}
+      toggleTheme={toggleTheme}
       onSignedOut={() => void refreshSession()}
     />
   );
@@ -144,8 +152,10 @@ export const AdminDashboard: FC = () => {
 
 const AuthenticatedAdminWorkspace: FC<{
   activeAdmin: StaffProfile;
+  isLight: boolean;
+  toggleTheme: () => void;
   onSignedOut: () => void;
-}> = ({ activeAdmin, onSignedOut }) => {
+}> = ({ activeAdmin, isLight, toggleTheme, onSignedOut }) => {
   const [section, setSection] = useState<AdminSection>('overview');
   const [refreshSignal, setRefreshSignal] = useState(0);
   const [loadError, setLoadError] = useState('');
@@ -366,25 +376,106 @@ const AuthenticatedAdminWorkspace: FC<{
     }
   };
 
-  const navItems: Array<{
-    id: AdminSection;
+  const navGroups: Array<{
+    id: 'overview' | 'crm' | 'ads' | 'team_ops' | 'growth' | 'system';
     label: string;
+    primarySection: AdminSection;
+    sections: AdminSection[];
     icon: FC<{ className?: string }>;
     badge?: number;
   }> = [
-    { id: 'overview', label: 'Executive Overview', icon: LayoutDashboard, badge: metrics.overdue || undefined },
-    { id: 'tickets', label: 'Ticket & Review Queue', icon: Layers, badge: metrics.incomplete || undefined },
-    { id: 'customers', label: 'Customer Profiles', icon: Users, badge: customers.length || undefined },
-    { id: 'follow_ups', label: 'Follow-Ups', icon: CalendarClock, badge: metrics.followUpsDueToday || undefined },
-    { id: 'team', label: 'Team & Performance', icon: UserPlus, badge: staffList.length || undefined },
-    { id: 'sla', label: 'SLA & Escalation', icon: Clock },
-    { id: 'integrations', label: 'Integrations & Jobs', icon: PlugZap, badge: metrics.failedJobs || undefined },
-    { id: 'migration', label: 'Backup & Migration', icon: HardDrive },
-    { id: 'ads', label: 'Ads Studio', icon: Megaphone, badge: ads.filter((a) => a.active).length || undefined },
-    { id: 'reviews', label: 'Reviews', icon: BarChart3, badge: reviews.length || undefined },
-    { id: 'seo', label: 'Real SEO Topics', icon: Search },
-    { id: 'dns', label: 'Domains & DNS', icon: Globe },
+    {
+      id: 'overview',
+      label: 'Overview',
+      primarySection: 'overview',
+      sections: ['overview'],
+      icon: LayoutDashboard,
+      badge: metrics.overdue || undefined,
+    },
+    {
+      id: 'crm',
+      label: 'Inquiries & Customers',
+      primarySection: 'tickets',
+      sections: ['tickets', 'customers', 'follow_ups'],
+      icon: Layers,
+      badge: metrics.incomplete + metrics.followUpsDueToday || undefined,
+    },
+    {
+      id: 'ads',
+      label: 'Ads & Video Studio',
+      primarySection: 'ads',
+      sections: ['ads'],
+      icon: Megaphone,
+      badge: ads.filter((a) => a.active).length || undefined,
+    },
+    {
+      id: 'team_ops',
+      label: 'Team & SLA Timings',
+      primarySection: 'team',
+      sections: ['team', 'sla'],
+      icon: Users,
+      badge: staffList.length || undefined,
+    },
+    {
+      id: 'growth',
+      label: 'Reviews & SEO',
+      primarySection: 'reviews',
+      sections: ['reviews', 'seo'],
+      icon: BarChart3,
+      badge: reviews.length || undefined,
+    },
+    {
+      id: 'system',
+      label: 'Integrations & Backup',
+      primarySection: 'integrations',
+      sections: ['integrations', 'migration', 'dns'],
+      icon: PlugZap,
+      badge: metrics.failedJobs || undefined,
+    },
   ];
+
+  const subTabGroups: Array<{
+    sections: AdminSection[];
+    tabs: Array<{
+      id: AdminSection;
+      label: string;
+      icon: FC<{ className?: string }>;
+      badge?: number;
+    }>;
+  }> = [
+    {
+      sections: ['tickets', 'customers', 'follow_ups'],
+      tabs: [
+        { id: 'tickets', label: 'Ticket & Review Queue', icon: Layers, badge: metrics.incomplete || undefined },
+        { id: 'customers', label: 'Customer Profiles', icon: Users, badge: customers.length || undefined },
+        { id: 'follow_ups', label: 'Follow-Ups', icon: CalendarClock, badge: metrics.followUpsDueToday || undefined },
+      ],
+    },
+    {
+      sections: ['team', 'sla'],
+      tabs: [
+        { id: 'team', label: 'Team & Performance', icon: UserPlus, badge: staffList.length || undefined },
+        { id: 'sla', label: 'SLA & Escalation', icon: Clock },
+      ],
+    },
+    {
+      sections: ['reviews', 'seo'],
+      tabs: [
+        { id: 'reviews', label: 'Reviews', icon: BarChart3, badge: reviews.length || undefined },
+        { id: 'seo', label: 'Real SEO Topics', icon: Search },
+      ],
+    },
+    {
+      sections: ['integrations', 'migration', 'dns'],
+      tabs: [
+        { id: 'integrations', label: 'Integrations & Jobs', icon: PlugZap, badge: metrics.failedJobs || undefined },
+        { id: 'migration', label: 'Backup & Migration', icon: HardDrive },
+        { id: 'dns', label: 'Domains & DNS', icon: Globe },
+      ],
+    },
+  ];
+
+  const activeSubGroup = subTabGroups.find((g) => g.sections.includes(section));
 
   const overdueTickets = tickets.filter(
     (t) => t.is_overdue && !['RESOLVED', 'CLOSED'].includes(t.status)
@@ -392,7 +483,7 @@ const AuthenticatedAdminWorkspace: FC<{
   const incompleteTickets = tickets.filter((t) => t.completeness_status === 'INCOMPLETE');
 
   return (
-    <div className="min-h-screen bg-[#070B12] text-white flex flex-col text-xs">
+    <div className={`min-h-screen bg-[#070B12] text-white flex flex-col text-xs ${isLight ? 'portal-theme-light' : ''}`}>
       <header className="sticky top-0 z-30 bg-[#0A0F1A]/95 backdrop-blur-xl border-b border-white/10">
         <div className="max-w-[1440px] mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center space-x-3">
@@ -451,6 +542,20 @@ const AuthenticatedAdminWorkspace: FC<{
               <span>Sync</span>
             </button>
 
+            <button
+              type="button"
+              onClick={toggleTheme}
+              aria-label={isLight ? 'Switch to Dark Theme' : 'Switch to Light Theme'}
+              className="px-2.5 py-1.5 rounded-lg bg-white/8 hover:bg-white/15 text-zinc-200 font-bold inline-flex items-center space-x-1 cursor-pointer"
+            >
+              {isLight ? (
+                <Moon className="w-3.5 h-3.5 text-indigo-400" />
+              ) : (
+                <Sun className="w-3.5 h-3.5 text-amber-400" />
+              )}
+              <span>{isLight ? 'Dark' : 'Light'}</span>
+            </button>
+
             <a
               href="./contact.html"
               className="px-2.5 py-1.5 rounded-lg bg-white/8 hover:bg-white/15 text-zinc-200 font-bold"
@@ -471,36 +576,40 @@ const AuthenticatedAdminWorkspace: FC<{
       </header>
 
       <div className="flex-1 max-w-[1440px] w-full mx-auto px-4 py-5 grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-        {/* Sidebar Navigation */}
+        {/* Simplified 6-Group Sidebar Navigation */}
         <aside className="lg:col-span-2 space-y-3 lg:sticky lg:top-20">
           <div className="rounded-2xl bg-[#101624] border border-white/12 p-2 space-y-1">
-            {navItems.map((item) => {
-              const Icon = item.icon;
-              const active = section === item.id;
+            {navGroups.map((group) => {
+              const Icon = group.icon;
+              const active = group.sections.includes(section);
               return (
                 <button
-                  key={item.id}
+                  key={group.id}
                   type="button"
-                  onClick={() => setSection(item.id)}
-                  className={`w-full px-3 py-2 rounded-xl text-left font-bold flex items-center justify-between gap-2 cursor-pointer ${
+                  onClick={() => {
+                    if (!group.sections.includes(section)) {
+                      setSection(group.primarySection);
+                    }
+                  }}
+                  className={`w-full px-3 py-2.5 rounded-xl text-left font-bold flex items-center justify-between gap-2 cursor-pointer transition-colors ${
                     active ? 'bg-white text-black' : 'text-zinc-300 hover:bg-white/[0.06]'
                   }`}
                 >
                   <span className="inline-flex items-center space-x-2">
-                    <Icon className={`w-3.5 h-3.5 ${active ? 'text-black' : 'text-emerald-400'}`} />
-                    <span>{item.label}</span>
+                    <Icon className={`w-3.5 h-3.5 shrink-0 ${active ? 'text-black' : 'text-emerald-400'}`} />
+                    <span>{group.label}</span>
                   </span>
-                  {typeof item.badge === 'number' && (
+                  {typeof group.badge === 'number' && (
                     <span
                       className={`px-1.5 py-0.2 rounded text-[10px] font-mono ${
                         active
                           ? 'bg-black text-white'
-                          : item.id === 'overview' && metrics.overdue > 0
+                          : group.id === 'overview' && metrics.overdue > 0
                           ? 'bg-rose-500 text-white'
                           : 'bg-amber-400 text-zinc-950 font-black'
                       }`}
                     >
-                      {item.badge}
+                      {group.badge}
                     </span>
                   )}
                 </button>
@@ -520,6 +629,38 @@ const AuthenticatedAdminWorkspace: FC<{
 
         {/* Main Workspace */}
         <main className="lg:col-span-10 space-y-5">
+          {activeSubGroup && (
+            <div className="flex flex-wrap items-center gap-2 p-1.5 rounded-2xl bg-[#101624] border border-white/12">
+              {activeSubGroup.tabs.map((tab) => {
+                const TabIcon = tab.icon;
+                const active = section === tab.id;
+                return (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    onClick={() => setSection(tab.id)}
+                    className={`px-3.5 py-2 rounded-xl font-bold inline-flex items-center space-x-1.5 cursor-pointer transition-colors ${
+                      active
+                        ? 'bg-emerald-500 text-zinc-950'
+                        : 'text-zinc-300 hover:bg-white/10'
+                    }`}
+                  >
+                    <TabIcon className="w-3.5 h-3.5" />
+                    <span>{tab.label}</span>
+                    {typeof tab.badge === 'number' && (
+                      <span
+                        className={`px-1.5 py-0.2 rounded text-[10px] font-mono ${
+                          active ? 'bg-zinc-950 text-white' : 'bg-white/15 text-white'
+                        }`}
+                      >
+                        {tab.badge}
+                      </span>
+                    )}
+                  </button>
+                );
+              })}
+            </div>
+          )}
           {loadError && (
             <div className="p-3 rounded-xl bg-rose-500/15 border border-rose-500/35 text-rose-200 flex items-center space-x-2">
               <AlertTriangle className="w-4 h-4 shrink-0" />

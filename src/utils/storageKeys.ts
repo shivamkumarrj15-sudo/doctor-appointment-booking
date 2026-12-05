@@ -6,4 +6,5 @@ export const STORAGE_KEYS = {
   adPopupShown: 'predator_ad_popup_shown_v5',
   unsyncedDrafts: 'predator_unsynced_public_drafts_v5',
   uiPreferences: 'predator_ui_preferences_v5',
+  portalTheme: 'predator_portal_theme_v1',
 };

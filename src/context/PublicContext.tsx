@@ -124,7 +124,7 @@ export const PublicProvider: FC<{
   );
   const [oneMinutePopupShown, setOneMinutePopupShown] = useState<boolean>(() => {
     try {
-      return localStorage.getItem(STORAGE_KEYS.adPopupShown) === '1';
+      return sessionStorage.getItem(STORAGE_KEYS.adPopupShown) === '1';
     } catch {
       return false;
     }
@@ -272,7 +272,7 @@ export const PublicProvider: FC<{
   const markOneMinutePopupShown = useCallback(() => {
     setOneMinutePopupShown(true);
     try {
-      localStorage.setItem(STORAGE_KEYS.adPopupShown, '1');
+      sessionStorage.setItem(STORAGE_KEYS.adPopupShown, '1');
     } catch {
       // Ignore storage errors
     }

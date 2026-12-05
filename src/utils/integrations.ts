@@ -2,7 +2,7 @@ import type { PublicSubdomainKey } from '../types/platform';
 
 export function sanitizeSafeUrl(raw: string | undefined): string {
   const trimmed = (raw || '').trim();
-  if (!trimmed) return '#services';
+  if (!trimmed) return '#contact';
   if (trimmed.startsWith('#') || trimmed.startsWith('/')) return trimmed;
   try {
     const parsed = new URL(trimmed);
@@ -12,7 +12,53 @@ export function sanitizeSafeUrl(raw: string | undefined): string {
   } catch {
     // Disallow javascript:, data:, vbscript:, etc.
   }
-  return '#services';
+  return '#contact';
+}
+
+export function extractYouTubeId(rawUrl?: string): string | null {
+  const raw = (rawUrl || '').trim();
+  if (!raw) return null;
+  try {
+    const u = new URL(raw);
+    const host = u.hostname.toLowerCase();
+    if (host.includes('youtu.be')) {
+      const id = u.pathname.replace(/^\/+/, '').split('/')[0];
+      return id && /^[a-zA-Z0-9_-]{6,15}$/.test(id) ? id : null;
+    }
+    if (host.includes('youtube.com')) {
+      if (u.searchParams.get('v')) return u.searchParams.get('v');
+      const parts = u.pathname.split('/').filter(Boolean);
+      const markerIdx = parts.findIndex((p) => ['embed', 'shorts', 'live', 'v'].includes(p));
+      if (markerIdx !== -1 && parts[markerIdx + 1]) {
+        return parts[markerIdx + 1];
+      }
+    }
+  } catch {
+    // Not a full URL
+  }
+  return null;
+}
+
+export function getYouTubeThumbnailUrl(ytId: string): string {
+  return `https://img.youtube.com/vi/${ytId}/hqdefault.jpg`;
+}
+
+export function getYouTubeEmbedUrl(ytId: string, autoplay = true, muted = true): string {
+  const params = new URLSearchParams({
+    autoplay: autoplay ? '1' : '0',
+    mute: muted ? '1' : '0',
+    rel: '0',
+    modestbranding: '1',
+    playsinline: '1',
+  });
+  return `https://www.youtube.com/embed/${ytId}?${params.toString()}`;
+}
+
+export function buildDirectCustomerWhatsAppUrl(rawPhone?: string | null, messageText = ''): string | null {
+  const digits = (rawPhone || '').replace(/\D/g, '');
+  if (!digits) return null;
+  const normalized = digits.length === 10 ? `91${digits}` : digits;
+  return `https://wa.me/${normalized}?text=${encodeURIComponent(messageText)}`;
 }
 
 export function buildWhatsAppUrl(

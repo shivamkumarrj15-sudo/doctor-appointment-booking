@@ -12,13 +12,16 @@ import {
   LayoutDashboard,
   Layers,
   LogOut,
+  Moon,
   Plus,
   RefreshCw,
   ShieldAlert,
+  Sun,
   UserCheck,
   UserMinus,
   Users,
 } from 'lucide-react';
+import { usePortalTheme } from '../../lib/portalTheme';
 import { supabase } from '../../lib/supabaseClient';
 import {
   getStaffSessionState,
@@ -120,6 +123,7 @@ const AuthenticatedContactWorkspace: FC<{
   activeUser: StaffProfile;
   onSignedOut: () => void;
 }> = ({ activeUser, onSignedOut }) => {
+  const { isLight, toggleTheme } = usePortalTheme();
   const [navTab, setNavTab] = useState<PortalNavTab>('inbox');
   const [tickets, setTickets] = useState<TicketRecord[]>([]);
   const [totalTickets, setTotalTickets] = useState(0);
@@ -278,7 +282,11 @@ const AuthenticatedContactWorkspace: FC<{
   const isTicketWorkspaceTab = ['inbox', 'all', 'mine', 'unassigned', 'complaints'].includes(navTab);
 
   return (
-    <div className="min-h-screen bg-[#070B12] text-white flex flex-col text-xs">
+    <div
+      className={`min-h-screen bg-[#070B12] text-white flex flex-col text-xs ${
+        isLight ? 'portal-theme-light' : ''
+      }`}
+    >
       {/* Top CRM Header */}
       <header className="sticky top-0 z-30 bg-[#0A0F1A]/95 backdrop-blur-xl border-b border-white/10">
         <div className="max-w-[1440px] mx-auto px-4 py-2.5 flex flex-wrap items-center justify-between gap-3">
@@ -301,6 +309,16 @@ const AuthenticatedContactWorkspace: FC<{
             >
               <Plus className="w-3.5 h-3.5" />
               <span>New Ticket</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={toggleTheme}
+              title={isLight ? 'Switch to Dark Mode' : 'Switch to Light Mode'}
+              className="px-2.5 py-1.5 rounded-lg bg-white/8 hover:bg-white/15 text-zinc-200 inline-flex items-center space-x-1 cursor-pointer"
+            >
+              {isLight ? <Moon className="w-3.5 h-3.5" /> : <Sun className="w-3.5 h-3.5 text-amber-300" />}
+              <span>{isLight ? 'Dark' : 'Light'}</span>
             </button>
 
             <button

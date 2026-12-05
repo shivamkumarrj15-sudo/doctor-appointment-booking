@@ -1062,7 +1062,7 @@ export async function createAdAdmin(
     generated_by_ai: Boolean(ad.generatedByAi),
     headline_text: ad.headlineText,
     overlay_text: ad.overlayText,
-    cta_label: ad.ctaLabel || 'Explore Promotion',
+    cta_label: ad.ctaLabel || 'Claim Limited Access →',
     target_url: ad.targetUrl,
     image_data_url: ad.imageDataUrl || null,
     video_url: ad.videoUrl || null,
