@@ -47,6 +47,14 @@ test('E2E-01 (TEST 20, TEST 21, Unconfigured Mode): Public site works cleanly, 0
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
   const page = await ctx.newPage();
 
+  // Force unconfigured runtime config BEFORE loading index.html so E2E-01 is 100% hermetic
+  await page.addInitScript(() => {
+    (window as unknown as { __PREDATOR_RUNTIME_CONFIG__: { supabaseUrl: string; supabaseAnonKey: string } }).__PREDATOR_RUNTIME_CONFIG__ = {
+      supabaseUrl: '',
+      supabaseAnonKey: '',
+    };
+  });
+
   const consoleErrors: string[] = [];
   const failedRequests: string[] = [];
   page.on('console', (m) => {
@@ -67,12 +75,6 @@ test('E2E-01 (TEST 20, TEST 21, Unconfigured Mode): Public site works cleanly, 0
   expect(tabletOverflow).toBe(false);
 
   // Without runtime Supabase config, contact.html & admin.html MUST clearly say NOT CONNECTED (zero default passcode bypass!)
-  await page.addInitScript(() => {
-    (window as unknown as { __PREDATOR_RUNTIME_CONFIG__: { supabaseUrl: string; supabaseAnonKey: string } }).__PREDATOR_RUNTIME_CONFIG__ = {
-      supabaseUrl: '',
-      supabaseAnonKey: '',
-    };
-  });
   await page.goto(`${BASE_URL}/contact.html`, { waitUntil: 'networkidle' });
   await expect(page.getByText('SUPABASE NOT CONNECTED')).toBeVisible();
 
@@ -110,12 +112,17 @@ test('E2E-02 to E2E-05 (TEST 01, 13, 14, 15, 17, 18, 22, 24): Multi-browser inta
   await emailSection.getByRole('button', { name: /Send Email/i }).click();
   await expect(visitorPage.getByText(/Please select an option above/i)).toBeVisible();
 
+  // Selecting Advanced Plan safely auto-prepares WhatsApp message without surprising redirect
+  await visitorPage.getByRole('button', { name: /Full Enterprise System/i }).click();
+  await expect(visitorPage.getByText(/Advanced Plan \(₹22,999 One-Time\) Selected — Message Ready/i)).toBeVisible();
+  await expect(visitorPage.getByPlaceholder('Quick note for WhatsApp...')).toHaveValue(/Advanced Plan \(₹22,999 One-Time\)/i);
+
   // Verify Automation Pricing block is clickable and auto-picks inside Contact
   await visitorPage.getByRole('button', { name: /Basic Email Automation/i }).click();
   await expect(visitorPage.getByText(/Auto-selected:.*Basic Email Automation/i)).toBeVisible();
 
-  // Select Website Development & optional Name/Phone -> single Send Email button opens Gmail & saves silently
-  await emailSection.getByRole('button', { name: 'Website Development' }).click();
+  // Website Development is already auto-selected by picking Advanced Plan; add optional Name/Phone & send
+  await expect(visitorPage.getByText(/Auto-selected:.*Advanced Plan/i)).toBeVisible();
   await emailSection.getByPlaceholder('Your Name (optional)').fill('Neha Kapoor');
   await emailSection.getByPlaceholder('Phone / WhatsApp (optional)').fill('+91 9811122334');
   await emailSection.getByRole('button', { name: /Send Email/i }).click();
@@ -172,21 +179,29 @@ test('E2E-02 to E2E-05 (TEST 01, 13, 14, 15, 17, 18, 22, 24): Multi-browser inta
   await rightPanel.getByRole('button', { name: /Submit Complete Update/i }).click();
   await expect(teamPage.getByText(/Saved Successfully — Status: RESOLVED/i)).toBeVisible();
 
-  // Refresh page -> records persist from central Supabase Postgres (TEST 18)
+  // Refresh page -> records persist from central Supabase Postgres (TEST 18) & zero cross-link to Admin
   await teamPage.reload({ waitUntil: 'networkidle' });
+  await expect(teamPage.getByRole('link', { name: /Admin CRM/i })).toHaveCount(0);
   await teamPage.getByRole('button', { name: /All Tickets/i }).click();
   await expect(teamPage.getByText('Neha Kapoor').first()).toBeVisible();
 
-  // Sign out, sign into Admin Console as ADMIN -> view Customer Master Profile & Retry Failed Job (TEST 14 & 22)
+  // Sign out, try signing into contact.html as ADMIN -> blocked 403 (Strict Portal Isolation)
   await teamPage.getByRole('button', { name: /Sign Out/i }).click();
   await expect(teamPage.getByRole('button', { name: /Sign In via Supabase Auth/i })).toBeVisible();
+  await teamPage.getByLabel('Staff Email').fill('admin@predator.qzz.io');
+  await teamPage.getByLabel('Password').fill('AdminPass!2026');
+  await teamPage.getByRole('button', { name: /Sign In via Supabase Auth/i }).click();
+  await expect(teamPage.getByText(/Access Restricted \(403\)/i)).toBeVisible();
+  await teamPage.getByRole('button', { name: /Sign Out/i }).click();
 
+  // Sign into Admin Console as ADMIN -> view Customer Master Profile & Retry Failed Job (TEST 14 & 22)
   await teamPage.goto(`${BASE_URL}/admin.html`, { waitUntil: 'networkidle' });
   await teamPage.getByLabel('Staff Email').fill('admin@predator.qzz.io');
   await teamPage.getByLabel('Password').fill('AdminPass!2026');
   await teamPage.getByRole('button', { name: /Sign In via Supabase Auth/i }).click();
 
   await expect(teamPage.getByText('Central CRM Executive Overview')).toBeVisible();
+  await expect(teamPage.getByRole('link', { name: /Support Desk/i })).toHaveCount(0);
 
   // Customer Master Profile check (TEST 14) via simplified Inquiries & Customers group -> Customer Profiles tab
   await teamPage.getByRole('button', { name: /Inquiries & Customers/i }).click();

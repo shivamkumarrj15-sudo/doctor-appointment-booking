@@ -33,9 +33,23 @@ export const TURNSTILE_SITE_KEY = readRuntimeEnv('VITE_TURNSTILE_SITE_KEY');
 
 export const isSupabaseConfigured = Boolean(SUPABASE_URL && SUPABASE_ANON_KEY);
 
+function resolvePortalAuthStorageKey(): string {
+  if (typeof window === 'undefined') return 'predator-crm-auth-default';
+  const path = window.location.pathname.toLowerCase();
+  const host = window.location.hostname.toLowerCase();
+  if (path.endsWith('/admin.html') || path.includes('/admin') || host.startsWith('admin.')) {
+    return 'predator-crm-auth-admin';
+  }
+  if (path.endsWith('/contact.html') || path.includes('/contact') || host.startsWith('contact.')) {
+    return 'predator-crm-auth-contact';
+  }
+  return 'predator-crm-auth-public';
+}
+
 export const supabase: SupabaseClient | null = isSupabaseConfigured
   ? createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
       auth: {
+        storageKey: resolvePortalAuthStorageKey(),
         persistSession: true,
         autoRefreshToken: true,
         detectSessionInUrl: true,

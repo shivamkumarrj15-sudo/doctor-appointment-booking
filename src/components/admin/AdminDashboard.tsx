@@ -130,8 +130,9 @@ export const AdminDashboard: FC = () => {
       <div className={isLight ? 'portal-theme-light' : ''}>
         <AuthGateCard
           portalTitle="Predator Admin Control Center"
-          portalSubtitle="Authorized ADMIN authentication required via Supabase Auth"
+          portalSubtitle="Authorized ADMIN authentication required via Supabase Auth (Admin Portal only)"
           requireAdminRole
+          allowedRoles={['ADMIN']}
           session={session}
           loading={sessionLoading}
           onAuthenticated={() => void refreshSession()}
@@ -555,13 +556,6 @@ const AuthenticatedAdminWorkspace: FC<{
               )}
               <span>{isLight ? 'Dark' : 'Light'}</span>
             </button>
-
-            <a
-              href="./contact.html"
-              className="px-2.5 py-1.5 rounded-lg bg-white/8 hover:bg-white/15 text-zinc-200 font-bold"
-            >
-              Support Desk
-            </a>
 
             <button
               type="button"

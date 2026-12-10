@@ -64,6 +64,7 @@ type PortalNavTab =
   | 'performance';
 
 export const ContactPortalView: FC = () => {
+  const { isLight, toggleTheme } = usePortalTheme();
   const [session, setSession] = useState<StaffSessionState>({
     configured: false,
     authenticated: false,
@@ -99,21 +100,30 @@ export const ContactPortalView: FC = () => {
     };
   }, []);
 
-  if (!session.configured || !session.authenticated || !session.profile) {
+  const isSupportRole =
+    session.profile?.role === 'SUPPORT_AGENT' ||
+    session.profile?.role === 'SUPPORT_MANAGER';
+
+  if (!session.configured || !session.authenticated || !session.profile || !isSupportRole) {
     return (
-      <AuthGateCard
-        portalTitle="Predator Customer Support CRM"
-        portalSubtitle="Sign in with your Supabase Agent, Manager, or Admin account"
-        session={session}
-        loading={sessionLoading}
-        onAuthenticated={() => void refreshSession()}
-      />
+      <div className={isLight ? 'portal-theme-light' : ''}>
+        <AuthGateCard
+          portalTitle="Predator Customer Support CRM"
+          portalSubtitle="Authorized Support Team authentication required (Contact Support Portal only)"
+          allowedRoles={['SUPPORT_AGENT', 'SUPPORT_MANAGER']}
+          session={session}
+          loading={sessionLoading}
+          onAuthenticated={() => void refreshSession()}
+        />
+      </div>
     );
   }
 
   return (
     <AuthenticatedContactWorkspace
       activeUser={session.profile}
+      isLight={isLight}
+      toggleTheme={toggleTheme}
       onSignedOut={() => void refreshSession()}
     />
   );
@@ -121,9 +131,10 @@ export const ContactPortalView: FC = () => {
 
 const AuthenticatedContactWorkspace: FC<{
   activeUser: StaffProfile;
+  isLight: boolean;
+  toggleTheme: () => void;
   onSignedOut: () => void;
-}> = ({ activeUser, onSignedOut }) => {
-  const { isLight, toggleTheme } = usePortalTheme();
+}> = ({ activeUser, isLight, toggleTheme, onSignedOut }) => {
   const [navTab, setNavTab] = useState<PortalNavTab>('inbox');
   const [tickets, setTickets] = useState<TicketRecord[]>([]);
   const [totalTickets, setTotalTickets] = useState(0);
@@ -329,15 +340,6 @@ const AuthenticatedContactWorkspace: FC<{
               <RefreshCw className="w-3.5 h-3.5" />
               <span>Sync</span>
             </button>
-
-            {activeUser.role === 'ADMIN' && (
-              <a
-                href="./admin.html"
-                className="px-2.5 py-1.5 rounded-lg bg-sky-500/15 hover:bg-sky-500/25 border border-sky-400/30 text-sky-300 font-bold"
-              >
-                Admin CRM
-              </a>
-            )}
 
             <a
               href="./index.html"

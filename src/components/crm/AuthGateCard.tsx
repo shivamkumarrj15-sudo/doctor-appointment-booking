@@ -11,11 +11,13 @@ import {
 } from 'lucide-react';
 import { bootstrapFirstAdminAccount, signInStaff, signOutStaff } from '../../services/crmService';
 import type { StaffSessionState } from '../../services/crmService';
+import type { AppRole } from '../../types/platform';
 
 interface AuthGateCardProps {
   portalTitle: string;
   portalSubtitle: string;
   requireAdminRole?: boolean;
+  allowedRoles?: AppRole[];
   session: StaffSessionState;
   loading: boolean;
   onAuthenticated: () => void;
@@ -25,6 +27,7 @@ export const AuthGateCard: FC<AuthGateCardProps> = ({
   portalTitle,
   portalSubtitle,
   requireAdminRole = false,
+  allowedRoles,
   session,
   loading,
   onAuthenticated,
@@ -95,8 +98,13 @@ export const AuthGateCard: FC<AuthGateCardProps> = ({
     );
   }
 
-  // Case 2: User is signed in via Supabase Auth, but lacks required profile/role
-  if (session.authenticated && (!session.profile || (requireAdminRole && session.profile.role !== 'ADMIN'))) {
+  const permittedRoles: AppRole[] =
+    allowedRoles ?? (requireAdminRole ? ['ADMIN'] : ['SUPPORT_AGENT', 'SUPPORT_MANAGER']);
+
+  // Case 2: User is signed in via Supabase Auth, but lacks required profile/role for this isolated portal
+  if (session.authenticated && (!session.profile || !permittedRoles.includes(session.profile.role))) {
+    const isAdminTryingContact =
+      session.profile?.role === 'ADMIN' && !permittedRoles.includes('ADMIN');
     return (
       <div className="min-h-screen bg-[#070B12] text-white flex items-center justify-center p-4">
         <div className="w-full max-w-md rounded-2xl bg-[#101624] border border-rose-500/40 p-7 shadow-2xl space-y-4">
@@ -106,22 +114,16 @@ export const AuthGateCard: FC<AuthGateCardProps> = ({
             </div>
             <div>
               <h1 className="text-lg font-black text-white">Access Restricted (403)</h1>
-              <p className="text-xs text-zinc-300 mt-1">
+              <p className="text-xs text-zinc-300 mt-1 leading-relaxed">
                 {session.error ||
-                  `Your account role (${session.profile?.role || 'NONE'}) does not have ADMIN clearance required for this console.`}
+                  (isAdminTryingContact
+                    ? 'Your ADMIN account cannot access Contact Support Portal. Both portals are strictly separated so support and admin workflows stay structured cleanly.'
+                    : `Your account role (${session.profile?.role || 'NONE'}) cannot access this portal. Admin and Contact Support portals are strictly separated.`)}
               </p>
             </div>
           </div>
 
           <div className="flex flex-wrap gap-2 pt-2">
-            {session.profile && (
-              <a
-                href="./contact.html"
-                className="px-4 py-2 rounded-xl bg-emerald-500 text-zinc-950 font-black text-xs"
-              >
-                Open Contact Support Desk
-              </a>
-            )}
             <button
               type="button"
               onClick={async () => {
@@ -133,6 +135,14 @@ export const AuthGateCard: FC<AuthGateCardProps> = ({
               <LogOut className="w-3.5 h-3.5" />
               <span>Sign Out</span>
             </button>
+
+            <a
+              href="./index.html"
+              className="px-4 py-2 rounded-xl bg-white/5 hover:bg-white/10 text-zinc-300 font-semibold text-xs inline-flex items-center space-x-1.5"
+            >
+              <ArrowLeft className="w-3.5 h-3.5" />
+              <span>Return to Website</span>
+            </a>
           </div>
         </div>
       </div>

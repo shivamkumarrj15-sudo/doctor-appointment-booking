@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { FC, FormEvent } from 'react';
 import {
   AlertCircle,
@@ -75,6 +75,7 @@ export const MainWebsite: FC = () => {
   const [waName, setWaName] = useState('');
   const [waPhone, setWaPhone] = useState('');
   const [waNote, setWaNote] = useState('');
+  const lastAutoWaNoteRef = useRef('');
   const [waStatus, setWaStatus] = useState<{ ok: boolean; msg: string } | null>(null);
   const [waBusy, setWaBusy] = useState(false);
 
@@ -123,6 +124,10 @@ export const MainWebsite: FC = () => {
     AUTOMATION_ARCHITECTURE_PILLARS.find((p) => p.id === archTabId) ||
     AUTOMATION_ARCHITECTURE_PILLARS[0];
 
+  const selectedPlanObj = selectedPlan
+    ? [...SERVICE_PLANS, ...PERFORMANCE_PLANS].find((p) => p.id === selectedPlan) || null
+    : null;
+
   const handlePlanSelect = (planId: PlanTierId, parentServiceTitle: string) => {
     const next = selectedPlan === planId ? null : planId;
     setSelectedPlan(next);
@@ -131,6 +136,15 @@ export const MainWebsite: FC = () => {
     }
     if (next) {
       setEmailGeneralInquiry(false);
+      const planInfo = [...SERVICE_PLANS, ...PERFORMANCE_PLANS].find((p) => p.id === next);
+      if (planInfo && (!waNote.trim() || waNote === lastAutoWaNoteRef.current)) {
+        const draft = `Hi ${brandName} Team, I selected the ${planInfo.name} Plan (${planInfo.charge}) — ${planInfo.tag}. Please share my free Demo Website & next steps.`;
+        lastAutoWaNoteRef.current = draft;
+        setWaNote(draft);
+      }
+    } else if (waNote === lastAutoWaNoteRef.current) {
+      lastAutoWaNoteRef.current = '';
+      setWaNote('');
     }
   };
 
@@ -138,11 +152,52 @@ export const MainWebsite: FC = () => {
     brandName,
     name: waName.trim() || undefined,
     services: selectedServices,
-    plan: selectedPlan ? selectedPlan.toUpperCase() : null,
+    plan: selectedPlanObj
+      ? `${selectedPlanObj.name} (${selectedPlanObj.charge})`
+      : selectedPlan
+      ? selectedPlan.toUpperCase()
+      : null,
     requirements: selectedRequirements,
     notes: waNote.trim(),
     source: 'Predator Website WhatsApp Direct',
   });
+
+  const renderSelectedPlanBar = (waCtaLabel: string) => {
+    if (!selectedPlanObj) return null;
+    return (
+      <div className="rounded-xl bg-emerald-500/10 border border-emerald-500/35 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 animate-fade-up">
+        <div className="space-y-0.5">
+          <div className="text-xs font-black text-emerald-300">
+            ✓ {selectedPlanObj.name} Plan ({selectedPlanObj.charge}) Selected — Message Ready
+          </div>
+          <p className="text-[11px] text-zinc-300">
+            We auto-prepared your WhatsApp &amp; Email message safely below (nothing opens until you click Send).
+          </p>
+        </div>
+        <div className="flex flex-wrap items-center gap-2 shrink-0">
+          <a
+            href="#contact"
+            className="px-3.5 py-2 rounded-lg bg-white text-black font-black text-xs inline-flex items-center space-x-1.5 hover:bg-zinc-200 transition-colors"
+          >
+            <span>Preview &amp; Edit Below</span>
+            <ArrowRight className="w-3.5 h-3.5" />
+          </a>
+          {quickWaUrl && (
+            <a
+              href={quickWaUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={() => void handleWhatsAppLog()}
+              className="px-3.5 py-2 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-black text-xs inline-flex items-center space-x-1.5 transition-colors"
+            >
+              <MessageCircle className="w-3.5 h-3.5" />
+              <span>{waCtaLabel}</span>
+            </a>
+          )}
+        </div>
+      </div>
+    );
+  };
 
   const handleWhatsAppLog = async (sourceNote?: string) => {
     if (waBusy) return;
@@ -570,6 +625,10 @@ export const MainWebsite: FC = () => {
               );
             })}
           </div>
+
+          {selectedPlanObj &&
+            SERVICE_PLANS.some((p) => p.id === selectedPlanObj.id) &&
+            renderSelectedPlanBar(`Open WhatsApp With ${selectedPlanObj.name} ↗`)}
         </div>
 
         {/* 02 · PERFORMANCE MARKETING */}
@@ -873,6 +932,10 @@ export const MainWebsite: FC = () => {
               );
             })}
           </div>
+
+          {selectedPlanObj &&
+            PERFORMANCE_PLANS.some((p) => p.id === selectedPlanObj.id) &&
+            renderSelectedPlanBar(`Open WhatsApp With ${selectedPlanObj.name} ↗`)}
 
           {/* Requirement Selection Bar */}
           <div className="rounded-xl bg-[#0B101B] border border-white/10 p-4 space-y-3">
@@ -1284,6 +1347,15 @@ export const MainWebsite: FC = () => {
                   </p>
                 </div>
               </div>
+
+              {selectedPlanObj && (
+                <div className="px-3 py-2 rounded-xl bg-emerald-500/15 border border-emerald-400/35 text-[11px] text-emerald-300 font-semibold flex items-center justify-between gap-2">
+                  <span>
+                    ✓ Auto-Prepared: <strong>{selectedPlanObj.name} Plan</strong> ({selectedPlanObj.charge})
+                  </span>
+                  <span className="text-[10px] text-emerald-200/80">Edit or tap Send</span>
+                </div>
+              )}
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                 <input
