@@ -88,16 +88,16 @@ export async function createBootstrappedPostgres(): Promise<PGlite> {
   // Seed test staff profiles linked to auth.users
   await pg.exec(`
     insert into auth.users (id, email) values
-      ('${TEST_IDS.ADMIN}', 'admin@predator.qzz.io'),
-      ('${TEST_IDS.MANAGER}', 'manager@predator.qzz.io'),
-      ('${TEST_IDS.AGENT_A}', 'agenta@predator.qzz.io'),
-      ('${TEST_IDS.AGENT_B}', 'agentb@predator.qzz.io');
+      ('${TEST_IDS.ADMIN}', 'admin@growthpulse.qzz.io'),
+      ('${TEST_IDS.MANAGER}', 'manager@growthpulse.qzz.io'),
+      ('${TEST_IDS.AGENT_A}', 'agenta@growthpulse.qzz.io'),
+      ('${TEST_IDS.AGENT_B}', 'agentb@growthpulse.qzz.io');
 
     insert into public.profiles (id, full_name, email, role, active) values
-      ('${TEST_IDS.ADMIN}', 'Predator Admin', 'admin@predator.qzz.io', 'ADMIN', true),
-      ('${TEST_IDS.MANAGER}', 'Support Manager', 'manager@predator.qzz.io', 'SUPPORT_MANAGER', true),
-      ('${TEST_IDS.AGENT_A}', 'Agent Alpha', 'agenta@predator.qzz.io', 'SUPPORT_AGENT', true),
-      ('${TEST_IDS.AGENT_B}', 'Agent Beta', 'agentb@predator.qzz.io', 'SUPPORT_AGENT', true);
+      ('${TEST_IDS.ADMIN}', 'GrowthPulse Admin', 'admin@growthpulse.qzz.io', 'ADMIN', true),
+      ('${TEST_IDS.MANAGER}', 'Support Manager', 'manager@growthpulse.qzz.io', 'SUPPORT_MANAGER', true),
+      ('${TEST_IDS.AGENT_A}', 'Agent Alpha', 'agenta@growthpulse.qzz.io', 'SUPPORT_AGENT', true),
+      ('${TEST_IDS.AGENT_B}', 'Agent Beta', 'agentb@growthpulse.qzz.io', 'SUPPORT_AGENT', true);
   `);
 
   return pg;

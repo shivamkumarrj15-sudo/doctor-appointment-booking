@@ -24,10 +24,10 @@ interface UserEntry {
 }
 
 const TEST_USERS: UserEntry[] = [
-  { id: TEST_IDS.ADMIN, email: 'admin@predator.qzz.io', password: 'AdminPass!2026', role: 'ADMIN', fullName: 'Predator Admin' },
-  { id: TEST_IDS.MANAGER, email: 'manager@predator.qzz.io', password: 'ManagerPass!2026', role: 'SUPPORT_MANAGER', fullName: 'Support Manager' },
-  { id: TEST_IDS.AGENT_A, email: 'agenta@predator.qzz.io', password: 'AgentAPass!2026', role: 'SUPPORT_AGENT', fullName: 'Agent Alpha' },
-  { id: TEST_IDS.AGENT_B, email: 'agentb@predator.qzz.io', password: 'AgentBPass!2026', role: 'SUPPORT_AGENT', fullName: 'Agent Beta' },
+  { id: TEST_IDS.ADMIN, email: 'admin@growthpulse.qzz.io', password: 'AdminPass!2026', role: 'ADMIN', fullName: 'GrowthPulse Admin' },
+  { id: TEST_IDS.MANAGER, email: 'manager@growthpulse.qzz.io', password: 'ManagerPass!2026', role: 'SUPPORT_MANAGER', fullName: 'Support Manager' },
+  { id: TEST_IDS.AGENT_A, email: 'agenta@growthpulse.qzz.io', password: 'AgentAPass!2026', role: 'SUPPORT_AGENT', fullName: 'Agent Alpha' },
+  { id: TEST_IDS.AGENT_B, email: 'agentb@growthpulse.qzz.io', password: 'AgentBPass!2026', role: 'SUPPORT_AGENT', fullName: 'Agent Beta' },
 ];
 
 function makeFakeJwt(sub: string, email: string): string {
@@ -106,8 +106,8 @@ export async function startLocalSupabaseTestServer(pg: PGlite, options?: { failE
   const emailAdapter = new UnifiedEmailAdapter(
     {
       resendApiKey: 'test_resend',
-      supportFromEmail: 'support@predator.qzz.io',
-      supportFromName: 'Predator Support',
+      supportFromEmail: 'support@growthpulse.qzz.io',
+      supportFromName: 'GrowthPulse Support',
     },
     async () => {
       if (shouldFailEmail) {

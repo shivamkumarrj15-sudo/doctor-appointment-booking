@@ -83,7 +83,7 @@ export async function getStaffSessionState(): Promise<StaffSessionState> {
       authenticated: true,
       userId: session.user.id,
       profile: (profile as StaffProfile) || null,
-      error: 'Your account is authenticated but has no active Predator staff profile.',
+      error: 'Your account is authenticated but has no active GrowthPulse staff profile.',
     };
   }
 
@@ -1182,7 +1182,7 @@ export function subscribeToCrmRealtime(onChange: () => void): () => void {
   if (!supabase || !isSupabaseConfigured) return () => {};
 
   const channel: RealtimeChannel = supabase
-    .channel(`predator-crm-live-${crypto.randomUUID().slice(0, 8)}`)
+    .channel(`growthpulse-crm-live-${crypto.randomUUID().slice(0, 8)}`)
     .on('postgres_changes', { event: '*', schema: 'public', table: 'tickets' }, onChange)
     .on('postgres_changes', { event: '*', schema: 'public', table: 'ticket_messages' }, onChange)
     .on('postgres_changes', { event: '*', schema: 'public', table: 'internal_notes' }, onChange)

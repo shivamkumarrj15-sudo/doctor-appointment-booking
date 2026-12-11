@@ -1,19 +1,19 @@
 /**
- * Predator — Google Sheets Backend + Gmail Auto-Responder (Apps Script)
+ * GrowthPulse — Google Sheets Backend + Gmail Auto-Responder (Apps Script)
  *
- * Domain: predator.qzz.io (DigitalPlat FreeDomain)
+ * Domain: growthpulse.qzz.io (DigitalPlat FreeDomain)
  * Setup:
  * 1. Open your Google Sheet -> Extensions > Apps Script and paste this file.
  * 2. Run `installSheetsAndEmailTriggers()` once and authorize Gmail + Sheets permissions.
  * 3. Deploy > New deployment > Web App (Execute as: Me, Who has access: Anyone).
- * 4. Paste the Web App URL into your isolated Admin Console (admin.predator.qzz.io).
+ * 4. Paste the Web App URL into your isolated Admin Console (admin.growthpulse.qzz.io).
  */
 
 const CONFIG = {
-  BRAND_NAME: 'Predator',
-  PRIMARY_DOMAIN: 'predator.qzz.io',
-  ROUTING_EMAIL: 'routing@predator.qzz.io',
-  AUTO_REPLY_LABEL: 'Predator-AutoReplied',
+  BRAND_NAME: 'GrowthPulse',
+  PRIMARY_DOMAIN: 'growthpulse.qzz.io',
+  ROUTING_EMAIL: 'routing@growthpulse.qzz.io',
+  AUTO_REPLY_LABEL: 'GrowthPulse-AutoReplied',
   SHEETS: {
     TELEMETRY: 'CRM_Telemetry',
     REVIEWS: 'Reviews',

@@ -1,4 +1,4 @@
--- Predator Digital Systems — Canonical Schema Entrypoint
+-- GrowthPulse Digital Systems — Canonical Schema Entrypoint
 -- Apply versioned migrations in order for full normalized CRM, RBAC, Triggers & SLA Automation:
 --   1. supabase/migrations/0001_preserve_legacy_and_crm_core.sql
 --   2. supabase/migrations/0002_crm_validation_triggers_and_sla_functions.sql

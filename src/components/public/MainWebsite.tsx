@@ -45,7 +45,7 @@ import {
   buildMailtoUrl,
   buildWhatsAppUrl,
 } from '../../utils/integrations';
-import { AdFollowUpPopup, PredatorAdSlot, WebsiteGuideSection } from './PredatorAdSlot';
+import { AdFollowUpPopup, GrowthPulseAdSlot, WebsiteGuideSection } from './GrowthPulseAdSlot';
 
 export const MainWebsite: FC = () => {
   const {
@@ -159,7 +159,7 @@ export const MainWebsite: FC = () => {
       : null,
     requirements: selectedRequirements,
     notes: waNote.trim(),
-    source: 'Predator Website WhatsApp Direct',
+    source: 'GrowthPulse Website WhatsApp Direct',
   });
 
   const renderSelectedPlanBar = (waCtaLabel: string) => {
@@ -354,7 +354,7 @@ export const MainWebsite: FC = () => {
           <div className="lg:col-span-7 space-y-5 animate-fade-up">
             <div className="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-400/25 text-[11px] font-semibold text-emerald-300">
               <Zap className="w-3.5 h-3.5" />
-              <span>Predator Digital Systems · Engineering, Ads &amp; Automation</span>
+              <span>GrowthPulse Digital Systems · Engineering, Ads &amp; Automation</span>
             </div>
 
             <h1 className="text-3xl sm:text-5xl font-black tracking-tight leading-[1.08] text-white">
@@ -408,7 +408,7 @@ export const MainWebsite: FC = () => {
               <div className="flex items-center justify-between border-b border-white/10 pb-3.5">
                 <div>
                   <span className="text-[10px] font-mono uppercase tracking-widest text-emerald-400">
-                    Predator Standard
+                    GrowthPulse Standard
                   </span>
                   <h2 className="text-base font-black text-white mt-0.5">
                     Client Growth Infrastructure
@@ -454,7 +454,7 @@ export const MainWebsite: FC = () => {
       </section>
 
       {/* FRONT SPONSORED AD SLOT */}
-      <PredatorAdSlot placement="front" />
+      <GrowthPulseAdSlot placement="front" />
 
       {/* SECTION 2: ABOUT COMPANY & CREDIBILITY BAR */}
       <section id="about" className="border-b border-white/8 bg-[#0C111D] py-10 sm:py-12">
@@ -462,7 +462,7 @@ export const MainWebsite: FC = () => {
           <div className="lg:col-span-7 space-y-2.5">
             <div className="inline-flex items-center space-x-1.5 text-[11px] font-bold uppercase tracking-widest text-emerald-400">
               <Briefcase className="w-3.5 h-3.5" />
-              <span>About Predator Digital Systems</span>
+              <span>About GrowthPulse Digital Systems</span>
             </div>
             <h2 className="text-xl sm:text-2xl font-black text-white">
               Dedicated Web Engineering, Growth Marketing &amp; Automation Team
@@ -1074,7 +1074,7 @@ export const MainWebsite: FC = () => {
             <span>Implementation Architectures &amp; Outcomes</span>
           </p>
           <h2 className="text-2xl sm:text-3xl font-black text-white">
-            How Businesses Deploy Predator Systems
+            How Businesses Deploy GrowthPulse Systems
           </h2>
         </div>
 
@@ -1616,7 +1616,7 @@ export const MainWebsite: FC = () => {
 
       {/* INFORMATION & WEBSITE GUIDE VIDEO + BOTTOM SPONSORED AD SLOT + CUSTOM TIMER POP-UP */}
       <WebsiteGuideSection />
-      <PredatorAdSlot placement="bottom" />
+      <GrowthPulseAdSlot placement="bottom" />
       <AdFollowUpPopup />
     </div>
   );

@@ -349,14 +349,14 @@ export async function processPublicIntake(
 
   if (cleanEmail) {
     const slaSettings = await db.getSlaSettings();
-    const ackSubject = `[Predator] We received your inquiry [${ticket.ticket_number}]`;
+    const ackSubject = `[GrowthPulse] We received your inquiry [${ticket.ticket_number}]`;
     const ackBody = [
       `Hello ${customer.full_name === 'Unknown Visitor' ? 'there' : customer.full_name},`,
       '',
-      `Thank you for contacting Predator! Your request has been safely received and logged under Ticket ${ticket.ticket_number}.`,
+      `Thank you for contacting GrowthPulse! Your request has been safely received and logged under Ticket ${ticket.ticket_number}.`,
       '',
       `Inquiry Summary: ${requirementSummary}`,
-      `Support Desk: ${slaSettings.support_email || 'support@predator.qzz.io'}`,
+      `Support Desk: ${slaSettings.support_email || 'support@growthpulse.qzz.io'}`,
       '',
       'Our team will verify your details and respond within a few hours (or 1–2 business days for detailed project scopes).',
       'Note: This is an automated confirmation; a dedicated team member will follow up personally.',
@@ -365,7 +365,7 @@ export async function processPublicIntake(
     const { row: ackMsgRow } = await db.insertTicketMessage({
       ticket_id: ticket.id,
       sender_type: 'AUTOMATION',
-      sender_identity: String(slaSettings.support_email || 'support@predator.qzz.io'),
+      sender_identity: String(slaSettings.support_email || 'support@growthpulse.qzz.io'),
       direction: 'OUTBOUND',
       channel: 'EMAIL',
       subject: ackSubject,
@@ -408,7 +408,7 @@ export async function processPublicIntake(
     } else {
       const sendRes = await emailAdapter.sendEmail({
         to: [cleanEmail],
-        replyTo: String(slaSettings.support_email || 'support@predator.qzz.io'),
+        replyTo: String(slaSettings.support_email || 'support@growthpulse.qzz.io'),
         subject: ackSubject,
         text: ackBody,
       });
@@ -591,7 +591,7 @@ export async function processEmailInbound(
         const ackBody = [
           `Hello ${customer.full_name === 'Unknown Visitor' ? 'there' : customer.full_name},`,
           '',
-          `Thank you for emailing Predator! We have received your message and created Ticket ${ticket.ticket_number}.`,
+          `Thank you for emailing GrowthPulse! We have received your message and created Ticket ${ticket.ticket_number}.`,
           '',
           'Our team will verify your request and get back to you within a few hours (or 1–2 business days for detailed scopes).',
           'Note: This is an automated verification receipt; a team specialist will reply personally.',
@@ -1086,7 +1086,7 @@ export async function runSlaAndOutboxWorker(
     const maxAttempts = Number(job.max_attempts || 5);
 
     if (job.channel === 'EMAIL') {
-      const subject = String(payload.subject || 'Predator CRM Notification');
+      const subject = String(payload.subject || 'GrowthPulse CRM Notification');
       const text =
         String(payload.text || '') ||
         [

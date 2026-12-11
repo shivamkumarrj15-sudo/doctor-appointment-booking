@@ -47,10 +47,10 @@ export const AdminSlaSettingsPanel: FC<SlaSettingsPanelProps> = ({
   );
   const [escMin, setEscMin] = useState(slaSettings?.escalation_minutes ?? 240);
   const [supportEmail, setSupportEmail] = useState(
-    slaSettings?.support_email || 'support@predator.qzz.io'
+    slaSettings?.support_email || 'support@growthpulse.qzz.io'
   );
   const [adminEmail, setAdminEmail] = useState(
-    slaSettings?.admin_notification_email || 'admin@predator.qzz.io'
+    slaSettings?.admin_notification_email || 'admin@growthpulse.qzz.io'
   );
   const [extraRecipients, setExtraRecipients] = useState(
     (slaSettings?.escalation_recipients || []).join(', ')
@@ -242,7 +242,7 @@ export const AdminSlaSettingsPanel: FC<SlaSettingsPanelProps> = ({
               type="text"
               value={extraRecipients}
               onChange={(e) => setExtraRecipients(e.target.value)}
-              placeholder="director@predator.qzz.io, lead@predator.qzz.io"
+              placeholder="director@growthpulse.qzz.io, lead@growthpulse.qzz.io"
               className="w-full px-3 py-2 rounded-xl bg-[#0B101B] border border-white/12 text-white font-mono"
             />
           </div>
@@ -252,7 +252,7 @@ export const AdminSlaSettingsPanel: FC<SlaSettingsPanelProps> = ({
               type="url"
               value={crmBaseUrl}
               onChange={(e) => setCrmBaseUrl(e.target.value)}
-              placeholder="https://contact.predator.qzz.io"
+              placeholder="https://contact.growthpulse.qzz.io"
               className="w-full px-3 py-2 rounded-xl bg-[#0B101B] border border-white/12 text-white font-mono"
             />
           </div>
@@ -658,8 +658,12 @@ export const AdminMigrationPanel: FC<BackupMigrationPanelProps> = ({
 
   const scanCurrentBrowserDrafts = () => {
     try {
-      const legacyLeadsRaw = localStorage.getItem('predator_crm_leads_v4');
-      const v5DraftsRaw = localStorage.getItem('predator_unsynced_public_drafts_v5');
+      const legacyLeadsRaw =
+        localStorage.getItem('growthpulse_crm_leads_v4') ||
+        localStorage.getItem('predator_crm_leads_v4');
+      const v5DraftsRaw =
+        localStorage.getItem('growthpulse_unsynced_public_drafts_v5') ||
+        localStorage.getItem('predator_unsynced_public_drafts_v5');
       const items: LegacyImportRow[] = [];
 
       if (legacyLeadsRaw) {

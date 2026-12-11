@@ -10,9 +10,9 @@ import type {
 } from '../types/platform';
 
 export const DIGITALPLAT_DOMAIN = {
-  brandName: 'Predator',
-  legalName: 'Predator Digital Systems',
-  primaryDomain: 'predator.qzz.io',
+  brandName: 'GrowthPulse',
+  legalName: 'GrowthPulse Digital Systems',
+  primaryDomain: 'growthpulse.qzz.io',
   registrarProvider: 'DigitalPlat FreeDomain',
   registrarUrl: 'https://dash.domain.digitalplat.org/',
   availableExtensions: ['.qzz.io', '.dpdns.org', '.us.kg', '.xx.kg', '.qd.je'],
@@ -23,8 +23,8 @@ const DEFAULT_WHATSAPP_ROUTING = '918005844014';
 export const DEFAULT_DEPARTMENTS: Record<PublicSubdomainKey, DepartmentChannel> = {
   main: {
     subdomain: 'main',
-    label: 'Predator Main',
-    host: 'predator.qzz.io',
+    label: 'GrowthPulse Main',
+    host: 'growthpulse.qzz.io',
     entryFile: 'index.html',
     email: 'shivamkumarrj15@gmail.com',
     whatsappNumber: DEFAULT_WHATSAPP_ROUTING,
@@ -33,7 +33,7 @@ export const DEFAULT_DEPARTMENTS: Record<PublicSubdomainKey, DepartmentChannel> 
   contact: {
     subdomain: 'contact',
     label: 'Contact & Support Team',
-    host: 'contact.predator.qzz.io',
+    host: 'contact.growthpulse.qzz.io',
     entryFile: 'contact.html',
     email: 'shivamkumarrj15@gmail.com',
     whatsappNumber: DEFAULT_WHATSAPP_ROUTING,
@@ -42,7 +42,7 @@ export const DEFAULT_DEPARTMENTS: Record<PublicSubdomainKey, DepartmentChannel> 
 };
 
 export const DEFAULT_AUTO_REPLY_BODY =
-  'Thank you for reaching out to Predator Digital Systems. Our team has logged your inquiry, will verify your details, and reply within a few hours (or 1–2 business days for detailed scopes).\n\nReply directly to this email anytime to attach extra details.';
+  'Thank you for reaching out to GrowthPulse Digital Systems. Our team has logged your inquiry, will verify your details, and reply within a few hours (or 1–2 business days for detailed scopes).\n\nReply directly to this email anytime to attach extra details.';
 
 export const DEFAULT_ADMIN_CONFIG: AdminConfig = {
   brandName: DIGITALPLAT_DOMAIN.brandName,
@@ -56,7 +56,7 @@ export const DEFAULT_ADMIN_CONFIG: AdminConfig = {
   customerSupportEmail: 'shivamkumarrj15@gmail.com',
   autoReplyFromEmail: 'shivamkumarrj15@gmail.com',
   autoResponderEnabled: true,
-  autoReplySubject: 'Re: Predator — Inquiry Logged & Team Reviewing',
+  autoReplySubject: 'Re: GrowthPulse — Inquiry Logged & Team Reviewing',
   autoReplyBody: DEFAULT_AUTO_REPLY_BODY,
   appsScriptWebhookUrl: '',
   googleSheetUrl: '',

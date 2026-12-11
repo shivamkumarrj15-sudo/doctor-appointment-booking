@@ -1,5 +1,5 @@
 # Netlify / Cloudflare Pages Subdomain & Clean Path Routing
-https://contact.predator.qzz.io/*   /contact.html   200
-https://admin.predator.qzz.io/*     /admin.html     200
+https://contact.growthpulse.qzz.io/*   /contact.html   200
+https://admin.growthpulse.qzz.io/*     /admin.html     200
 /contact    /contact.html    200
 /admin      /admin.html      200

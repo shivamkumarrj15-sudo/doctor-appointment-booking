@@ -1,6 +1,6 @@
 {
   "rewrites": [
-    { "source": "/(.*)", "has": [{ "type": "host", "value": "contact.predator.qzz.io" }], "destination": "/contact.html" },
-    { "source": "/(.*)", "has": [{ "type": "host", "value": "admin.predator.qzz.io" }], "destination": "/admin.html" }
+    { "source": "/(.*)", "has": [{ "type": "host", "value": "contact.growthpulse.qzz.io" }], "destination": "/contact.html" },
+    { "source": "/(.*)", "has": [{ "type": "host", "value": "admin.growthpulse.qzz.io" }], "destination": "/admin.html" }
   ]
 }

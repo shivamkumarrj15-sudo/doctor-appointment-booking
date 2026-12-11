@@ -39,8 +39,8 @@ function createMockEmailAdapter(behavior: 'success' | 'fail'): UnifiedEmailAdapt
   return new UnifiedEmailAdapter(
     {
       resendApiKey: 'test_resend_key',
-      supportFromEmail: 'support@predator.qzz.io',
-      supportFromName: 'Predator Support',
+      supportFromEmail: 'support@growthpulse.qzz.io',
+      supportFromName: 'GrowthPulse Support',
     },
     mockFetch
   );
@@ -55,7 +55,7 @@ afterAll(async () => {
   if (pg) await pg.close();
 });
 
-describe('Predator Central CRM — PostgreSQL, RLS, Email/WhatsApp & SLA Engine', () => {
+describe('GrowthPulse Central CRM — PostgreSQL, RLS, Email/WhatsApp & SLA Engine', () => {
   let sharedCustomerId = '';
   let ticket1Id = '';
   let ticket1Number = '';
@@ -203,7 +203,7 @@ describe('Predator Central CRM — PostgreSQL, RLS, Email/WhatsApp & SLA Engine'
 
     const failRes = await dispatchTicketReply(
       db,
-      { id: TEST_IDS.AGENT_A, full_name: 'Agent Alpha', email: 'agenta@predator.qzz.io', role: 'SUPPORT_AGENT' },
+      { id: TEST_IDS.AGENT_A, full_name: 'Agent Alpha', email: 'agenta@growthpulse.qzz.io', role: 'SUPPORT_AGENT' },
       failingAdapter,
       waUnconfigured,
       {
@@ -311,7 +311,7 @@ describe('Predator Central CRM — PostgreSQL, RLS, Email/WhatsApp & SLA Engine'
     // Genuine human reply stops SLA & clears overdue flag (TEST 11)
     const sendOk = await dispatchTicketReply(
       db,
-      { id: TEST_IDS.AGENT_A, full_name: 'Agent Alpha', email: 'agenta@predator.qzz.io', role: 'SUPPORT_AGENT' },
+      { id: TEST_IDS.AGENT_A, full_name: 'Agent Alpha', email: 'agenta@growthpulse.qzz.io', role: 'SUPPORT_AGENT' },
       createMockEmailAdapter('success'),
       new WhatsAppBusinessAdapter({}),
       {
@@ -457,7 +457,7 @@ describe('Predator Central CRM — PostgreSQL, RLS, Email/WhatsApp & SLA Engine'
     expect(waUnconfigured.getStatus().configured).toBe(false);
     const sendAttempt = await dispatchTicketReply(
       db,
-      { id: TEST_IDS.ADMIN, full_name: 'Admin', email: 'admin@predator.qzz.io', role: 'ADMIN' },
+      { id: TEST_IDS.ADMIN, full_name: 'Admin', email: 'admin@growthpulse.qzz.io', role: 'ADMIN' },
       createMockEmailAdapter('success'),
       waUnconfigured,
       { ticketId: ticket1Id, channel: 'WHATSAPP', recipient: '+919876543210', bodyText: 'Hello' }
@@ -485,7 +485,7 @@ describe('Predator Central CRM — PostgreSQL, RLS, Email/WhatsApp & SLA Engine'
                     id: 'wamid.HBgLMDEyMzQ1Njc4OQ==',
                     from_bsuid: 'bsuid_meta_user_555',
                     type: 'text',
-                    text: { body: 'Hi, checking Predator package via WhatsApp!' },
+                    text: { body: 'Hi, checking GrowthPulse package via WhatsApp!' },
                   },
                 ],
               },
@@ -640,7 +640,7 @@ describe('Predator Central CRM — PostgreSQL, RLS, Email/WhatsApp & SLA Engine'
       `insert into public.website_ads
         (id, ad_type, placement, show_one_minute_popup, headline_text, overlay_text, target_url, video_url, video_duration_sec, delay_seconds, autoplay, active)
        values
-        ('AD-GUIDE-1', 'video', 'guide', false, 'How Predator Works Guide', 'Full walkthrough for visitors.', '#contact', 'https://example.com/guide.mp4', 0, 0, true, true),
+        ('AD-GUIDE-1', 'video', 'guide', false, 'How GrowthPulse Works Guide', 'Full walkthrough for visitors.', '#contact', 'https://example.com/guide.mp4', 0, 0, true, true),
         ('AD-TIMED-1', 'video', 'front', true, '10s Delayed Video Ad', 'Plays after 10 seconds.', '#services', 'https://example.com/ad.mp4', 420, 10, true, true)`
     );
 

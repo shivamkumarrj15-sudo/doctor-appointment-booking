@@ -209,7 +209,7 @@ export const AuthGateCard: FC<AuthGateCardProps> = ({
               autoComplete="username"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              placeholder="agent@predator.qzz.io"
+              placeholder="agent@growthpulse.qzz.io"
               className="w-full px-3.5 py-2.5 rounded-xl bg-[#0B101B] border border-white/15 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-emerald-400"
             />
           </div>
@@ -319,7 +319,7 @@ export const AuthGateCard: FC<AuthGateCardProps> = ({
             className="inline-flex items-center space-x-1.5 text-xs text-zinc-400 hover:text-white"
           >
             <ArrowLeft className="w-3.5 h-3.5" />
-            <span>Return to Predator Website</span>
+            <span>Return to GrowthPulse Website</span>
           </a>
         </div>
       </div>

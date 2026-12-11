@@ -108,7 +108,7 @@ export const ContactPortalView: FC = () => {
     return (
       <div className={isLight ? 'portal-theme-light' : ''}>
         <AuthGateCard
-          portalTitle="Predator Customer Support CRM"
+          portalTitle="GrowthPulse Customer Support CRM"
           portalSubtitle="Authorized Support Team authentication required (Contact Support Portal only)"
           allowedRoles={['SUPPORT_AGENT', 'SUPPORT_MANAGER']}
           session={session}
@@ -302,9 +302,9 @@ const AuthenticatedContactWorkspace: FC<{
       <header className="sticky top-0 z-30 bg-[#0A0F1A]/95 backdrop-blur-xl border-b border-white/10">
         <div className="max-w-[1440px] mx-auto px-4 py-2.5 flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center space-x-3">
-            <img src="./brand-mark.svg" alt="Predator" className="w-7 h-7 rounded-md" />
+            <img src="./brand-mark.svg" alt="GrowthPulse" className="w-7 h-7 rounded-md" />
             <div>
-              <div className="font-black text-sm text-white">Predator Support CRM</div>
+              <div className="font-black text-sm text-white">GrowthPulse Support CRM</div>
               <div className="text-[10px] font-mono text-zinc-400">
                 {activeUser.full_name} · {activeUser.role} ·{' '}
                 <span className="text-emerald-400">Realtime Active</span>

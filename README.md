@@ -1,4 +1,4 @@
-# Predator Digital Systems (`predator.qzz.io`) — Centralized Supabase CRM Platform
+# GrowthPulse Digital Systems (`growthpulse.qzz.io`) — Centralized Supabase CRM Platform
 
 Multi-entry React 19 + TypeScript + Vite + Tailwind CSS v4 + Supabase PostgreSQL/Auth/Edge Functions CRM connecting the public website (`index.html`), three-panel Customer Support Team CRM (`contact.html`), and Admin Control Center (`admin.html`).
 
@@ -6,7 +6,7 @@ Multi-entry React 19 + TypeScript + Vite + Tailwind CSS v4 + Supabase PostgreSQL
 
 ## Architecture & Entry Points
 
-- **`index.html` — Public Marketing Storefront & Lead Intake:** Preserves all Predator services, pricing tiers, delivery workflow, case architectures, verified reviews, FAQ, legal dialogs, and WhatsApp/Email contact channels. Valid inquiries submit directly to `supabase/functions/public-intake` (with rate limiting, honeypot, optional Cloudflare Turnstile verification, and explicit `UNSYNCED` retry drafts if backend connectivity is unavailable).
+- **`index.html` — Public Marketing Storefront & Lead Intake:** Preserves all GrowthPulse services, pricing tiers, delivery workflow, case architectures, verified reviews, FAQ, legal dialogs, and WhatsApp/Email contact channels. Valid inquiries submit directly to `supabase/functions/public-intake` (with rate limiting, honeypot, optional Cloudflare Turnstile verification, and explicit `UNSYNCED` retry drafts if backend connectivity is unavailable).
 - **`contact.html` — Customer Support & Contact Team CRM:** Secured via real **Supabase Auth** (`ADMIN`, `SUPPORT_MANAGER`, `SUPPORT_AGENT`). Features `Overview`, `Inbox`, `All Tickets`, `Assigned to Me`, `Unassigned`, `Complaints`, `Follow-ups`, `Customers`, `Notifications`, and `My Performance` with a 3-panel desktop workspace, live Supabase Realtime updates, Email/WhatsApp/Phone composer, Internal Notes, Storage attachments, and DB-enforced Part 8 accountability validation.
 - **`admin.html` — Admin Operations Control Center:** Secured strictly to authenticated `ADMIN` accounts. Provides PostgreSQL-backed Executive KPIs, Ticket & Incomplete Review Queue, Complete Customer Master Profiles, Team Performance Metrics, SLA & Escalation Settings (`Asia/Kolkata` elapsed vs business-hours + holidays), Integration Health & Outbox Retries, Legacy Backup/Migration Importer, Server-Side Gemini Ads Studio, Reviews Moderation, and Real Inquiry Demand SEO analytics.
 

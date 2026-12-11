@@ -197,7 +197,7 @@ async function sendViaDirectSmtpTls(
       throw new Error(`SMTP greeting unexpected (${greet.code}): ${greet.text}`);
     }
 
-    await command('EHLO predator.crm', [250]);
+    await command('EHLO growthpulse.crm', [250]);
     await command('AUTH LOGIN', [334]);
     await command(encodeBase64Standard(smtpUser), [334]);
     await command(encodeBase64Standard(smtpPass), [235]);
@@ -441,7 +441,7 @@ export class UnifiedEmailAdapter {
           headers: {
             'Content-Type': 'application/json',
             ...(this.cfg.smtpRelaySecret
-              ? { 'x-predator-relay-secret': this.cfg.smtpRelaySecret }
+              ? { 'x-growthpulse-relay-secret': this.cfg.smtpRelaySecret }
               : {}),
           },
           body: JSON.stringify({

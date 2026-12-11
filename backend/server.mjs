@@ -62,7 +62,7 @@ function sendJson(res, status, obj) {
 const server = http.createServer(async (req, res) => {
   res.setHeader('Access-Control-Allow-Origin', process.env.ALLOWED_ORIGIN || '*');
   res.setHeader('Access-Control-Allow-Methods', 'GET,POST,OPTIONS');
-  res.setHeader('Access-Control-Allow-Headers', 'Content-Type,x-predator-relay-secret');
+  res.setHeader('Access-Control-Allow-Headers', 'Content-Type,x-growthpulse-relay-secret,x-predator-relay-secret');
 
   if (req.method === 'OPTIONS') {
     res.writeHead(204);
@@ -75,7 +75,7 @@ const server = http.createServer(async (req, res) => {
   if (req.method === 'GET' && (url.pathname === '/' || url.pathname === '/health')) {
     sendJson(res, 200, {
       ok: true,
-      service: 'Predator SMTP Relay Service',
+      service: 'GrowthPulse SMTP Relay Service',
       smtpConfigured: Boolean(process.env.SMTP_USER && process.env.SMTP_PASS),
       relayProtected: Boolean(process.env.SMTP_RELAY_SECRET),
     });
@@ -85,7 +85,11 @@ const server = http.createServer(async (req, res) => {
   // Authenticated Outbound SMTP Relay endpoint called by Supabase Edge Functions
   if (req.method === 'POST' && url.pathname === '/api/smtp-relay') {
     const expectedSecret = (process.env.SMTP_RELAY_SECRET || '').trim();
-    const providedSecret = String(req.headers['x-predator-relay-secret'] || '').trim();
+    const providedSecret = String(
+      req.headers['x-growthpulse-relay-secret'] ||
+        req.headers['x-predator-relay-secret'] ||
+        ''
+    ).trim();
     if (!expectedSecret || providedSecret !== expectedSecret) {
       sendJson(res, expectedSecret ? 401 : 424, {
         ok: false,
@@ -115,13 +119,13 @@ const server = http.createServer(async (req, res) => {
       const info = await transporter.sendMail({
         from:
           body.from ||
-          `"${process.env.AUTO_REPLY_FROM_NAME || 'Predator Support'}" <${
+          `"${process.env.AUTO_REPLY_FROM_NAME || 'GrowthPulse Support'}" <${
             process.env.AUTO_REPLY_FROM_EMAIL || process.env.SMTP_USER
           }>`,
         to: Array.isArray(body.to) ? body.to.join(', ') : String(body.to || ''),
         cc: Array.isArray(body.cc) && body.cc.length ? body.cc.join(', ') : undefined,
         replyTo: body.replyTo || process.env.SMTP_USER,
-        subject: String(body.subject || 'Predator CRM Message'),
+        subject: String(body.subject || 'GrowthPulse CRM Message'),
         text: String(body.text || ''),
         html: body.html ? String(body.html) : undefined,
         inReplyTo: body.inReplyTo ? String(body.inReplyTo) : undefined,
@@ -146,5 +150,5 @@ const server = http.createServer(async (req, res) => {
 });
 
 server.listen(PORT, () => {
-  console.log(`Predator SMTP Relay listening on http://localhost:${PORT}`);
+  console.log(`GrowthPulse SMTP Relay listening on http://localhost:${PORT}`);
 });

@@ -68,7 +68,7 @@ export function createEmailAdapterFromEnv(): UnifiedEmailAdapter {
     smtpUser: Deno.env.get('SMTP_USER') || undefined,
     smtpPass: Deno.env.get('SMTP_PASS') || undefined,
     supportFromEmail: Deno.env.get('SUPPORT_FROM_EMAIL') || Deno.env.get('SMTP_USER') || undefined,
-    supportFromName: Deno.env.get('SUPPORT_FROM_NAME') || 'Predator Support Desk',
+    supportFromName: Deno.env.get('SUPPORT_FROM_NAME') || 'GrowthPulse Support Desk',
   });
 }
 

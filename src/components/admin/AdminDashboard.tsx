@@ -129,7 +129,7 @@ export const AdminDashboard: FC = () => {
     return (
       <div className={isLight ? 'portal-theme-light' : ''}>
         <AuthGateCard
-          portalTitle="Predator Admin Control Center"
+          portalTitle="GrowthPulse Admin Control Center"
           portalSubtitle="Authorized ADMIN authentication required via Supabase Auth (Admin Portal only)"
           requireAdminRole
           allowedRoles={['ADMIN']}
@@ -336,7 +336,7 @@ const AuthenticatedAdminWorkspace: FC<{
   const handleExportJsonBackup = () => {
     const payload = {
       exportedAt: new Date().toISOString(),
-      brand: 'Predator Digital Systems',
+      brand: 'GrowthPulse Digital Systems',
       customers,
       tickets,
       followUps,
@@ -349,7 +349,7 @@ const AuthenticatedAdminWorkspace: FC<{
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `predator-crm-backup-${new Date().toISOString().slice(0, 10)}.json`;
+    a.download = `growthpulse-crm-backup-${new Date().toISOString().slice(0, 10)}.json`;
     a.click();
     URL.revokeObjectURL(url);
   };
@@ -488,9 +488,9 @@ const AuthenticatedAdminWorkspace: FC<{
       <header className="sticky top-0 z-30 bg-[#0A0F1A]/95 backdrop-blur-xl border-b border-white/10">
         <div className="max-w-[1440px] mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center space-x-3">
-            <img src="./brand-mark.svg" alt="Predator" className="w-7 h-7 rounded-md" />
+            <img src="./brand-mark.svg" alt="GrowthPulse" className="w-7 h-7 rounded-md" />
             <div>
-              <div className="text-sm font-black text-white">Predator · Admin CRM Control Center</div>
+              <div className="text-sm font-black text-white">GrowthPulse · Admin CRM Control Center</div>
               <div className="text-[11px] font-mono text-zinc-400">
                 {activeAdmin.full_name} ({activeAdmin.email}) · Central PostgreSQL Authority
               </div>
@@ -511,7 +511,7 @@ const AuthenticatedAdminWorkspace: FC<{
               type="button"
               onClick={() =>
                 exportNormalizedCrmWorkbook({
-                  brandName: 'Predator',
+                  brandName: 'GrowthPulse',
                   customers,
                   tickets,
                   followUps,
@@ -1010,7 +1010,7 @@ const AuthenticatedAdminWorkspace: FC<{
                     required
                     value={inviteEmail}
                     onChange={(e) => setInviteEmail(e.target.value)}
-                    placeholder="agent@predator.qzz.io"
+                    placeholder="agent@growthpulse.qzz.io"
                     className="w-full px-3 py-2 rounded-xl bg-[#0B101B] border border-white/12 text-white"
                   />
                 </div>

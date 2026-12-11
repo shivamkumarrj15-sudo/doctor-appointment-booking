@@ -1,10 +1,10 @@
-# Predator Digital Systems — Central CRM, Email, WhatsApp & SLA Setup Guide
+# GrowthPulse Digital Systems — Central CRM, Email, WhatsApp & SLA Setup Guide
 
-## 1. Domain & Subdomain Topology (`predator.qzz.io`)
+## 1. Domain & Subdomain Topology (`growthpulse.qzz.io`)
 
-- `predator.qzz.io` (`index.html`) — Public Website & Captcha-ready Intake
-- `contact.predator.qzz.io` (`contact.html`) — Authenticated Customer Support CRM Desk
-- `admin.predator.qzz.io` (`admin.html`) — Authenticated Admin Control Center
+- `growthpulse.qzz.io` (`index.html`) — Public Website & Captcha-ready Intake
+- `contact.growthpulse.qzz.io` (`contact.html`) — Authenticated Customer Support CRM Desk
+- `admin.growthpulse.qzz.io` (`admin.html`) — Authenticated Admin Control Center
 
 ---
 

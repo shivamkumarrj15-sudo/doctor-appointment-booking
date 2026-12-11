@@ -92,7 +92,7 @@ export const AdminGrowthPanels: FC<AdminGrowthPanelsProps> = ({
         setAdSourceMode('video');
         setAdPopupEnabled(false);
         setAdAutoplay(true);
-        if (!adHeadline.trim()) setAdHeadline('How Predator Works — Complete Website Guide');
+        if (!adHeadline.trim()) setAdHeadline('How GrowthPulse Works — Complete Website Guide');
         if (!adOverlay.trim()) {
           setAdOverlay(
             'Watch this short guide to understand our Website, Marketing, Google Maps & Automation services.'

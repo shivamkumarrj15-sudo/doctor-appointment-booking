@@ -18,7 +18,7 @@ import {
   sanitizeSafeUrl,
 } from '../../utils/integrations';
 
-interface PredatorAdSlotProps {
+interface GrowthPulseAdSlotProps {
   placement: 'front' | 'bottom';
 }
 
@@ -57,7 +57,7 @@ function isDirectVideoFile(url?: string): boolean {
  * strictly configured from Admin Dashboard with custom label, partner website photo click,
  * arrival timer, and user Close (X) control.
  */
-export const PredatorAdSlot: FC<PredatorAdSlotProps> = ({ placement }) => {
+export const GrowthPulseAdSlot: FC<GrowthPulseAdSlotProps> = ({ placement }) => {
   const { activeAds, trackAdImpression, trackAdClick } = usePublic();
   const [dismissedIds, setDismissedIds] = useState<string[]>([]);
   const ad = activeAds.find(

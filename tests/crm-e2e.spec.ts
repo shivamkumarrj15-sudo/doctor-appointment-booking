@@ -49,7 +49,7 @@ test('E2E-01 (TEST 20, TEST 21, Unconfigured Mode): Public site works cleanly, 0
 
   // Force unconfigured runtime config BEFORE loading index.html so E2E-01 is 100% hermetic
   await page.addInitScript(() => {
-    (window as unknown as { __PREDATOR_RUNTIME_CONFIG__: { supabaseUrl: string; supabaseAnonKey: string } }).__PREDATOR_RUNTIME_CONFIG__ = {
+    (window as unknown as { __GROWTHPULSE_RUNTIME_CONFIG__: { supabaseUrl: string; supabaseAnonKey: string } }).__GROWTHPULSE_RUNTIME_CONFIG__ = {
       supabaseUrl: '',
       supabaseAnonKey: '',
     };
@@ -63,7 +63,7 @@ test('E2E-01 (TEST 20, TEST 21, Unconfigured Mode): Public site works cleanly, 0
   page.on('requestfailed', (req) => failedRequests.push(req.url()));
 
   await page.goto(`${BASE_URL}/index.html`, { waitUntil: 'networkidle' });
-  await expect(page).toHaveTitle(/Predator/i);
+  await expect(page).toHaveTitle(/GrowthPulse/i);
   await expect(page.getByText('Website Development', { exact: false }).first()).toBeVisible();
 
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1);
@@ -91,7 +91,7 @@ test('E2E-02 to E2E-05 (TEST 01, 13, 14, 15, 17, 18, 22, 24): Multi-browser inta
 }) => {
   const injectRuntime = async (page: import('@playwright/test').Page) => {
     await page.addInitScript((cfg) => {
-      (window as unknown as { __PREDATOR_RUNTIME_CONFIG__: typeof cfg }).__PREDATOR_RUNTIME_CONFIG__ = cfg;
+      (window as unknown as { __GROWTHPULSE_RUNTIME_CONFIG__: typeof cfg }).__GROWTHPULSE_RUNTIME_CONFIG__ = cfg;
     }, { supabaseUrl: supaServer.url, supabaseAnonKey: supaServer.anonKey });
   };
 
@@ -104,7 +104,7 @@ test('E2E-02 to E2E-05 (TEST 01, 13, 14, 15, 17, 18, 22, 24): Multi-browser inta
   const emailSection = visitorPage.locator('#contact form');
   await emailSection.scrollIntoViewIfNeeded();
 
-  // Verify personal email and predator.qzz.io are never exposed visibly on the public website
+  // Verify personal email and growthpulse.qzz.io are never exposed visibly on the public website
   await expect(visitorPage.getByText('shivamkumarrj15@gmail.com')).toHaveCount(0);
 
   // Deselect General Inquiry with nothing selected -> warns cleanly without requiring notes
@@ -153,7 +153,7 @@ test('E2E-02 to E2E-05 (TEST 01, 13, 14, 15, 17, 18, 22, 24): Multi-browser inta
   await injectRuntime(teamPage);
 
   await teamPage.goto(`${BASE_URL}/contact.html`, { waitUntil: 'networkidle' });
-  await teamPage.getByLabel('Staff Email').fill('manager@predator.qzz.io');
+  await teamPage.getByLabel('Staff Email').fill('manager@growthpulse.qzz.io');
   await teamPage.getByLabel('Password').fill('ManagerPass!2026');
   await teamPage.getByRole('button', { name: /Sign In via Supabase Auth/i }).click();
 
@@ -188,7 +188,7 @@ test('E2E-02 to E2E-05 (TEST 01, 13, 14, 15, 17, 18, 22, 24): Multi-browser inta
   // Sign out, try signing into contact.html as ADMIN -> blocked 403 (Strict Portal Isolation)
   await teamPage.getByRole('button', { name: /Sign Out/i }).click();
   await expect(teamPage.getByRole('button', { name: /Sign In via Supabase Auth/i })).toBeVisible();
-  await teamPage.getByLabel('Staff Email').fill('admin@predator.qzz.io');
+  await teamPage.getByLabel('Staff Email').fill('admin@growthpulse.qzz.io');
   await teamPage.getByLabel('Password').fill('AdminPass!2026');
   await teamPage.getByRole('button', { name: /Sign In via Supabase Auth/i }).click();
   await expect(teamPage.getByText(/Access Restricted \(403\)/i)).toBeVisible();
@@ -196,7 +196,7 @@ test('E2E-02 to E2E-05 (TEST 01, 13, 14, 15, 17, 18, 22, 24): Multi-browser inta
 
   // Sign into Admin Console as ADMIN -> view Customer Master Profile & Retry Failed Job (TEST 14 & 22)
   await teamPage.goto(`${BASE_URL}/admin.html`, { waitUntil: 'networkidle' });
-  await teamPage.getByLabel('Staff Email').fill('admin@predator.qzz.io');
+  await teamPage.getByLabel('Staff Email').fill('admin@growthpulse.qzz.io');
   await teamPage.getByLabel('Password').fill('AdminPass!2026');
   await teamPage.getByRole('button', { name: /Sign In via Supabase Auth/i }).click();
 
@@ -227,7 +227,7 @@ test('E2E-02 to E2E-05 (TEST 01, 13, 14, 15, 17, 18, 22, 24): Multi-browser inta
 
   // Sign out & try signing into admin.html as SUPPORT_AGENT -> blocked 403 (TEST 15)
   await teamPage.getByRole('button', { name: /Sign Out/i }).click();
-  await teamPage.getByLabel('Staff Email').fill('agenta@predator.qzz.io');
+  await teamPage.getByLabel('Staff Email').fill('agenta@growthpulse.qzz.io');
   await teamPage.getByLabel('Password').fill('AgentAPass!2026');
   await teamPage.getByRole('button', { name: /Sign In via Supabase Auth/i }).click();
   await expect(teamPage.getByText(/Access Restricted \(403\)/i)).toBeVisible();

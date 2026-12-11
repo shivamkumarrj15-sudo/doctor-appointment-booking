@@ -44,7 +44,7 @@ Deno.serve(async (req: Request) => {
 
       const email = String(body.email || '').trim().toLowerCase();
       const password = String(body.password || '');
-      const fullName = String(body.fullName || 'Predator Admin').trim();
+      const fullName = String(body.fullName || 'GrowthPulse Admin').trim();
       if (!email || password.length < 10) {
         return jsonResponse({ ok: false, error: 'Valid email and password (min 10 chars) required.' }, 400);
       }
@@ -198,7 +198,7 @@ Deno.serve(async (req: Request) => {
       const target = String(body.recipient || auth.user.email).trim();
       const sendRes = await emailAdapter.sendEmail({
         to: [target],
-        subject: '[Predator CRM] Integration Verification Test',
+        subject: '[GrowthPulse CRM] Integration Verification Test',
         text: `This confirms your server email provider (${emailAdapter.getStatus().provider}) can dispatch CRM emails.`,
       });
       await db.updateIntegrationStatus('support_email', {

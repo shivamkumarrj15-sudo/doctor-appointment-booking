@@ -2,6 +2,11 @@ import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 
 declare global {
   interface Window {
+    __GROWTHPULSE_RUNTIME_CONFIG__?: {
+      supabaseUrl?: string;
+      supabaseAnonKey?: string;
+      turnstileSiteKey?: string;
+    };
     __PREDATOR_RUNTIME_CONFIG__?: {
       supabaseUrl?: string;
       supabaseAnonKey?: string;
@@ -11,16 +16,18 @@ declare global {
 }
 
 function readRuntimeEnv(key: 'VITE_SUPABASE_URL' | 'VITE_SUPABASE_ANON_KEY' | 'VITE_TURNSTILE_SITE_KEY'): string {
-  if (typeof window !== 'undefined' && window.__PREDATOR_RUNTIME_CONFIG__) {
-    const cfg = window.__PREDATOR_RUNTIME_CONFIG__;
-    if (key === 'VITE_SUPABASE_URL' && 'supabaseUrl' in cfg) {
-      return (cfg.supabaseUrl || '').trim();
-    }
-    if (key === 'VITE_SUPABASE_ANON_KEY' && 'supabaseAnonKey' in cfg) {
-      return (cfg.supabaseAnonKey || '').trim();
-    }
-    if (key === 'VITE_TURNSTILE_SITE_KEY' && 'turnstileSiteKey' in cfg) {
-      return (cfg.turnstileSiteKey || '').trim();
+  if (typeof window !== 'undefined') {
+    const cfg = window.__GROWTHPULSE_RUNTIME_CONFIG__ || window.__PREDATOR_RUNTIME_CONFIG__;
+    if (cfg) {
+      if (key === 'VITE_SUPABASE_URL' && 'supabaseUrl' in cfg) {
+        return (cfg.supabaseUrl || '').trim();
+      }
+      if (key === 'VITE_SUPABASE_ANON_KEY' && 'supabaseAnonKey' in cfg) {
+        return (cfg.supabaseAnonKey || '').trim();
+      }
+      if (key === 'VITE_TURNSTILE_SITE_KEY' && 'turnstileSiteKey' in cfg) {
+        return (cfg.turnstileSiteKey || '').trim();
+      }
     }
   }
   const viteVal = import.meta.env[key] as string | undefined;
@@ -34,16 +41,16 @@ export const TURNSTILE_SITE_KEY = readRuntimeEnv('VITE_TURNSTILE_SITE_KEY');
 export const isSupabaseConfigured = Boolean(SUPABASE_URL && SUPABASE_ANON_KEY);
 
 function resolvePortalAuthStorageKey(): string {
-  if (typeof window === 'undefined') return 'predator-crm-auth-default';
+  if (typeof window === 'undefined') return 'growthpulse-crm-auth-default';
   const path = window.location.pathname.toLowerCase();
   const host = window.location.hostname.toLowerCase();
   if (path.endsWith('/admin.html') || path.includes('/admin') || host.startsWith('admin.')) {
-    return 'predator-crm-auth-admin';
+    return 'growthpulse-crm-auth-admin';
   }
   if (path.endsWith('/contact.html') || path.includes('/contact') || host.startsWith('contact.')) {
-    return 'predator-crm-auth-contact';
+    return 'growthpulse-crm-auth-contact';
   }
-  return 'predator-crm-auth-public';
+  return 'growthpulse-crm-auth-public';
 }
 
 export const supabase: SupabaseClient | null = isSupabaseConfigured

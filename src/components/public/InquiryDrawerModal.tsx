@@ -66,7 +66,7 @@ export const InquiryDrawerModal: FC = () => {
       plan: selectedPlan ? selectedPlan.toUpperCase() : null,
       requirements: selectedRequirements,
       notes: notes.trim(),
-      source: 'Predator WhatsApp Direct',
+      source: 'GrowthPulse WhatsApp Direct',
     });
 
     const handleWaSubmit = async (e: FormEvent) => {
@@ -97,7 +97,7 @@ export const InquiryDrawerModal: FC = () => {
           requirements: selectedRequirements,
           notes: notes.trim(),
           ticketNumber: res.ticketNumber,
-          source: 'Predator WhatsApp Direct',
+          source: 'GrowthPulse WhatsApp Direct',
         });
         window.open(linkWithTicket || waUrl, '_blank', 'noopener,noreferrer');
       }
